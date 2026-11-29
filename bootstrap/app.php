@@ -15,10 +15,13 @@ return Application::configure(basePath: dirname(__DIR__))
             'installed' => \App\Http\Middleware\EnsureInstalled::class,
             'not_installed' => \App\Http\Middleware\EnsureNotInstalled::class,
             'guest_psicologa' => \App\Http\Middleware\RedirectIfAuthenticated::class,
-            'only_local' => \App\Http\Middleware\OnlyLocal::class,
         ]);
 
         $middleware->redirectGuestsTo(fn () => route('login'));
+
+        $middleware->web(append: [
+            \App\Http\Middleware\AplicarPreferenciaSesion::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

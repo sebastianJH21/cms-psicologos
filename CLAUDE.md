@@ -91,7 +91,7 @@ El dashboard permitirá:
 - Asistente de instalación donde se rellenan en un inicio los datos más importantes de la psicologa:
     - Crear la base de datos automaticamente con los datos de nuestro servidor y nuestra conexión.
     - Nombre y apellidos del / la psicologa.
-    - Email, numero de telefono y contraseña (para hacer el login con esos 3 datos, unico y privado para la psicologa, no habrá multiples usuarios, ni registro, más allá de la instalación inicial)
+    - Email, numero de telefono y contraseña (email y contraseña para hacer el login, unico y privado para la psicologa, no habrá multiples usuarios, ni registro, más allá de la instalación inicial; el teléfono queda como dato de contacto privado, no se usa para iniciar sesión — ver nota en FASE 2)
     - Rellenar la información básica de la psicologa, para la web (nombre y apellidos, frase gancho o eslogan, numero de colegiado, numero de telefono para citas, email para citas, servicios principales, sobre mi, tipos de especialidades que sabe o hace, planes y precios (online y presencial), horarios y disponibilidad, direccion y lugar de consulta)
     - Subir foto de la psicologa, preferiblemente sin fondo (indicarlo)
     - Todo estos datos luego serán modificables y ampliables en el dashboard.
@@ -105,9 +105,9 @@ El dashboard permitirá:
 
 ### FASE 2:
 - Panel de aministración privado:
-    - Login seguro, con Email, numero de telefono y contraseña.
+    - Login seguro, con Email y contraseña.
 
-    - Será obligatorio introducir los 3 datos y debe existir la opción de persistir el login.
+    - Será obligatorio introducir los 2 datos y debe existir la opción de persistir el login.
 
     - Usa el metodo más adecuado para el login y la autenticacion segura pero que no se pase de complejo. Y que la contraseña esté bien cifrada.
 
@@ -116,7 +116,9 @@ El dashboard permitirá:
 
 - Añadido tras la auditoría del código (ya implementado):
     - Límite de intentos de login por usuario e IP y registro de intentos fallidos.
-    - Recuperación de contraseña solo en entorno local (`/recuperar-pwd`).
+    - Recuperación de contraseña en `/recuperar-pwd`, disponible en todos los entornos: email → código de 6 dígitos enviado por email (caduca a los 10 minutos, máximo 5 intentos de verificación) → nueva contraseña.
+
+- Corrección (2026-11-28, a petición del usuario): el login ya no pide número de teléfono (solo email + contraseña); el teléfono sigue existiendo como dato de contacto privado editable en el perfil. "Recordarme" ya no usa la cookie `remember_web_...` de Laravel (400 días): sin marcarla, la cookie de sesión se pierde al cerrar el navegador (`SESSION_EXPIRE_ON_CLOSE=true`); marcándola, la cookie persiste, pero nunca más de los 120 minutos de inactividad ya definidos en `SESSION_LIFETIME` — ninguna sesión dura más que el tiempo de sesión normal de la aplicación.
 
 ### FASE 3:
 

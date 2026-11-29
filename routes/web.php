@@ -85,10 +85,14 @@ Route::middleware('not_installed')->prefix('instalacion')->name('install.')->gro
 
 Route::get('/instalacion/completado', [WizardController::class, 'completed'])->name('install.completed');
 
-// Recuperación de contraseña (solo local)
-Route::middleware('only_local')->group(function () {
-    Route::get('/recuperar-pwd', [PasswordRecoveryController::class, 'show'])->name('recuperar-pwd.show');
-    Route::post('/recuperar-pwd', [PasswordRecoveryController::class, 'recover'])->name('recuperar-pwd.recover');
+// Recuperación de contraseña (email + código de 6 dígitos con expiración)
+Route::middleware('guest_psicologa')->prefix('recuperar-pwd')->name('recuperar-pwd.')->group(function () {
+    Route::get('/', [PasswordRecoveryController::class, 'show'])->name('show');
+    Route::post('/', [PasswordRecoveryController::class, 'enviar'])->name('enviar');
+    Route::get('/verificar', [PasswordRecoveryController::class, 'mostrarVerificar'])->name('verificar.show');
+    Route::post('/verificar', [PasswordRecoveryController::class, 'verificar'])->name('verificar');
+    Route::get('/nueva-contrasena', [PasswordRecoveryController::class, 'mostrarNueva'])->name('nueva.show');
+    Route::post('/nueva-contrasena', [PasswordRecoveryController::class, 'actualizar'])->name('actualizar');
 });
 
 Route::middleware('installed')->group(function () {

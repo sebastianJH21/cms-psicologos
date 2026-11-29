@@ -34,21 +34,6 @@
         </div>
 
         <div class="auth__field">
-            <label for="telefono">Teléfono</label>
-            <input
-                type="tel"
-                id="telefono"
-                name="telefono"
-                value="{{ old('telefono') }}"
-                autocomplete="tel"
-                required
-                inputmode="tel"
-                @class(['auth__input', 'auth__input--error' => $errors->has('telefono')])
-            >
-            <small class="auth__hint">El mismo número con el que te registraste.</small>
-        </div>
-
-        <div class="auth__field">
             <label for="password">Contraseña</label>
             <div class="auth__password">
                 <input
@@ -75,10 +60,6 @@
     </form>
 
     <div class="auth__footer" style="margin-top: 2rem; text-align: center;">
-        @if (app()->isLocal())
-            <p style="font-size: 1.3rem;">¿Olvidaste la contraseña? <a href="{{ route('recuperar-pwd.show') }}" style="color: var(--color-primary); text-decoration: none;">Recuperarla aquí</a></p>
-        @else
-            <p style="font-size: 1.3rem;">¿Olvidaste la contraseña? <a href="https://victorroblesweb.es/contacto" target="_blank" rel="noopener" style="color: var(--color-primary); text-decoration: none;">Contactar con soporte</a></p>
-        @endif
+        <p style="font-size: 1.3rem;">¿Olvidaste la contraseña? <a href="{{ route('recuperar-pwd.show') }}" style="color: var(--color-primary); text-decoration: none;">Recuperarla aquí</a></p>
     </div>
 @endsection

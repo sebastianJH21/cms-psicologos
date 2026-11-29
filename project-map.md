@@ -110,15 +110,30 @@ _CLAUDE.md: asistente con BD automática, datos de acceso, datos públicos, foto
 
 ## [x] FASE 2 — Login seguro
 
-_CLAUDE.md: login con email + teléfono + contraseña, los 3 obligatorios, opción de recordar la sesión, en `/acceso-psicologa`._
+_CLAUDE.md: login con email + contraseña, los 2 obligatorios, opción de recordar la sesión, en `/acceso-psicologa`._
 
-- [x] F2.1 `LoginRequest` (3 campos obligatorios + "recordarme")
-- [x] F2.2 Autenticación por email + teléfono + contraseña (bcrypt), regenerar la sesión
+- [x] F2.1 `LoginRequest` (2 campos obligatorios + "recordarme")
+- [x] F2.2 Autenticación por email + contraseña (bcrypt), regenerar la sesión
 - [x] F2.3 Límite de intentos por usuario e IP y registro de fallos en el log **[EXTRA]**
 - [x] F2.4 Logout seguro
 - [x] F2.5 Redirección de invitados al login y de usuarios con sesión al panel
 - [x] F2.6 Vista de login con mostrar/ocultar contraseña
-- [x] F2.7 Recuperar contraseña solo en entorno local **[EXTRA]**
+- [x] F2.7 Recuperar contraseña con verificación por email **[EXTRA]**
+
+**Corrección (2026-11-27):** el flujo anterior (`F2.7`) cambiaba la contraseña con solo email+teléfono, en un único paso, restringido a `app()->isLocal()` (middleware `only_local`), y la vista usaba clases CSS (`auth-box`, `form__field`...) que no existen en `login.css`, por lo que se veía sin ningún estilo — de ahí que el usuario reportara que "no funciona". Rehecho como un flujo de 3 pasos, disponible en cualquier entorno:
+1. `/recuperar-pwd` — email de acceso.
+2. `/recuperar-pwd/verificar` — código de 6 dígitos enviado por email (hash `bcrypt` guardado en `password_reset_tokens`, caduca a los 10 minutos, máximo 5 intentos antes de invalidarse, de un solo uso).
+3. `/recuperar-pwd/nueva-contrasena` — nueva contraseña (misma política que el resto de la app: `Password::min(10)->numbers()->mixedCase()`), solo accesible tras verificar el código (guardado en sesión, no en la URL).
+
+El email se envía con el mismo SMTP que la psicóloga configura en Configuración → Email y notificaciones (único mecanismo de envío real documentado en el README); la construcción del transporte, antes duplicada en `CitaController::enviarNotificacion()`, se extrajo a `App\Services\SmtpMailerService` y ambos puntos la reutilizan. Rate limiting en la solicitud del código (3 por email / 10 por IP cada 15 min, igual estilo que `LoginController`). Migración aditiva `2026_11_27_000001_add_expiracion_a_password_reset_tokens_table` (añade `expires_at`/`intentos` a la tabla `password_reset_tokens` ya existente, sin tocar datos). El enlace "¿Olvidaste la contraseña?" del login ya no se oculta fuera de `local`. Tests nuevos en `tests/Feature/Auth/RecuperarPasswordTest.php`.
+
+**Corrección (2026-11-28, a petición del usuario):**
+- **Login sin teléfono:** `LoginRequest`/`LoginController` ya no piden ni comprueban `telefono` — solo `email`+`password` (el middleware `OnlyLocal`, huérfano tras la corrección anterior de F2.7, se eliminó junto a su alias en `bootstrap/app.php`). La columna `users.telefono` y el campo de "teléfono interno" del perfil (Fase 15) no se tocan, solo deja de usarse para autenticar.
+- **"Recordarme" corregido:** antes no tenía ningún efecto observable porque la cookie de sesión ya persistía 120 minutos para todo el mundo (`SESSION_EXPIRE_ON_CLOSE` no estaba definido → `false` por defecto), y Laravel nunca llegó a usar su propia cookie `remember_web_...` de 400 días porque `Auth::attempt()` se llamaba sin el 2º parámetro `$remember` realmente efectivo a ese nivel. Decisión del usuario: la sesión recordada **nunca debe durar más que el tiempo de sesión normal** (no el "remember me" clásico de Laravel). Implementado con:
+  - `SESSION_EXPIRE_ON_CLOSE=true` como nuevo valor por defecto en `.env`/`.env.example`/`.env.prod-test` — sin marcar la casilla, la cookie de sesión no tiene `Max-Age` y el navegador la borra al cerrarse.
+  - `LoginController@store` guarda `recordar_sesion` (bool) en la sesión y ajusta `config('session.expire_on_close')` en caliente para la respuesta del propio login.
+  - Middleware nuevo `App\Http\Middleware\AplicarPreferenciaSesion` (en el grupo `web`) repite ese ajuste en cada petición posterior, leyendo `recordar_sesion` de la sesión — así la cookie sigue persistiendo mientras la sesión esté viva, pero nunca más de los 120 minutos de `SESSION_LIFETIME` ya definidos, y nunca se crea la cookie `remember_web_...` de Laravel.
+  - Tests nuevos en `tests/Feature/Auth/LoginTest.php` que comprueban la expiración real de la cookie (`getExpiresTime()`) con y sin "recordarme", que se mantiene en peticiones siguientes, y que no se crea ninguna cookie `remember_web_*`.
 
 ---
 
