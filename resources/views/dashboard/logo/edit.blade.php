@@ -94,8 +94,8 @@
 
             <div class="logo-page__group" data-show-for="imagen">
                 <label class="logo-page__label" for="logo_image">Subir imagen</label>
-                <input type="file" id="logo_image" name="logo_image" accept="image/*" class="logo-page__file">
-                <p class="logo-page__hint">Recomendado: imagen cuadrada con fondo transparente (PNG o SVG).</p>
+                <input type="file" id="logo_image" name="logo_image" accept="image/jpeg,image/png,image/webp" class="logo-page__file">
+                <p class="logo-page__hint">Recomendado: imagen cuadrada con fondo transparente (PNG).</p>
             </div>
 
             <div class="logo-page__group" data-show-for="icono">
