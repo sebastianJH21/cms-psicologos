@@ -34,7 +34,7 @@ class FacturacionService
             ->sum('monto');
 
         $manuales = (float) IngresoManual::query()
-            ->whereBetween('fecha', [$inicio->toDateString(), $fin->toDateString()])
+            ->whereBetween('fecha', [$inicio, $fin])
             ->sum('monto');
 
         return round($citas + $manuales, 2);
@@ -43,7 +43,7 @@ class FacturacionService
     public function gastosEntre(Carbon $inicio, Carbon $fin): float
     {
         return round((float) Gasto::query()
-            ->whereBetween('fecha', [$inicio->toDateString(), $fin->toDateString()])
+            ->whereBetween('fecha', [$inicio, $fin])
             ->sum('monto'), 2);
     }
 
@@ -152,7 +152,7 @@ class FacturacionService
             ];
         }
 
-        foreach (IngresoManual::query()->whereBetween('fecha', [$inicio->toDateString(), $fin->toDateString()])->get() as $ingreso) {
+        foreach (IngresoManual::query()->whereBetween('fecha', [$inicio, $fin])->get() as $ingreso) {
             $movimientos[] = [
                 'id' => $ingreso->id,
                 'tipo' => 'manual',
@@ -164,7 +164,7 @@ class FacturacionService
             ];
         }
 
-        foreach (Gasto::query()->whereBetween('fecha', [$inicio->toDateString(), $fin->toDateString()])->get() as $gasto) {
+        foreach (Gasto::query()->whereBetween('fecha', [$inicio, $fin])->get() as $gasto) {
             $movimientos[] = [
                 'id' => $gasto->id,
                 'tipo' => 'gasto',
@@ -188,7 +188,7 @@ class FacturacionService
         $fin = $mes->copy()->endOfMonth();
 
         return Gasto::query()
-            ->whereBetween('fecha', [$inicio->toDateString(), $fin->toDateString()])
+            ->whereBetween('fecha', [$inicio, $fin])
             ->get()
             ->groupBy(fn ($gasto) => $gasto->categoria ?: 'Sin categoría')
             ->map(fn ($grupo) => round((float) $grupo->sum('monto'), 2))
