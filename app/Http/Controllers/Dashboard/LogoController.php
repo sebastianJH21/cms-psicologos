@@ -57,7 +57,7 @@ class LogoController extends Controller
     public function update(Request $request)
     {
         $request->validate([
-            'logo_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,svg,gif', 'max:2048'],
+            'logo_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'logo_icon'  => ['nullable', 'string', 'max:80'],
             'modo_logo'  => ['required', 'in:imagen,icono,ninguno'],
         ]);

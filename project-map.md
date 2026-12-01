@@ -427,3 +427,20 @@ _CLAUDE.md: modalidad, calendario según la disponibilidad, nombre + teléfono (
 - [x] **F19.8 Ficheros de seguimiento.** Decisión documentada en `CLAUDE.md` (Otras consideraciones): `project-map.md` sustituye a `tareas.md`.
 
 **Nota de entorno (no es código del proyecto):** al levantar `php artisan serve` para verificar la fase, MariaDB no arrancaba (tabla de sistema `mysql.db` marcada `crashed`, y tras repararla, una tabla interna de phpMyAdmin con una página InnoDB corrupta abortaba el arranque). Se reparó `mysql.db` con `aria_chk` y, al seguir dando "table is full", se reconstruyó con el esquema oficial de MariaDB conservando sus filas; se sacaron de `data/` los ficheros corruptos de `phpmyadmin.pma__recent` (ajenos a la app); se volvió a crear el usuario `cms_app` con la misma contraseña que ya tenía en `.env`. La base de datos `cms_app` de la aplicación no se tocó. Verificado con `php artisan serve`: `/`, `/blog`, `/preguntas-frecuentes`, `/pide-cita`, `/politica-de-privacidad`, `/robots.txt`, `/sitemap.xml` → 200; `/panel-psicologa` sin sesión → 302 a `/acceso-psicologa`.
+
+---
+
+## [x] Actualización de versiones Laravel 11 → 13 *(nueva, añadida 2026-11-29; completada y validada 2026-11-30; detalle completo en `plan-actualizacion.md`)*
+
+Rama `upgrade/laravel-13` (desde `fixes`). Respaldo de BD en `C:\xampp\htdocs\backups-cms-app\` (fuera del repo). Un commit local por paso, sin push ni merge — pendiente de que el usuario decida cuándo integrarla.
+
+- [x] **V1 Laravel 11.56.1 → 12.74.0** (commit `d4cad77`). Único ajuste de código necesario: `LogoController` — la regla `image` deja de permitir SVG por defecto en Laravel 12, se añadió `image:allow_svg` para no romper la subida de logo en SVG. 79/79 tests en verde con PHP 8.4 (Laragon). `composer audit`: de 22 avisos/8 paquetes a 1 aviso/1 paquete.
+  - **Hallazgo de entorno (preexistente, no corregido, fuera de alcance):** con PHP 8.5 (`C:\xampp\php\php.exe`) la suite ya fallaba **antes** de este cambio — `Call to undefined function Illuminate\Support\mb_split()` en `Str::studly()` (falta `mbregex` en la build de `mbstring` de esa instalación). Sigue igual tras subir a Laravel 12; no es una incompatibilidad de versión de Laravel.
+  - **Nota:** `image:allow_svg` del logo fue retirado después (commit `4b17b61`, decisión del usuario de no permitir SVG en ninguna subida de la aplicación) — no está relacionado con la migración de Laravel.
+- [x] **V2 Subir el suelo de PHP en `composer.json` de `^8.2` a `^8.3`** (commit `322ab34`). PHP 8.4 como versión objetivo, sin forzar 8.5. 83/83 tests en verde con PHP 8.4.26.
+- [x] **V3 Laravel 12.74.0 → 13.44.1** (commit `3bdddd9`). `laravel/tinker` subido a `^3.0` (única rama compatible con Laravel 13, bloqueaba el update). 83/83 tests en verde con PHP 8.4.26. `composer audit` real (con internet) → **0 avisos** (el último, symfony/yaml, se resolvió actualizándolo dentro de su mismo rango permitido por `laravel/sail`).
+- [x] **V4 Verificación manual de cierre (hecha por el usuario, 2026-11-30):** login, reservas, disponibilidad y generación de PDF validados sobre túneles de prueba (ngrok/Cloudflare) expuestos desde el local. Validado lo referente al paso 2 y al paso 3.
+
+**Versiones finales:** Laravel 13.44.1 · PHP suelo `^8.3` (objetivo 8.4.26, sin forzar 8.5) · `laravel/tinker` ^3.0 · symfony/* ^8.2.0 · `composer audit` con 0 avisos.
+
+**Backlog de seguridad:** el único hallazgo pendiente (`WizardController.php:306`) se triagió el 2026-11-30 y se cerró como falso positivo (ruta constante `public_path('storage')`, no influida por entrada externa) — ver `SECURITY-BACKLOG.md`.
