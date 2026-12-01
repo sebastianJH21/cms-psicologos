@@ -10,14 +10,11 @@ use App\Models\Profile;
 use App\Models\Setting;
 use App\Models\User;
 use App\Services\ReservaService;
+use App\Services\SmtpMailerService;
 use App\Services\ThemeManager;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Mail\Mailer as LaravelMailer;
-use Illuminate\Support\Facades\Crypt;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
-use Symfony\Component\Mailer\Transport\Smtp\EsmtpTransport;
 
 class CitaController extends Controller
 {
@@ -60,7 +57,7 @@ class CitaController extends Controller
         ]);
     }
 
-    public function reservar(ReservaRequest $request, ReservaService $reservas): JsonResponse
+    public function reservar(ReservaRequest $request, ReservaService $reservas, SmtpMailerService $mailer): JsonResponse
     {
         if (!Setting::get('features.reservas_enabled', true)) {
             return response()->json(['ok' => false, 'message' => 'Las reservas no están disponibles.'], 404);
@@ -88,7 +85,7 @@ class CitaController extends Controller
             return response()->json(['ok' => false, 'message' => $e->getMessage()], 422);
         }
 
-        $this->enviarNotificacion($cita);
+        $this->enviarNotificacion($cita, $mailer);
 
         $user = User::first();
         $profile = Profile::first();
@@ -108,55 +105,20 @@ class CitaController extends Controller
         ]);
     }
 
-    private function enviarNotificacion($cita): void
+    private function enviarNotificacion($cita, SmtpMailerService $mailer): void
     {
-        if (!Setting::get('mail.notif_enabled', false)) {
+        if (!$mailer->disponible()) {
             return;
         }
 
-        $host = Setting::get('mail.smtp_host');
-        $port = (int) Setting::get('mail.smtp_port', 587);
-        $user = Setting::get('mail.smtp_user');
-        $passwordEnc = Setting::get('mail.smtp_password');
-        $from = Setting::get('mail.from_address') ?: $user;
-
-        if (!$host || !$user || !$passwordEnc || !$from) {
-            return;
+        $from = Setting::get('mail.from_address') ?: Setting::get('mail.smtp_user');
+        $destinatario = $from;
+        if (str_contains($from, '@') && !str_contains(explode('@', $from, 2)[0], '+')) {
+            [$local, $dominio] = explode('@', $from, 2);
+            $destinatario = $local . '+notificaciones@' . $dominio;
         }
 
-        try {
-            $password = Crypt::decryptString($passwordEnc);
-
-            $useSsl = $port === 465;
-            $transport = new EsmtpTransport($host, $port, $useSsl);
-            $transport->setUsername($user);
-            $transport->setPassword($password);
-
-            if (app()->environment('local')) {
-                $stream = $transport->getStream();
-                $stream->setStreamOptions([
-                    'ssl' => [
-                        'verify_peer'       => false,
-                        'verify_peer_name'  => false,
-                        'allow_self_signed' => true,
-                    ],
-                ]);
-            }
-
-            $mailer = new LaravelMailer('smtp_runtime', app('view'), $transport, app('events'));
-            $mailer->alwaysFrom($from, 'PsicoCMS');
-
-            if ($from) {
-                $destinatario = $from;
-                if (str_contains($from, '@') && !str_contains(explode('@', $from, 2)[0], '+')) {
-                    [$local, $dominio] = explode('@', $from, 2);
-                    $destinatario = $local . '+notificaciones@' . $dominio;
-                }
-                $mailer->to($destinatario)->send(new NuevaCitaMail($cita));
-            }
-        } catch (\Throwable $e) {
-            Log::warning('Fallo al enviar notificación de cita: ' . $e->getMessage());
-        }
+        $mailer->enviar($destinatario, new NuevaCitaMail($cita));
     }
 
     private function datosVista(): array

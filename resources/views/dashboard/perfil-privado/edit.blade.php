@@ -141,7 +141,7 @@
                 </div>
 
                 <div class="form-field">
-                    <label class="form-label" for="telefono">Teléfono de acceso</label>
+                    <label class="form-label" for="telefono">Teléfono</label>
                     <input
                         type="text"
                         id="telefono"
