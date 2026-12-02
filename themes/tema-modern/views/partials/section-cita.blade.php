@@ -56,7 +56,8 @@
                         <div class="cita-form__field"><label for="cita-telefono">Teléfono *</label><input id="cita-telefono" type="tel" name="telefono" maxlength="30" required></div>
                         <div class="cita-form__field"><label for="cita-motivo">Motivo</label><textarea id="cita-motivo" name="motivo" rows="4" maxlength="950"></textarea></div>
                         <div class="cita-form__resumen" id="cita-resumen"></div>
-                        @include('public._reserva-seguridad')
+                        <x-captcha />
+                        @include('public._reserva-privacidad')
                         <button type="submit" class="cita-form__btn-submit"><span class="cita-form__btn-text">Confirmar cita</span><span class="cita-form__btn-loading" hidden><i class="fa-solid fa-spinner fa-spin"></i> Enviando…</span></button>
                         <div class="cita-form__error" id="cita-form-error" hidden></div>
                     </div>

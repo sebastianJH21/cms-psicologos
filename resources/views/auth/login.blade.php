@@ -56,6 +56,8 @@
             <span>Recordarme en este dispositivo</span>
         </label>
 
+        <x-captcha />
+
         <button type="submit" class="auth__submit">Acceder al panel</button>
     </form>
 

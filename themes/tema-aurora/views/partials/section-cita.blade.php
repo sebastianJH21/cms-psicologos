@@ -91,7 +91,8 @@
                         <div class="cita-form__field"><label>Nombre completo *</label><input type="text" id="cita-nombre" name="nombre" required maxlength="120"></div>
                         <div class="cita-form__field"><label>Teléfono *</label><input type="tel" id="cita-telefono" name="telefono" required maxlength="30"></div>
                         <div class="cita-form__field"><label>Motivo (opcional)</label><textarea id="cita-motivo" name="motivo" rows="3" maxlength="800"></textarea></div>
-                        @include('public._reserva-seguridad')
+                        <x-captcha />
+                        @include('public._reserva-privacidad')
                         <button type="submit" class="t-aurora__btn t-aurora__btn--primary" id="cita-submit">Confirmar reserva</button>
                         <div class="cita-form__error" id="cita-form-error" hidden></div>
                     </div>

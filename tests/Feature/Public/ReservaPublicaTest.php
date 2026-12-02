@@ -7,7 +7,6 @@ use App\Models\Setting;
 use App\Services\CitaService;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Crypt;
 use Tests\TestCase;
 
 class ReservaPublicaTest extends TestCase
@@ -43,8 +42,6 @@ class ReservaPublicaTest extends TestCase
     /** @return array<string, mixed> */
     private function datosValidos(array $overrides = []): array
     {
-        $token = Crypt::encryptString('7|' . time());
-
         return array_merge([
             'modalidad' => 'online',
             'fecha_hora' => $this->fecha->copy()->setTime(9, 0)->toDateTimeString(),
@@ -53,22 +50,12 @@ class ReservaPublicaTest extends TestCase
             'motivo' => 'Primera consulta',
             'website' => '',
             'privacidad' => '1',
-            'captcha_token' => $token,
-            'captcha' => '7',
         ], $overrides);
     }
 
     public function test_el_campo_trampa_relleno_rechaza_el_envio(): void
     {
         $response = $this->postJson('/reservas/crear', $this->datosValidos(['website' => 'https://spam.example']));
-
-        $response->assertStatus(422);
-        $this->assertDatabaseCount('citas', 0);
-    }
-
-    public function test_la_respuesta_de_seguridad_incorrecta_rechaza_el_envio(): void
-    {
-        $response = $this->postJson('/reservas/crear', $this->datosValidos(['captcha' => '1']));
 
         $response->assertStatus(422);
         $this->assertDatabaseCount('citas', 0);
@@ -92,7 +79,6 @@ class ReservaPublicaTest extends TestCase
 
         $segunda = $this->postJson('/reservas/crear', $this->datosValidos([
             'telefono' => '699887766',
-            'captcha_token' => Crypt::encryptString('7|' . time()),
         ]));
 
         $segunda->assertStatus(422);

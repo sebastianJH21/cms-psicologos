@@ -110,7 +110,8 @@
 
                         <div class="cita-form__resumen" id="cita-resumen"></div>
 
-                        @include('public._reserva-seguridad')
+                        <x-captcha />
+                        @include('public._reserva-privacidad')
 
                         <button type="submit" class="cita-form__btn-submit">
                             <span class="cita-form__btn-text">Confirmar cita</span>
