@@ -51,9 +51,9 @@
                 <hr>
                 <p>
                     <a href="https://victorroblesweb.es" 
-                       title="Victor Robles es el creador original de PsicoCMS" 
+                       title="Victor Robles es el creador original de AgenderCMS" 
                        style="text-decoration:none; color: gray; font-size: 12px; text-align: center;">
-                       PsicoCMS &middot; Creado por Victor Robles WEB
+                       AgenderCMS &middot; Creado por Victor Robles WEB
                     </a>
                 </p>
             </td>

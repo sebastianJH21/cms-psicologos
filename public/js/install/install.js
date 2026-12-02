@@ -4,7 +4,7 @@
     const initTestDb = () => {
         const btn = document.getElementById('test-db-btn');
         const result = document.getElementById('test-db-result');
-        if (!btn || !result || !window.PSICOCMS_INSTALL) {
+        if (!btn || !result || !window.AGENDERCMS_INSTALL) {
             return;
         }
 
@@ -20,10 +20,10 @@
             payload.append('db_password', document.getElementById('db_password').value);
 
             try {
-                const response = await fetch(window.PSICOCMS_INSTALL.testDbUrl, {
+                const response = await fetch(window.AGENDERCMS_INSTALL.testDbUrl, {
                     method: 'POST',
                     headers: {
-                        'X-CSRF-TOKEN': window.PSICOCMS_INSTALL.csrfToken,
+                        'X-CSRF-TOKEN': window.AGENDERCMS_INSTALL.csrfToken,
                         'Accept': 'application/json',
                         'X-Requested-With': 'XMLHttpRequest'
                     },

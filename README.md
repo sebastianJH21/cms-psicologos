@@ -1,4 +1,4 @@
-# PsicoCMS
+# AgenderCMS
 
 CMS a medida para psicólogas independientes: web pública administrable (con 11 temas visuales), sistema de reservas de citas, blog, y un panel privado para gestionar pacientes, historias clínicas, disponibilidad, calendario y toda la información pública de la consulta.
 
@@ -78,7 +78,7 @@ Desde el panel, en **Configuración → Email y notificaciones**, se configura u
 
 1. Activa la verificación en dos pasos en la cuenta de Google.
 2. Entra en "Contraseñas de aplicación" dentro de la configuración de seguridad de Google.
-3. Crea una para "PsicoCMS" y copia los 16 caracteres en el panel.
+3. Crea una para "AgenderCMS" y copia los 16 caracteres en el panel.
 
 La contraseña se guarda cifrada en la base de datos.
 

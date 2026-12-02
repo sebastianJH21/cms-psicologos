@@ -1,4 +1,4 @@
-# Mapa del proyecto — PsicoCMS
+# Mapa del proyecto — AgenderCMS
 
 Estado de todas las fases y tareas. Las tareas generales vienen de [CLAUDE.md](CLAUDE.md) y su detalle (IDs `F{fase}.{tarea}.{subtarea}`) de [plan-implementacion.md](plan-implementacion.md).
 

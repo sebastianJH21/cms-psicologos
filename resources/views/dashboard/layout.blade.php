@@ -12,7 +12,7 @@
     <meta name="robots" content="noindex,nofollow">
     <meta name="theme-color" content="{{ $primaryColor }}">
     @include('_shared.favicon')
-    <title>@yield('titulo', 'Panel') · PsicoCMS</title>
+    <title>@yield('titulo', 'Panel') · AgenderCMS</title>
     <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/all.min.css') }}">
     <link rel="stylesheet" href="{{ asset('css/dashboard/base.css') }}">
     <link rel="stylesheet" href="{{ asset('css/dashboard/sidebar.css') }}">

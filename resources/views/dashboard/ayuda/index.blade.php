@@ -12,7 +12,7 @@
         [
             'icon' => 'fa-house',
             'title' => 'Inicio del panel',
-            'desc' => 'En la pantalla principal del dashboard ves un resumen de tu actividad: próximas citas de hoy, número de pacientes activos, artículos publicados y sesiones realizadas este mes. También encontrarás los <strong>Próximos pasos sugeridos</strong> que te guían para terminar de configurar tu PsicoCMS.',
+            'desc' => 'En la pantalla principal del dashboard ves un resumen de tu actividad: próximas citas de hoy, número de pacientes activos, artículos publicados y sesiones realizadas este mes. También encontrarás los <strong>Próximos pasos sugeridos</strong> que te guían para terminar de configurar tu AgenderCMS.',
         ],
         [
             'icon' => 'fa-calendar-check',
@@ -103,7 +103,7 @@
                 <i class="fa-regular fa-circle-question" aria-hidden="true"></i>
                 Ayuda y tutorial
             </h1>
-            <p class="page-header__subtitle">Una guía rápida para sacarle el máximo partido a tu PsicoCMS.</p>
+            <p class="page-header__subtitle">Una guía rápida para sacarle el máximo partido a tu AgenderCMS.</p>
         </div>
     </header>
 
@@ -112,9 +112,9 @@
             <i class="fa-solid fa-lightbulb" aria-hidden="true"></i>
         </div>
         <div>
-            <h2 class="ayuda-intro__title">Bienvenida a PsicoCMS</h2>
+            <h2 class="ayuda-intro__title">Bienvenida a AgenderCMS</h2>
             <p class="ayuda-intro__text">
-                PsicoCMS es tu panel privado para gestionar tu web pública, tus citas y tus pacientes desde un solo sitio. Está pensado para que sea sencillo de usar aunque no tengas experiencia técnica. A continuación tienes una explicación de cada parte del panel. Si ves cualquier botón o etiqueta y no sabes qué hace, vuelve a esta página.
+                AgenderCMS es tu panel privado para gestionar tu web pública, tus citas y tus pacientes desde un solo sitio. Está pensado para que sea sencillo de usar aunque no tengas experiencia técnica. A continuación tienes una explicación de cada parte del panel. Si ves cualquier botón o etiqueta y no sabes qué hace, vuelve a esta página.
             </p>
         </div>
     </section>

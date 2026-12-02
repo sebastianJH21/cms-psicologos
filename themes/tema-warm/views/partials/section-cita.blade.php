@@ -103,7 +103,7 @@
 
 <link rel="stylesheet" href="{{ theme_asset('assets/css/reserva.css', 'tema-base') }}">
 <script>
-window.PSICOCMS_RESERVA = {
+window.AGENDERCMS_RESERVA = {
     diasUrl: "{{ url('/reservas/dias') }}",
     slotsUrl: "{{ url('/reservas/slots') }}",
     crearUrl: "{{ url('/reservas/crear') }}",

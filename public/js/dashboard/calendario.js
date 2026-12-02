@@ -25,7 +25,7 @@
     const DIAS_CABECERA = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
 
     // ─── Persistencia en localStorage ───────────────────────────────────────────
-    const LS_VISTA = 'psicocms_cal_vista';
+    const LS_VISTA = 'agendercms_cal_vista';
     const guardarVista = (v) => { try { localStorage.setItem(LS_VISTA, v); } catch (_) {} };
     const cargarVistaPersistida = () => {
         try { return localStorage.getItem(LS_VISTA) || 'month'; } catch (_) { return 'month'; }

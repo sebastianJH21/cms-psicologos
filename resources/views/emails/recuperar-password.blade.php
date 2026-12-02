@@ -15,7 +15,7 @@
         <tr>
             <td style="padding:30px;">
                 <p style="margin:0 0 20px; font-size:15px; color:#1a1414; line-height:1.6;">
-                    Hemos recibido una solicitud para restablecer la contraseña de tu panel de PsicoCMS.
+                    Hemos recibido una solicitud para restablecer la contraseña de tu panel de AgenderCMS.
                     Introduce este código en la página de recuperación:
                 </p>
 
@@ -33,9 +33,9 @@
                 <hr>
                 <p>
                     <a href="https://victorroblesweb.es"
-                       title="Victor Robles es el creador original de PsicoCMS"
+                       title="Victor Robles es el creador original de AgenderCMS"
                        style="text-decoration:none; color: gray; font-size: 12px; text-align: center;">
-                       PsicoCMS &middot; Creado por Victor Robles WEB
+                       AgenderCMS &middot; Creado por Victor Robles WEB
                     </a>
                 </p>
             </td>
