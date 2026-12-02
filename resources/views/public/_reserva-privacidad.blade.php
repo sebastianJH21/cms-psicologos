@@ -1,16 +1,3 @@
-@php
-    $captchaA = random_int(1, 9);
-    $captchaB = random_int(1, 9);
-    $captchaToken = \Illuminate\Support\Facades\Crypt::encryptString(($captchaA + $captchaB) . '|' . time());
-@endphp
-
-<div class="cita-form__field cita-form__seguridad">
-    <label for="cita-captcha">Pregunta de seguridad: ¿cuánto es {{ $captchaA }} + {{ $captchaB }}? *</label>
-    <input id="cita-captcha" type="text" name="captcha" inputmode="numeric" pattern="[0-9]*"
-        autocomplete="off" maxlength="3" required>
-    <input type="hidden" name="captcha_token" value="{{ $captchaToken }}">
-</div>
-
 <label class="cita-form__field cita-form__privacidad">
     <input type="checkbox" name="privacidad" value="1" required>
     <span>
@@ -39,13 +26,3 @@
     .cita-form__privacidad span { font-size: 1.4rem; }
     .cita-form__privacidad a { text-decoration: underline; }
 </style>
-
-<script>
-    (() => {
-        const captcha = document.getElementById('cita-captcha');
-        if (!captcha) return;
-        captcha.addEventListener('input', () => {
-            captcha.value = captcha.value.replace(/\D/g, '');
-        });
-    })();
-</script>
