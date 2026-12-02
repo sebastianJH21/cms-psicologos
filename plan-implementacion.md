@@ -1,6 +1,6 @@
-# Plan de implementación — PsicoCMS
+# Plan de implementación — AgenderCMS
 
-> **Destinatario:** agente de IA (Claude Code) que mantiene y continúa PsicoCMS.
+> **Destinatario:** agente de IA (Claude Code) que mantiene y continúa AgenderCMS.
 > **Fuente de requisitos:** [CLAUDE.md](CLAUDE.md). Este plan detalla cada fase de CLAUDE.md, la divide en tareas y subtareas con identificadores estables (`F{fase}.{tarea}.{subtarea}`) y define los criterios de aceptación.
 > **Estado del proyecto:** ver [project-map.md](project-map.md) (usa los mismos identificadores; ahí se marca qué está `[x]` hecho y qué `[ ]` falta).
 >

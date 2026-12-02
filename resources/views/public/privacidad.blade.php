@@ -163,6 +163,13 @@
             Únicamente podrían comunicarse a las autoridades competentes cuando exista una
             obligación legal.
         </p>
+        <p>
+            El formulario de reserva de cita y el acceso privado de la profesional pueden utilizar
+            <strong>Cloudflare Turnstile</strong> para comprobar que quien envía el formulario no es
+            un programa automatizado (bot). Este servicio procesa datos técnicos de la conexión
+            (como la dirección IP) con la única finalidad de esa verificación, sin mostrar
+            publicidad ni elaborar perfiles.
+        </p>
 
         <h2>7. Seguridad de tus datos</h2>
         <p>

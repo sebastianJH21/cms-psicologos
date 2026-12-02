@@ -4,13 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Instalación · PsicoCMS</title>
+    <title>Instalación · AgenderCMS</title>
     <link rel="stylesheet" href="{{ asset('css/install/install.css') }}">
 </head>
 <body>
     <div class="wizard">
         <header class="wizard__header">
-            <h1 class="wizard__brand">PsicoCMS</h1>
+            <h1 class="wizard__brand">AgenderCMS</h1>
             <p class="wizard__subtitle">Asistente de instalación</p>
         </header>
 
@@ -36,7 +36,7 @@
         </main>
 
         <footer class="wizard__footer">
-            <small>PsicoCMS · {{ now()->year }}</small>
+            <small>AgenderCMS · {{ now()->year }}</small>
         </footer>
     </div>
 

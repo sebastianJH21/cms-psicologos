@@ -15,7 +15,7 @@
             <i class="fa-solid fa-brain" aria-hidden="true"></i>
         </div>
         <div class="sidebar__brand-text">
-            <span class="sidebar__brand-name">PsicoCMS</span>
+            <span class="sidebar__brand-name">AgenderCMS</span>
             <span class="sidebar__brand-sub">Panel administrativo</span>
         </div>
         <button type="button" class="sidebar__close" data-sidebar-close aria-label="Cerrar menú">

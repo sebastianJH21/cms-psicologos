@@ -50,7 +50,7 @@ class SmtpMailerService
             }
 
             $mailer = new LaravelMailer('smtp_runtime', app('view'), $transport, app('events'));
-            $mailer->alwaysFrom($from, 'PsicoCMS');
+            $mailer->alwaysFrom($from, 'AgenderCMS');
             $mailer->to($destinatario)->send($mailable);
 
             return true;

@@ -1,4 +1,4 @@
-# Proyecto: PsicoCMS
+# Proyecto: AgenderCMS
 
 ## Rol del agente:
 Desarrollador web con 12 años de experiencia.
@@ -294,7 +294,7 @@ El dashboard permitirá:
 
     - Hacer el buscador general que tenemos en el header del dashboard y que al buscar nos lleve a una página especial donde nos filtre y nos encuentre las conicidencias en citas, pacientes, historias, blog, etc (se creativo y haz algo muy util para el usuario)
 
-    - En el botón Ayuda del header del dasboard, que tenga un hover y que lleve a una sección donde expliques con un tutorial general en texto y de forma sencilla de entender como funciona el dashboard de PsicoCMS completo.
+    - En el botón Ayuda del header del dasboard, que tenga un hover y que lleve a una sección donde expliques con un tutorial general en texto y de forma sencilla de entender como funciona el dashboard de AgenderCMS completo.
 
     - Añadir un boton para ir a ver la parte publica de la web en la barra lateral.
 

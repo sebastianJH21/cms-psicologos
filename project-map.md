@@ -1,4 +1,4 @@
-# Mapa del proyecto — PsicoCMS
+# Mapa del proyecto — AgenderCMS
 
 Estado de todas las fases y tareas. Las tareas generales vienen de [CLAUDE.md](CLAUDE.md) y su detalle (IDs `F{fase}.{tarea}.{subtarea}`) de [plan-implementacion.md](plan-implementacion.md).
 
@@ -119,6 +119,7 @@ _CLAUDE.md: login con email + contraseña, los 2 obligatorios, opción de record
 - [x] F2.5 Redirección de invitados al login y de usuarios con sesión al panel
 - [x] F2.6 Vista de login con mostrar/ocultar contraseña
 - [x] F2.7 Recuperar contraseña con verificación por email **[EXTRA]**
+- [x] F2.8 Captcha (Cloudflare Turnstile) en `/acceso-psicologa` **[EXTRA]**
 
 **Corrección (2026-11-27):** el flujo anterior (`F2.7`) cambiaba la contraseña con solo email+teléfono, en un único paso, restringido a `app()->isLocal()` (middleware `only_local`), y la vista usaba clases CSS (`auth-box`, `form__field`...) que no existen en `login.css`, por lo que se veía sin ningún estilo — de ahí que el usuario reportara que "no funciona". Rehecho como un flujo de 3 pasos, disponible en cualquier entorno:
 1. `/recuperar-pwd` — email de acceso.
@@ -385,11 +386,22 @@ _CLAUDE.md: modalidad, calendario según la disponibilidad, nombre + teléfono (
 - [x] F17.1 Selector de modalidad (solo las que tienen disponibilidad) y mensaje en modo vacaciones
 - [x] F17.2 Calendario de días + huecos disponibles
 - [x] F17.3 Formulario validado (nombre, teléfono normalizado, motivo)
-- [x] F17.4 Campo trampa, pregunta de seguridad, aceptación de la privacidad y límite de reservas por IP **[EXTRA]**
+- [x] F17.4 Campo trampa, captcha (Cloudflare Turnstile), aceptación de la privacidad y límite de reservas por IP **[EXTRA]**
 - [x] F17.5 Registro en transacción con nueva comprobación de solapamientos y alta del paciente
   - [x] Máximo una cita por paciente y día **[EXTRA]**
 - [x] F17.6 Modal de éxito con "Añadir a Google Calendar" (sin API)
 - [x] F17.7 Email a la psicóloga por SMTP (alias `+notificaciones`) **[EXTRA: alias]**
+
+**Captcha (Cloudflare Turnstile), a petición del usuario (2026-12-02):** la antigua pregunta
+de seguridad (suma de dos números) se sustituye por Turnstile en la reserva pública y en el
+login. Módulo reutilizable: `config/captcha.php`, `App\Services\CaptchaService` (verifica
+contra `siteverify`, con timeout corto; si Cloudflare no responde, deja pasar y registra el
+aviso en el log), `App\Rules\CaptchaRule` (regla implícita: se ejecuta aunque el campo no se
+envíe) y el componente `<x-captcha />` con su CSS/JS propios (`public/css/captcha`,
+`public/js/captcha`). Se desactiva solo si `CAPTCHA_ENABLED=false` o faltan las claves;
+`phpunit.xml` lo fuerza a `false` por defecto para no exigir claves en los tests. La casilla
+de aceptación de la política de privacidad, que vivía en el mismo partial que la pregunta de
+seguridad, se extrajo a `_reserva-privacidad.blade.php` para no perderla.
 
 ---
 

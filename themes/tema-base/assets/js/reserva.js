@@ -1,5 +1,5 @@
 (function () {
-    const cfg = window.PSICOCMS_RESERVA;
+    const cfg = window.AGENDERCMS_RESERVA;
     if (!cfg) return;
 
     const form = document.getElementById('reserva-form');

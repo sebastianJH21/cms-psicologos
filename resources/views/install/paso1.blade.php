@@ -4,7 +4,7 @@
     <section class="step">
         <header class="step__head">
             <h2 class="step__title">Paso 1 · Conexión a la base de datos</h2>
-            <p class="step__desc">Introduce los datos de tu servidor MySQL. PsicoCMS creará automáticamente la base de datos si no existe.</p>
+            <p class="step__desc">Introduce los datos de tu servidor MySQL. AgenderCMS creará automáticamente la base de datos si no existe.</p>
         </header>
 
         <form method="POST" action="{{ route('install.step.process', ['n' => 1]) }}" class="form" novalidate>
@@ -23,7 +23,7 @@
 
                 <div class="field">
                     <label for="db_database">Nombre de la base de datos</label>
-                    <input type="text" id="db_database" name="db_database" value="{{ old('db_database', 'psicocms') }}" required autocomplete="off">
+                    <input type="text" id="db_database" name="db_database" value="{{ old('db_database', 'agendercms') }}" required autocomplete="off">
                 </div>
 
                 <div class="field">
@@ -48,7 +48,7 @@
 
     @push('scripts')
         <script>
-            window.PSICOCMS_INSTALL = {
+            window.AGENDERCMS_INSTALL = {
                 testDbUrl: @json(route('install.test-db')),
                 csrfToken: @json(csrf_token())
             };
