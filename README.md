@@ -84,6 +84,30 @@ La contraseña se guarda cifrada en la base de datos.
 
 ---
 
+## Captcha de los formularios públicos (Cloudflare Turnstile)
+
+El formulario de reserva de cita y el acceso privado (`/acceso-psicologa`) pueden
+protegerse con [Cloudflare Turnstile](https://www.cloudflare.com/products/turnstile/),
+un captcha gratuito que no muestra puzzles de imágenes (modo "Managed": verificación
+automática y, solo si hace falta, una casilla de un clic).
+
+1. En el [panel de Cloudflare](https://dash.cloudflare.com/) → **Turnstile** → añade un
+   sitio con el dominio de tu web y copia la **clave de sitio** y la **clave secreta**.
+2. En `.env`:
+   ```
+   CAPTCHA_ENABLED=true
+   CAPTCHA_SITE_KEY=tu_clave_de_sitio
+   CAPTCHA_SECRET_KEY=tu_clave_secreta
+   ```
+3. Si lo dejas en `false`, o sin claves, el captcha se desactiva solo: la app sigue
+   funcionando igual, con las demás protecciones (campo trampa, límite de reservas por
+   IP, límite de intentos de login). El asistente de instalación y los tests no
+   necesitan estas claves para funcionar.
+4. Si Cloudflare no responde (caída del servicio), no se bloquea al usuario: se deja
+   pasar la reserva o el login y se registra el aviso en el log.
+
+---
+
 ## Cómo crear un tema visual nuevo
 
 Los temas viven en `themes/<slug>/` y son totalmente independientes entre sí (cada uno con su propio CSS; no hay herencia de vistas entre temas). La forma más simple de crear uno es duplicar un tema existente (por ejemplo `themes/tema-base/`) y ajustarlo:
@@ -127,7 +151,7 @@ Un tema aparece automáticamente en el panel (**Mi web → Temas**) en cuanto ti
 php artisan test
 ```
 
-Los tests usan SQLite en memoria (configurado en `phpunit.xml`) y no tocan la base de datos real ni el `storage/app/installed.lock` del proyecto instalado. Cubren: login (y su límite de intentos), protección de las rutas del panel, cálculo de huecos de disponibilidad (duración y descanso entre sesiones), solapamientos, periodos de vacaciones y modo vacaciones, reserva pública (con su anti-spam), y la generación de los PDF de protección de datos.
+Los tests usan SQLite en memoria (configurado en `phpunit.xml`) y no tocan la base de datos real ni el `storage/app/installed.lock` del proyecto instalado. Cubren: login (y su límite de intentos), protección de las rutas del panel, cálculo de huecos de disponibilidad (duración y descanso entre sesiones), solapamientos, periodos de vacaciones y modo vacaciones, reserva pública (con su anti-spam y captcha), y la generación de los PDF de protección de datos.
 
 ---
 

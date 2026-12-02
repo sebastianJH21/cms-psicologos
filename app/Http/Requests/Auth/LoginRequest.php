@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Rules\CaptchaRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class LoginRequest extends FormRequest
@@ -17,6 +18,7 @@ class LoginRequest extends FormRequest
             'email' => ['required', 'string', 'email:rfc', 'max:191'],
             'password' => ['required', 'string'],
             'remember' => ['nullable', 'boolean'],
+            'captcha_token' => [new CaptchaRule()],
         ];
     }
 
