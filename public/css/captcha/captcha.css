@@ -1,0 +1,22 @@
+.captcha-field {
+    margin: 1.6rem 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .6rem;
+}
+
+.captcha-field .cf-turnstile {
+    max-width: 100%;
+}
+
+.captcha-field__status {
+    font-size: 1.3rem;
+    line-height: 1.4;
+    opacity: .75;
+}
+
+.captcha-field__status--error {
+    color: #c0392b;
+    opacity: 1;
+}
