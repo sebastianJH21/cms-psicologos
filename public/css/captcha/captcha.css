@@ -6,7 +6,7 @@
     gap: .6rem;
 }
 
-.captcha-field .cf-turnstile {
+.captcha-field .captcha-widget {
     max-width: 100%;
 }
 

@@ -4,14 +4,11 @@
 @if ($captchaModule->habilitado())
     <div class="captcha-field">
         <div
-            class="cf-turnstile"
+            class="captcha-widget"
             data-sitekey="{{ $captchaModule->siteKey() }}"
             data-language="es"
             data-size="normal"
             data-response-field-name="captcha_token"
-            data-callback="psicocmsCaptchaReady"
-            data-error-callback="psicocmsCaptchaError"
-            data-expired-callback="psicocmsCaptchaError"
         ></div>
         <p class="captcha-field__status" data-captcha-status hidden></p>
     </div>
