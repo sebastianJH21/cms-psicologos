@@ -18,7 +18,7 @@ class LoginRequest extends FormRequest
             'email' => ['required', 'string', 'email:rfc', 'max:191'],
             'password' => ['required', 'string'],
             'remember' => ['nullable', 'boolean'],
-            'captcha_token' => ['nullable', 'string', new CaptchaRule()],
+            'captcha_token' => [new CaptchaRule()],
         ];
     }
 

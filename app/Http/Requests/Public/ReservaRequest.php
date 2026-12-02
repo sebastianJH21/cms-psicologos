@@ -22,7 +22,7 @@ class ReservaRequest extends FormRequest
             'motivo' => 'nullable|string|max:1000',
             'website' => 'nullable|max:0',
             'privacidad' => ['accepted'],
-            'captcha_token' => ['nullable', 'string', new CaptchaRule()],
+            'captcha_token' => [new CaptchaRule()],
         ];
     }
 
