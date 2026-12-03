@@ -3,8 +3,14 @@
     const toggle = document.querySelector('.t-aurora__nav-toggle');
     const list = document.querySelector('.t-aurora__nav-list');
     if (toggle && list) {
-        toggle.addEventListener('click', () => list.classList.toggle('is-open'));
-        list.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => list.classList.remove('is-open')));
+        toggle.addEventListener('click', () => {
+            const open = list.classList.toggle('is-open');
+            toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        list.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => {
+            list.classList.remove('is-open');
+            toggle.setAttribute('aria-expanded', 'false');
+        }));
     }
 
     // Scroll-top button

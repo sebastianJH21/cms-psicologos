@@ -10,25 +10,26 @@
 @endphp
 <header class="t-aurora__nav" id="t-aurora-nav">
     <div class="t-aurora__nav-inner">
+        @php $brandNombreAur = trim(($user?->nombre ?? '') . ' ' . ($user?->apellidos ?? '')); @endphp
         <a href="{{ $home }}" class="t-aurora__brand">
             <span class="t-aurora__brand-mark">
                 @if (!empty($brandLogo['url']))
-                    <img src="{{ $brandLogo['url'] }}" alt="Logo">
+                    <img src="{{ $brandLogo['url'] }}" alt="{{ $brandNombreAur ?: 'Logo' }}">
                 @elseif (!empty($brandLogo['icon']))
-                    <i class="fa-solid {{ $brandLogo['icon'] }}"></i>
+                    <i class="fa-solid {{ $brandLogo['icon'] }}" aria-hidden="true"></i>
                 @else
-                    <i class="fa-solid fa-feather-pointed"></i>
+                    <i class="fa-solid fa-feather-pointed" aria-hidden="true"></i>
                 @endif
             </span>
             <span class="t-aurora__brand-text">
-                <strong>{{ $user?->nombre }} {{ $user?->apellidos }}</strong>
+                <strong>{{ $brandNombreAur }}</strong>
                 <small>{{ phrase('hero_badge', 'Psicología consciente') }}</small>
             </span>
         </a>
 
-        <button class="t-aurora__nav-toggle" aria-label="Menú"><i class="fa-solid fa-bars"></i></button>
+        <button class="t-aurora__nav-toggle" aria-label="Menú" aria-expanded="false" aria-controls="t-aurora-nav-list"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
 
-        <ul class="t-aurora__nav-list">
+        <ul class="t-aurora__nav-list" id="t-aurora-nav-list">
             <li><a href="{{ $home }}">Inicio</a></li>
             @if ($features['sobre_mi'] ?? true)<li><a href="{{ $about }}">Sobre mí</a></li>@endif
             @if ($features['servicios'] ?? true)<li><a href="{{ $services }}">Servicios</a></li>@endif
