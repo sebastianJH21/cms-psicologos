@@ -44,12 +44,14 @@
             @if ($features['faq'] ?? true)
                 <li><a href="{{ $faqUrl }}">FAQ</a></li>
             @endif
+            @php
+                $telLimpio_tema_natural = preg_replace('/[^0-9+]/', '', $profile?->telefono_publico ?? '');
+                $telWa_tema_natural = preg_replace('/[^0-9]/', '', $profile?->telefono_publico ?? '');
+                $waUrl_tema_natural = !empty($social['whatsapp']) ? $social['whatsapp'] : ($telWa_tema_natural ? 'https://wa.me/' . $telWa_tema_natural : null);
+            @endphp
+            @if ($telLimpio_tema_natural)<li class="t-natural__nav-list-contact"><a href="tel:{{ $telLimpio_tema_natural }}"><i class="fa-solid fa-phone" aria-hidden="true"></i> Llamar</a></li>@endif
+            @if ($waUrl_tema_natural)<li class="t-natural__nav-list-contact"><a href="{{ $waUrl_tema_natural }}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> WhatsApp</a></li>@endif
         </ul>
-        @php
-            $telLimpio_tema_natural = preg_replace('/[^0-9+]/', '', $profile?->telefono_publico ?? '');
-            $telWa_tema_natural = preg_replace('/[^0-9]/', '', $profile?->telefono_publico ?? '');
-            $waUrl_tema_natural = !empty($social['whatsapp']) ? $social['whatsapp'] : ($telWa_tema_natural ? 'https://wa.me/' . $telWa_tema_natural : null);
-        @endphp
         <div class="t-natural__nav-actions">
             @if ($telLimpio_tema_natural)<a href="tel:{{ $telLimpio_tema_natural }}" class="t-natural__nav-icon" aria-label="Llamar"><i class="fa-solid fa-phone"></i></a>@endif
             @if ($waUrl_tema_natural)<a href="{{ $waUrl_tema_natural }}" target="_blank" rel="noopener" class="t-natural__nav-icon t-natural__nav-icon--wa" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>@endif
