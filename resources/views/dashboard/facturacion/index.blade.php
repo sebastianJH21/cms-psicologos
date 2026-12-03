@@ -47,7 +47,7 @@
                     </select>
                 </label>
             </form>
-            <button type="button" class="btn" data-open-modal="modal-gasto">
+            <button type="button" class="btn btn--ghost" data-open-modal="modal-gasto">
                 <i class="fa-solid fa-minus" aria-hidden="true"></i> Gasto
             </button>
             <button type="button" class="btn btn--primary" data-open-modal="modal-ingreso">
