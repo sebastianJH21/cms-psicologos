@@ -66,7 +66,7 @@
                 </div>
 
                 <div class="perfil-avatar-actions">
-                    <label class="btn btn--secondary" for="avatar" style="cursor:pointer">
+                    <label class="btn btn--ghost" for="avatar">
                         <i class="fa-solid fa-upload" aria-hidden="true"></i>
                         Subir avatar
                     </label>
