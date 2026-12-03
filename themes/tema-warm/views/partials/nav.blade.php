@@ -31,12 +31,14 @@
             @if ($features['servicios'] ?? true)<li><a href="{{ $services }}">Servicios</a></li>@endif
             @if ($features['blog'] ?? true)<li><a href="{{ $blog }}">Blog</a></li>@endif
             @if ($features['faq'] ?? true)<li><a href="{{ $faqUrl }}">FAQ</a></li>@endif
+            @php
+                $telLimpioWarm = preg_replace('/[^0-9+]/', '', $profile?->telefono_publico ?? '');
+                $telWaLimpio = preg_replace('/[^0-9]/', '', $profile?->telefono_publico ?? '');
+                $waUrl = !empty($social['whatsapp']) ? $social['whatsapp'] : ($telWaLimpio ? 'https://wa.me/' . $telWaLimpio : null);
+            @endphp
+            @if ($telLimpioWarm)<li class="t-warm__nav-list-contact"><a href="tel:{{ $telLimpioWarm }}"><i class="fa-solid fa-phone" aria-hidden="true"></i> Llamar</a></li>@endif
+            @if ($waUrl)<li class="t-warm__nav-list-contact"><a href="{{ $waUrl }}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> WhatsApp</a></li>@endif
         </ul>
-        @php
-            $telLimpioWarm = preg_replace('/[^0-9+]/', '', $profile?->telefono_publico ?? '');
-            $telWaLimpio = preg_replace('/[^0-9]/', '', $profile?->telefono_publico ?? '');
-            $waUrl = !empty($social['whatsapp']) ? $social['whatsapp'] : ($telWaLimpio ? 'https://wa.me/' . $telWaLimpio : null);
-        @endphp
         <div class="t-warm__nav-actions nav__contact">
             @if ($profile?->email_publico)
                 <a href="mailto:{{ $profile->email_publico }}" class="t-warm__nav-icon" aria-label="Enviar email" title="Email"><i class="fa-solid fa-envelope"></i></a>
