@@ -62,7 +62,10 @@
             const toggle = document.querySelector('.t-clinica__nav-toggle');
             const menu = document.querySelector('.t-clinica__nav-list');
             if (toggle && menu) {
-                toggle.addEventListener('click', () => menu.classList.toggle('t-clinica__nav-list--open'));
+                toggle.addEventListener('click', () => {
+                    const open = menu.classList.toggle('t-clinica__nav-list--open');
+                    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+                });
             }
         });
     </script>

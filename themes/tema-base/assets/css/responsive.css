@@ -18,7 +18,23 @@
 
     .nav__btn-menu-mobile {
         display: block;
+        order: -1;
+        width: 4.4rem;
+        height: 4.4rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
     }
+
+    .layout__nav { flex-wrap: nowrap; }
+    .nav__left { min-width: 0; flex-shrink: 1; }
+    .header__content { min-width: 0; overflow: hidden; }
+    .header__title, .header__subtitle {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .nav__contact { flex-shrink: 0; }
 
     .banner__container-img {
         margin-top: 8rem;
@@ -423,10 +439,6 @@
         width: 100%;
     }
 
-    .nav__contact {
-        display: none;
-    }
-
     .layout__banner {
         padding: 12rem 4rem;
     }
@@ -679,21 +691,62 @@
         padding: 0 1.5rem;
     }
 
-    /* Spacing header móvil: logo más pegado al borde y separación con el menú */
+}
+
+/* Spacing header móvil: logo más pegado al borde y separación con el menú */
+@media (max-width: 600px) {
     .layout__nav {
-        padding: 1.6rem 1.6rem;
-    }
-    .header__container-img {
-        margin-right: 1.2rem;
+        padding: 1.2rem 1.2rem;
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        column-gap: 0.8rem;
     }
     .nav__btn-menu-mobile {
-        margin-left: 2rem;
+        grid-column: 1;
+        grid-row: 1;
+        justify-self: start;
+        margin-left: 0;
+        width: 4.4rem;
+        height: 4.4rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .nav__left { grid-column: 2; grid-row: 1; justify-self: center; gap: 0; }
+    .header__container-img {
+        margin-right: 0;
+    }
+    .header__content {
+        position: absolute;
+        width: 1px; height: 1px;
+        padding: 0; margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
     }
     .header__title {
         font-size: 2rem;
     }
     .header__subtitle {
         font-size: 1.2rem;
+    }
+    .nav__contact {
+        display: flex;
+        grid-column: 3;
+        grid-row: 1;
+        justify-self: end;
+    }
+    .nav__contact > .contact__container-ico,
+    .nav__contact .contact__phone,
+    .contact__extra .contact__container-ico {
+        display: none;
+    }
+    .contact__cta-cita {
+        margin-left: 0;
+        padding: 0.9rem 1.5rem;
+        font-size: 1.3rem;
     }
 }
 
