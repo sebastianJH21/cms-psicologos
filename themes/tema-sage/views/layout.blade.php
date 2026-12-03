@@ -62,7 +62,10 @@
             const toggle = document.querySelector('.t-sage__nav-toggle');
             const menu = document.querySelector('.t-sage__nav-list');
             if (toggle && menu) {
-                toggle.addEventListener('click', () => menu.classList.toggle('t-sage__nav-list--open'));
+                toggle.addEventListener('click', () => {
+                    const open = menu.classList.toggle('t-sage__nav-list--open');
+                    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+                });
             }
         });
     </script>

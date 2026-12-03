@@ -11,25 +11,26 @@
 <header class="t-organico__nav">
     <div class="t-organico__nav-container">
         @php $brandLogo = function_exists('logo_data') ? logo_data() : ['url' => null, 'icon' => null]; @endphp
+        @php $brandNombreOrg = trim(($user?->nombre ?? '') . ' ' . ($user?->apellidos ?? '')); @endphp
         <a href="{{ $home }}" class="t-organico__brand">
             <div class="t-organico__brand-mark">
                 @if (!empty($brandLogo['url']))
-                    <img src="{{ $brandLogo['url'] }}" alt="Logo">
+                    <img src="{{ $brandLogo['url'] }}" alt="{{ $brandNombreOrg ?: 'Logo' }}">
                 @elseif (!empty($brandLogo['icon']))
-                    <i class="fa-solid {{ $brandLogo['icon'] }}"></i>
+                    <i class="fa-solid {{ $brandLogo['icon'] }}" aria-hidden="true"></i>
                 @else
-                    <i class="fa-solid fa-leaf"></i>
+                    <i class="fa-solid fa-leaf" aria-hidden="true"></i>
                 @endif
             </div>
             <div class="t-organico__brand-text">
-                <strong>{{ $user?->nombre }} {{ $user?->apellidos }}</strong>
+                <strong>{{ $brandNombreOrg }}</strong>
                 <span>{{ $profile?->slogan ?? 'Psicología clínica' }}</span>
             </div>
         </a>
 
-        <button class="t-organico__nav-toggle" aria-label="Abrir menú"><i class="fa-solid fa-bars"></i></button>
+        <button class="t-organico__nav-toggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="t-organico-nav-list"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
 
-        <ul class="t-organico__nav-list">
+        <ul class="t-organico__nav-list" id="t-organico-nav-list">
             <li><a href="{{ $home }}">Inicio</a></li>
             @if ($features['sobre_mi'] ?? true)
                 <li><a href="{{ $about }}">Sobre mí</a></li>
