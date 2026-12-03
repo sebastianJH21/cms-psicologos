@@ -9,16 +9,17 @@
 @endphp
 <header class="t-min__nav">
     @php $brandLogo = function_exists('logo_data') ? logo_data() : ['url' => null, 'icon' => null]; @endphp
+    @php $brandNombreMin = trim(($user?->nombre ?? '') . ' ' . ($user?->apellidos ?? '')); @endphp
     <a href="{{ $home }}" class="t-min__brand">
         @if (!empty($brandLogo['url']))
-            <span class="t-min__brand-mark"><img src="{{ $brandLogo['url'] }}" alt="Logo"></span>
+            <span class="t-min__brand-mark"><img src="{{ $brandLogo['url'] }}" alt="{{ $brandNombreMin ?: 'Logo' }}"></span>
         @elseif (!empty($brandLogo['icon']))
-            <span class="t-min__brand-mark"><i class="fa-solid {{ $brandLogo['icon'] }}"></i></span>
+            <span class="t-min__brand-mark"><i class="fa-solid {{ $brandLogo['icon'] }}" aria-hidden="true"></i></span>
         @endif
-        <span class="t-min__brand-name">{{ $user?->nombre }} {{ $user?->apellidos }}</span>
+        <span class="t-min__brand-name">{{ $brandNombreMin }}</span>
     </a>
-    <button class="t-min__nav-toggle" aria-label="Menú"><i class="fa-solid fa-bars"></i></button>
-    <ul class="t-min__nav-list">
+    <button class="t-min__nav-toggle" aria-label="Menú" aria-expanded="false" aria-controls="t-min-nav-list"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
+    <ul class="t-min__nav-list" id="t-min-nav-list">
         <li><a href="{{ $home }}">Inicio</a></li>
         @if ($features['sobre_mi'] ?? true)<li><a href="{{ $about }}">Sobre mí</a></li>@endif
         @if ($features['servicios'] ?? true)<li><a href="{{ $services }}">Servicios</a></li>@endif
