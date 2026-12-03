@@ -35,13 +35,14 @@
             @if ($features['servicios'] ?? true)<li><a href="{{ $services }}">Servicios</a></li>@endif
             @if ($features['blog'] ?? true)<li><a href="{{ $blog }}">Diario</a></li>@endif
             @if ($features['faq'] ?? true)<li><a href="{{ $faqUrl }}">FAQ</a></li>@endif
+            @php
+                $telLimpioAur = preg_replace('/[^0-9+]/', '', $profile?->telefono_publico ?? '');
+                $telWaAur = preg_replace('/[^0-9]/', '', $profile?->telefono_publico ?? '');
+                $waUrlAur = !empty($social['whatsapp']) ? $social['whatsapp'] : ($telWaAur ? 'https://wa.me/' . $telWaAur : null);
+            @endphp
+            @if ($telLimpioAur)<li class="t-aurora__nav-list-contact"><a href="tel:{{ $telLimpioAur }}"><i class="fa-solid fa-phone" aria-hidden="true"></i> Llamar</a></li>@endif
+            @if ($waUrlAur)<li class="t-aurora__nav-list-contact"><a href="{{ $waUrlAur }}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> WhatsApp</a></li>@endif
         </ul>
-
-        @php
-            $telLimpioAur = preg_replace('/[^0-9+]/', '', $profile?->telefono_publico ?? '');
-            $telWaAur = preg_replace('/[^0-9]/', '', $profile?->telefono_publico ?? '');
-            $waUrlAur = !empty($social['whatsapp']) ? $social['whatsapp'] : ($telWaAur ? 'https://wa.me/' . $telWaAur : null);
-        @endphp
         <div class="t-aurora__nav-actions">
             @if ($telLimpioAur)<a href="tel:{{ $telLimpioAur }}" class="t-aurora__nav-icon" aria-label="Llamar"><i class="fa-solid fa-phone"></i></a>@endif
             @if ($waUrlAur)<a href="{{ $waUrlAur }}" target="_blank" rel="noopener" class="t-aurora__nav-icon t-aurora__nav-icon--wa" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>@endif
