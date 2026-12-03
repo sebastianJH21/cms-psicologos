@@ -10,18 +10,19 @@
 <header class="t-mod__nav">
     <div class="t-mod__nav-inner">
         @php $brandLogo = function_exists('logo_data') ? logo_data() : ['url' => null, 'icon' => null]; @endphp
+        @php $brandNombreMod = trim(($user?->nombre ?? '') . ' ' . ($user?->apellidos ?? '')); @endphp
         <a href="{{ $home }}" class="t-mod__brand">
             @if (!empty($brandLogo['url']))
-                <span class="t-mod__brand-mark"><img src="{{ $brandLogo['url'] }}" alt="Logo"></span>
+                <span class="t-mod__brand-mark"><img src="{{ $brandLogo['url'] }}" alt="{{ $brandNombreMod ?: 'Logo' }}"></span>
             @elseif (!empty($brandLogo['icon']))
-                <span class="t-mod__brand-mark"><i class="fa-solid {{ $brandLogo['icon'] }}"></i></span>
+                <span class="t-mod__brand-mark"><i class="fa-solid {{ $brandLogo['icon'] }}" aria-hidden="true"></i></span>
             @else
-                <span class="t-mod__brand-dot"></span>
+                <span class="t-mod__brand-dot" aria-hidden="true"></span>
             @endif
-            <span class="t-mod__name-mark">{{ $user?->nombre }} {{ $user?->apellidos }}</span>
+            <span class="t-mod__name-mark">{{ $brandNombreMod }}</span>
         </a>
-        <button class="t-mod__nav-toggle" aria-label="Menú"><i class="fa-solid fa-bars"></i></button>
-        <ul class="t-mod__nav-list">
+        <button class="t-mod__nav-toggle" aria-label="Menú" aria-expanded="false" aria-controls="t-mod-nav-list"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
+        <ul class="t-mod__nav-list" id="t-mod-nav-list">
             <li><a href="{{ $home }}">Inicio</a></li>
             @if ($features['sobre_mi'] ?? true)<li><a href="{{ $about }}">Sobre mí</a></li>@endif
             @if ($features['servicios'] ?? true)<li><a href="{{ $services }}">Servicios</a></li>@endif
