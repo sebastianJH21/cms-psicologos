@@ -26,7 +26,7 @@
             </p>
         </div>
         <div class="page-header__actions">
-            <a href="https://victorroblesweb.es/contacto" target="_blank" rel="noopener" class="btn btn--secondary">
+            <a href="https://victorroblesweb.es/contacto" target="_blank" rel="noopener" class="btn btn--ghost">
                 <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
                 ¿Quieres un diseño personalizado? Pídemelo aquí
             </a>
@@ -139,7 +139,7 @@
                                 <form method="POST" action="{{ route('dashboard.temas.activar', $slug) }}" class="tema-cambiar-modo-form">
                                     @csrf
                                     <input type="hidden" name="mode" value="{{ $activeMode === 'landing' ? 'multipage' : 'landing' }}">
-                                    <button type="submit" class="btn btn--secondary btn--sm">
+                                    <button type="submit" class="btn btn--ghost btn--sm">
                                         <i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i>
                                         Cambiar a modo {{ $activeMode === 'landing' ? 'multipágina' : 'landing' }}
                                     </button>
