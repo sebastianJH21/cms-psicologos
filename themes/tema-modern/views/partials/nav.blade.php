@@ -28,12 +28,14 @@
             @if ($features['servicios'] ?? true)<li><a href="{{ $services }}">Servicios</a></li>@endif
             @if ($features['blog'] ?? true)<li><a href="{{ $blog }}">Blog</a></li>@endif
             @if ($features['faq'] ?? true)<li><a href="{{ $faqUrl }}">FAQ</a></li>@endif
+            @php
+                $telLimpioMod = preg_replace('/[^0-9+]/', '', $profile?->telefono_publico ?? '');
+                $telWaMod = preg_replace('/[^0-9]/', '', $profile?->telefono_publico ?? '');
+                $waUrlMod = !empty($social['whatsapp']) ? $social['whatsapp'] : ($telWaMod ? 'https://wa.me/' . $telWaMod : null);
+            @endphp
+            @if ($telLimpioMod)<li class="t-mod__nav-list-contact"><a href="tel:{{ $telLimpioMod }}"><i class="fa-solid fa-phone" aria-hidden="true"></i> Llamar</a></li>@endif
+            @if ($waUrlMod)<li class="t-mod__nav-list-contact"><a href="{{ $waUrlMod }}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> WhatsApp</a></li>@endif
         </ul>
-        @php
-            $telLimpioMod = preg_replace('/[^0-9+]/', '', $profile?->telefono_publico ?? '');
-            $telWaMod = preg_replace('/[^0-9]/', '', $profile?->telefono_publico ?? '');
-            $waUrlMod = !empty($social['whatsapp']) ? $social['whatsapp'] : ($telWaMod ? 'https://wa.me/' . $telWaMod : null);
-        @endphp
         <div class="t-mod__nav-actions">
             @if ($telLimpioMod)<a href="tel:{{ $telLimpioMod }}" class="t-mod__nav-icon" aria-label="Llamar"><i class="fa-solid fa-phone"></i></a>@endif
             @if ($waUrlMod)<a href="{{ $waUrlMod }}" target="_blank" rel="noopener" class="t-mod__nav-icon t-mod__nav-icon--wa" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>@endif
