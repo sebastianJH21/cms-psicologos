@@ -25,12 +25,14 @@
         @if ($features['servicios'] ?? true)<li><a href="{{ $services }}">Servicios</a></li>@endif
         @if ($features['blog'] ?? true)<li><a href="{{ $blog }}">Blog</a></li>@endif
         @if ($features['faq'] ?? true)<li><a href="{{ $faqUrl }}">FAQ</a></li>@endif
+        @php
+            $telLimpioMin = preg_replace('/[^0-9+]/', '', $profile?->telefono_publico ?? '');
+            $telWaMin = preg_replace('/[^0-9]/', '', $profile?->telefono_publico ?? '');
+            $waUrlMin = !empty($social['whatsapp']) ? $social['whatsapp'] : ($telWaMin ? 'https://wa.me/' . $telWaMin : null);
+        @endphp
+        @if ($telLimpioMin)<li class="t-min__nav-list-contact"><a href="tel:{{ $telLimpioMin }}"><i class="fa-solid fa-phone" aria-hidden="true"></i> Llamar</a></li>@endif
+        @if ($waUrlMin)<li class="t-min__nav-list-contact"><a href="{{ $waUrlMin }}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> WhatsApp</a></li>@endif
     </ul>
-    @php
-        $telLimpioMin = preg_replace('/[^0-9+]/', '', $profile?->telefono_publico ?? '');
-        $telWaMin = preg_replace('/[^0-9]/', '', $profile?->telefono_publico ?? '');
-        $waUrlMin = !empty($social['whatsapp']) ? $social['whatsapp'] : ($telWaMin ? 'https://wa.me/' . $telWaMin : null);
-    @endphp
     <div class="t-min__nav-actions">
         @if ($telLimpioMin)<a href="tel:{{ $telLimpioMin }}" class="t-min__nav-icon" aria-label="Llamar"><i class="fa-solid fa-phone"></i></a>@endif
         @if ($waUrlMin)<a href="{{ $waUrlMin }}" target="_blank" rel="noopener" class="t-min__nav-icon t-min__nav-icon--wa" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>@endif
