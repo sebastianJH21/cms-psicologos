@@ -44,12 +44,14 @@
             @if ($features['faq'] ?? true)
                 <li><a href="{{ $faqUrl }}">FAQ</a></li>
             @endif
+            @php
+                $telLimpioCli = preg_replace('/[^0-9+]/', '', $profile?->telefono_publico ?? '');
+                $telWaCli = preg_replace('/[^0-9]/', '', $profile?->telefono_publico ?? '');
+                $waUrlCli = !empty($social['whatsapp']) ? $social['whatsapp'] : ($telWaCli ? 'https://wa.me/' . $telWaCli : null);
+            @endphp
+            @if ($telLimpioCli)<li class="t-clinica__nav-list-contact"><a href="tel:{{ $telLimpioCli }}"><i class="fa-solid fa-phone" aria-hidden="true"></i> Llamar</a></li>@endif
+            @if ($waUrlCli)<li class="t-clinica__nav-list-contact"><a href="{{ $waUrlCli }}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> WhatsApp</a></li>@endif
         </ul>
-        @php
-            $telLimpioCli = preg_replace('/[^0-9+]/', '', $profile?->telefono_publico ?? '');
-            $telWaCli = preg_replace('/[^0-9]/', '', $profile?->telefono_publico ?? '');
-            $waUrlCli = !empty($social['whatsapp']) ? $social['whatsapp'] : ($telWaCli ? 'https://wa.me/' . $telWaCli : null);
-        @endphp
         <div class="t-clinica__nav-actions">
             @if ($telLimpioCli)<a href="tel:{{ $telLimpioCli }}" class="t-clinica__nav-icon" aria-label="Llamar"><i class="fa-solid fa-phone"></i></a>@endif
             @if ($waUrlCli)<a href="{{ $waUrlCli }}" target="_blank" rel="noopener" class="t-clinica__nav-icon t-clinica__nav-icon--wa" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>@endif
