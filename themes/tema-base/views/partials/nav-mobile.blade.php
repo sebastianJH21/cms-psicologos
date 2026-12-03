@@ -59,6 +59,16 @@
                 <h4 class="contact-mobile__phone">{{ $profile->telefono_publico }}</h4>
             </div>
         @endif
+        @php
+            $telWaBaseMobile = preg_replace('/[^0-9]/', '', $profile?->telefono_publico ?? '');
+            $waUrlBaseMobile = !empty($social['whatsapp']) ? $social['whatsapp'] : ($telWaBaseMobile ? 'https://wa.me/' . $telWaBaseMobile : null);
+        @endphp
+        @if ($waUrlBaseMobile)
+            <a href="{{ $waUrlBaseMobile }}" target="_blank" rel="noopener" class="contact-mobile__container">
+                <i class="fa-brands fa-whatsapp"></i>
+                <h4 class="contact-mobile__phone">WhatsApp</h4>
+            </a>
+        @endif
     </div>
 
     <ul class="nav-mobile__list-m-social">
