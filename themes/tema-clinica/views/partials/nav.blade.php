@@ -11,25 +11,26 @@
 <header class="t-clinica__nav">
     <div class="t-clinica__nav-container">
         @php $brandLogo = function_exists('logo_data') ? logo_data() : ['url' => null, 'icon' => null]; @endphp
+        @php $brandNombre = trim(($user?->nombre ?? '') . ' ' . ($user?->apellidos ?? '')); @endphp
         <a href="{{ $home }}" class="t-clinica__brand">
             <div class="t-clinica__brand-mark">
                 @if (!empty($brandLogo['url']))
-                    <img src="{{ $brandLogo['url'] }}" alt="Logo">
+                    <img src="{{ $brandLogo['url'] }}" alt="{{ $brandNombre ?: 'Logo' }}">
                 @elseif (!empty($brandLogo['icon']))
-                    <i class="fa-solid {{ $brandLogo['icon'] }}"></i>
+                    <i class="fa-solid {{ $brandLogo['icon'] }}" aria-hidden="true"></i>
                 @else
-                    <i class="fa-solid fa-leaf"></i>
+                    <i class="fa-solid fa-leaf" aria-hidden="true"></i>
                 @endif
             </div>
             <div class="t-clinica__brand-text">
-                <strong>{{ $user?->nombre }} {{ $user?->apellidos }}</strong>
+                <strong>{{ $brandNombre }}</strong>
                 <span>{{ $profile?->slogan ?? 'Psicología clínica' }}</span>
             </div>
         </a>
 
-        <button class="t-clinica__nav-toggle" aria-label="Abrir menú"><i class="fa-solid fa-bars"></i></button>
+        <button class="t-clinica__nav-toggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="t-clinica-nav-list"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
 
-        <ul class="t-clinica__nav-list">
+        <ul class="t-clinica__nav-list" id="t-clinica-nav-list">
             <li><a href="{{ $home }}">Inicio</a></li>
             @if ($features['sobre_mi'] ?? true)
                 <li><a href="{{ $about }}">Sobre mí</a></li>
