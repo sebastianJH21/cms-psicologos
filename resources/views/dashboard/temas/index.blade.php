@@ -26,7 +26,7 @@
             </p>
         </div>
         <div class="page-header__actions">
-            <a href="https://victorroblesweb.es/contacto" target="_blank" rel="noopener" class="btn btn--ghost">
+            <a href="{{ config('agendercms.contacto_url') }}" target="_blank" rel="noopener noreferrer" class="btn btn--ghost">
                 <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
                 ¿Quieres un diseño personalizado? Pídemelo aquí
             </a>
@@ -196,7 +196,7 @@
                 <h3 class="temas-custom__title">¿Necesitas algo único?</h3>
                 <p class="temas-custom__desc">Si ninguna plantilla se adapta perfectamente a tu imagen, puedo crear un diseño completamente personalizado para ti.</p>
             </div>
-            <a href="https://victorroblesweb.es/contacto" target="_blank" rel="noopener" class="btn btn--primary">
+            <a href="{{ config('agendercms.contacto_url') }}" target="_blank" rel="noopener noreferrer" class="btn btn--primary">
                 <i class="fa-solid fa-envelope" aria-hidden="true"></i>
                 Solicitar diseño personalizado
             </a>

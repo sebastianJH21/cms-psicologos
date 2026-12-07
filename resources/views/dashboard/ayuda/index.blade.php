@@ -160,7 +160,7 @@
             </h2>
             <p class="ayuda-soporte__text">Si tienes dudas concretas o quieres pedir un diseño personalizado para tu web, contacta con el desarrollador.</p>
         </div>
-        <a href="https://victorroblesweb.es/contacto" target="_blank" rel="noopener" class="btn btn--primary">
+        <a href="{{ config('agendercms.contacto_url') }}" target="_blank" rel="noopener noreferrer" class="btn btn--primary">
             <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
             Contactar
         </a>
