@@ -456,8 +456,6 @@ a.cita-dato-badge--wa:hover {
 .btn--icon-danger { color: var(--color-danger); }
 .btn--icon-danger:hover { background: rgba(216, 76, 76, 0.1); }
 
-.btn--sm { padding: 0.4rem 0.8rem; font-size: 1.2rem; }
-
 .pagination { margin-top: 1.6rem; display: flex; justify-content: center; }
 .pagination nav { display: flex; gap: 0.4rem; }
 .pagination svg { width: 1.6rem; height: 1.6rem; }

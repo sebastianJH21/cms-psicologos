@@ -108,6 +108,20 @@ automática y, solo si hace falta, una casilla de un clic).
 
 ---
 
+## URL de contacto para diseño personalizado
+
+Los botones del panel que invitan a pedir un diseño personalizado (Ayuda y
+Gestión Web > Temas) usan la variable `CONTACTO_URL` del `.env`:
+
+```
+CONTACTO_URL=https://tu-web-de-contacto.com
+```
+
+Si no se define, se usa `https://dominiopropio.com` por defecto
+(`config/agendercms.php`, clave `contacto_url`).
+
+---
+
 ## Cómo crear un tema visual nuevo
 
 Los temas viven en `themes/<slug>/` y son totalmente independientes entre sí (cada uno con su propio CSS; no hay herencia de vistas entre temas). La forma más simple de crear uno es duplicar un tema existente (por ejemplo `themes/tema-base/`) y ajustarlo:
