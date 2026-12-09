@@ -143,6 +143,8 @@
 }
 
 .cal-nav-btn {
+    width: 4.4rem;
+    height: 4.4rem;
     flex-shrink: 0;
 }
 
@@ -152,6 +154,7 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    min-width: 0;
 }
 
 .cal-toolbar__mes {
@@ -563,6 +566,47 @@
         max-width: 100%;
     }
     .cal-mes-grid__mas { font-size: 1rem; padding: 0.1rem 0.3rem; }
+}
+
+@media (max-width: 500px) {
+    .cal-toolbar {
+        display: grid;
+        grid-template-columns: 4.4rem 1fr 4.4rem;
+        grid-template-areas:
+            "prev mes next"
+            "vistas vistas vistas";
+        gap: 0.6rem;
+    }
+
+    .cal-toolbar__nav {
+        display: contents;
+    }
+
+    .cal-titulo-periodo {
+        display: none;
+    }
+
+    #cal-prev { grid-area: prev; }
+    #cal-next { grid-area: next; }
+
+    .cal-toolbar__mes {
+        grid-area: mes;
+        min-width: 0;
+    }
+
+    .cal-select-mes {
+        width: 100%;
+        font-size: clamp(1.1rem, 3vw, 1.3rem);
+    }
+
+    .cal-toolbar__vistas {
+        grid-area: vistas;
+        width: 100%;
+    }
+
+    .cal-vista-btn {
+        flex: 1;
+    }
 }
 
 @media (max-width: 520px) {
