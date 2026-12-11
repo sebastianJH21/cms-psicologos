@@ -285,7 +285,23 @@
     margin-bottom: 0.6rem;
 }
 
+.cita-form__tel-group {
+    display: flex;
+    gap: 0.8rem;
+}
+
+.cita-form__tel-group select {
+    flex: 0 0 auto;
+    width: auto;
+    max-width: 14rem;
+}
+
+.cita-form__tel-group input {
+    flex: 1 1 auto;
+}
+
 .cita-form__field input,
+.cita-form__field select,
 .cita-form__field textarea {
     width: 100%;
     padding: 1.4rem 1.6rem;

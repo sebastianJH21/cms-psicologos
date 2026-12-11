@@ -101,7 +101,14 @@
                         </div>
                         <div class="cita-form__field">
                             <label for="cita-telefono">Teléfono *</label>
-                            <input id="cita-telefono" type="tel" name="telefono" maxlength="30" required>
+                            <div class="cita-form__tel-group">
+                                <select id="cita-prefijo" name="prefijo" aria-label="Prefijo del país">
+                                    @foreach ($prefijos as $valor => $etiqueta)
+                                        <option value="{{ $valor }}" {{ $prefijoDefecto === $valor ? 'selected' : '' }}>{{ $etiqueta }}</option>
+                                    @endforeach
+                                </select>
+                                <input id="cita-telefono" type="tel" name="telefono" maxlength="20" required placeholder="600 000 000">
+                            </div>
                         </div>
                         <div class="cita-form__field">
                             <label for="cita-motivo">Motivo de la consulta</label>

@@ -58,7 +58,7 @@
                     <div class="cita-form__step" data-step="4" hidden>
                         <h3 class="cita-form__step-title"><span class="cita-form__step-num">4</span> Datos</h3>
                         <div class="cita-form__field"><label for="cita-nombre">Nombre completo *</label><input id="cita-nombre" type="text" name="nombre" maxlength="120" required></div>
-                        <div class="cita-form__field"><label for="cita-telefono">Teléfono *</label><input id="cita-telefono" type="tel" name="telefono" maxlength="30" required></div>
+                        <div class="cita-form__field"><label for="cita-telefono">Teléfono *</label><div class="cita-form__tel-group"><select id="cita-prefijo" name="prefijo" aria-label="Prefijo del país">@foreach ($prefijos as $valor => $etiqueta)<option value="{{ $valor }}" {{ $prefijoDefecto === $valor ? 'selected' : '' }}>{{ $etiqueta }}</option>@endforeach</select><input id="cita-telefono" type="tel" name="telefono" maxlength="20" required placeholder="600 000 000"></div></div>
                         <div class="cita-form__field"><label for="cita-motivo">Motivo</label><textarea id="cita-motivo" name="motivo" rows="4" maxlength="950"></textarea></div>
                         <div class="cita-form__resumen" id="cita-resumen"></div>
                         <x-captcha />
