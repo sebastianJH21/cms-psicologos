@@ -40,6 +40,12 @@
     margin-top: 1.2rem;
 }
 
+.paciente-form__telefono-grupo {
+    display: grid;
+    grid-template-columns: minmax(16rem, 0.8fr) 1fr;
+    gap: 0.8rem;
+}
+
 .paciente-form__fieldset legend {
     padding: 0 0.6rem;
     font-size: 1.3rem;

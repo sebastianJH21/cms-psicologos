@@ -45,7 +45,7 @@
                                 <span class="data-table__sub">—</span>
                             @endif
                         </td>
-                        <td>{{ $paciente->telefono }}</td>
+                        <td>{{ telefono_formato($paciente->telefono) }}</td>
                         <td>{{ $paciente->email ?: '—' }}</td>
                         <td>
                             <span class="badge badge--info">{{ $paciente->citas_total ?? 0 }}</span>

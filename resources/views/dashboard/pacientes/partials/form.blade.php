@@ -1,5 +1,7 @@
 @php
     $paciente = $paciente ?? null;
+    $prefijoActual = old('prefijo', $paciente?->prefijo_actual ?? ($prefijoDefecto ?? '+57'));
+    $telefonoLocalActual = old('telefono', $paciente?->telefono_local);
 @endphp
 
 <fieldset class="paciente-form__fieldset">
@@ -26,8 +28,16 @@
 
         <div class="form-field">
             <label for="telefono">Teléfono *</label>
-            <input type="tel" id="telefono" name="telefono" maxlength="30" required value="{{ old('telefono', $paciente?->telefono) }}" placeholder="+34 600 000 000">
-            <small class="form-field__hint">Identificador único. Se normalizará automáticamente.</small>
+            <div class="paciente-form__telefono-grupo">
+                <select id="prefijo" name="prefijo" aria-label="Prefijo del país">
+                    @foreach (($prefijos ?? \App\Support\PaisesTelefono::opciones()) as $valor => $etiqueta)
+                        <option value="{{ $valor }}" {{ $prefijoActual === $valor ? 'selected' : '' }}>{{ $etiqueta }}</option>
+                    @endforeach
+                </select>
+                <input type="tel" id="telefono" name="telefono" maxlength="20" required value="{{ $telefonoLocalActual }}" placeholder="600 000 000">
+            </div>
+            <small class="form-field__hint">Identificador único. Solo el número, sin el prefijo del país.</small>
+            @error('prefijo')<small class="form-field__error">{{ $message }}</small>@enderror
             @error('telefono')<small class="form-field__error">{{ $message }}</small>@enderror
         </div>
 

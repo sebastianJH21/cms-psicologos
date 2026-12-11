@@ -107,7 +107,7 @@
                     <dd>
                         @if ($citaTelefono)
                             <a href="tel:{{ preg_replace('/[^+0-9]/', '', $citaTelefono) }}" class="cita-show__link">
-                                {{ $citaTelefono }}
+                                {{ telefono_formato($citaTelefono) }}
                             </a>
                         @else
                             —

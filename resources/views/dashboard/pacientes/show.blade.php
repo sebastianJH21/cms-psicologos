@@ -31,7 +31,7 @@
         <div>
             <h1 class="page-header__title">{{ $paciente->nombre_completo }}</h1>
             <p class="page-header__subtitle">
-                <i class="fa-solid fa-phone" aria-hidden="true"></i> {{ $paciente->telefono }}
+                <i class="fa-solid fa-phone" aria-hidden="true"></i> {{ telefono_formato($paciente->telefono) }}
                 @if ($paciente->email)
                     &nbsp;&middot;&nbsp; <i class="fa-solid fa-envelope" aria-hidden="true"></i> {{ $paciente->email }}
                 @endif
@@ -114,7 +114,7 @@
                         <span class="paciente-dato__label">Teléfono</span>
                         <span class="paciente-dato__value">
                             @if ($paciente->telefono)
-                                <a href="tel:{{ preg_replace('/[^+0-9]/', '', $paciente->telefono) }}" class="paciente-dato__link">{{ $paciente->telefono }}</a>
+                                <a href="tel:{{ preg_replace('/[^+0-9]/', '', $paciente->telefono) }}" class="paciente-dato__link">{{ telefono_formato($paciente->telefono) }}</a>
                             @else
                                 —
                             @endif
@@ -379,7 +379,7 @@
                             </span>
                             @if ($paciente->telefono)
                                 <a href="tel:{{ preg_replace('/[^+0-9]/', '', $paciente->telefono) }}" class="cita-dato-badge">
-                                    <i class="fa-solid fa-phone" aria-hidden="true"></i> {{ $paciente->telefono }}
+                                    <i class="fa-solid fa-phone" aria-hidden="true"></i> {{ telefono_formato($paciente->telefono) }}
                                 </a>
                             @endif
                             @if ($paciente->email)

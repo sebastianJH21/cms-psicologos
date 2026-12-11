@@ -33,7 +33,15 @@
 
     <div class="form-field">
         <label for="telefono_provisional">Teléfono *</label>
-        <input type="tel" id="telefono_provisional" name="telefono_provisional" maxlength="30" required value="{{ old('telefono_provisional', $cita?->telefono_provisional) }}">
+        <div class="paciente-form__telefono-grupo">
+            <select id="prefijo_provisional" name="prefijo_provisional" aria-label="Prefijo del país">
+                @foreach (($prefijos ?? \App\Support\PaisesTelefono::opciones()) as $valor => $etiqueta)
+                    <option value="{{ $valor }}" {{ old('prefijo_provisional', $prefijoDefecto ?? '+57') === $valor ? 'selected' : '' }}>{{ $etiqueta }}</option>
+                @endforeach
+            </select>
+            <input type="tel" id="telefono_provisional" name="telefono_provisional" maxlength="20" required value="{{ old('telefono_provisional') }}" placeholder="600 000 000">
+        </div>
+        @error('prefijo_provisional')<small class="form-field__error">{{ $message }}</small>@enderror
         @error('telefono_provisional')<small class="form-field__error">{{ $message }}</small>@enderror
     </div>
 
@@ -74,7 +82,7 @@
 
             @if ($datoTelefono)
                 <a href="tel:{{ $datoTelLimpio }}" class="cita-dato-badge">
-                    <i class="fa-solid fa-phone" aria-hidden="true"></i> {{ $datoTelefono }}
+                    <i class="fa-solid fa-phone" aria-hidden="true"></i> {{ telefono_formato($datoTelefono) }}
                 </a>
             @endif
 

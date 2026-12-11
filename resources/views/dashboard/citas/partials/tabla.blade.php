@@ -41,7 +41,7 @@
                             <div class="cita-tel-cell">
                                 @if ($telCita)
                                     <a href="tel:{{ $telCitaLimpio }}" class="cita-badge cita-badge--tel" title="Llamar al paciente">
-                                        <i class="fa-solid fa-phone" aria-hidden="true"></i> {{ $telCita }}
+                                        <i class="fa-solid fa-phone" aria-hidden="true"></i> {{ telefono_formato($telCita) }}
                                     </a>
                                 @else
                                     <span class="cita-badge cita-badge--muted">—</span>

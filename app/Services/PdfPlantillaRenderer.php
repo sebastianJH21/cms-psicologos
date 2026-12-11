@@ -40,7 +40,7 @@ class PdfPlantillaRenderer
             '{{nombre}}'             => e($paciente->nombre),
             '{{apellidos}}'          => e($paciente->apellidos ?? ''),
             '{{dni}}'                => e($paciente->dni ?? ''),
-            '{{telefono}}'           => e($paciente->telefono),
+            '{{telefono}}'           => e(telefono_formato($paciente->telefono)),
             '{{email}}'              => e($paciente->email ?? ''),
             '{{direccion}}'          => e($paciente->direccion ?? ''),
             '{{fecha}}'              => now()->format('d/m/Y'),
