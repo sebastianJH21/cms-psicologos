@@ -38,7 +38,10 @@
 
             const toggle = document.querySelector('.t-warm__nav-toggle');
             const menu = document.querySelector('.t-warm__nav-list');
-            if (toggle && menu) toggle.addEventListener('click', () => menu.classList.toggle('is-open'));
+            if (toggle && menu) toggle.addEventListener('click', () => {
+                const open = menu.classList.toggle('is-open');
+                toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            });
         });
     </script>
     <script src="{{ theme_asset('assets/js/blog-ajax.js') }}" defer></script>

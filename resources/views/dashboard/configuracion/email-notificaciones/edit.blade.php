@@ -32,7 +32,7 @@
             <li>Inicia sesión en tu cuenta de Gmail en <strong>myaccount.google.com</strong>.</li>
             <li>Ve a <strong>Seguridad</strong> → <strong>Verificación en dos pasos</strong> y actívala si no lo está.</li>
             <li>Vuelve a <strong>Seguridad</strong> → busca <strong>Contraseñas de aplicación</strong> (solo aparece si tienes 2FA activado).</li>
-            <li>Selecciona "Correo" y "Otro (nombre personalizado)" → escribe "PsicoCMS" → clic en <strong>Generar</strong>.</li>
+            <li>Selecciona "Correo" y "Otro (nombre personalizado)" → escribe "AgenderCMS" → clic en <strong>Generar</strong>.</li>
             <li>Copia la contraseña de 16 caracteres generada y pégala en el campo "Contraseña de aplicación" abajo.</li>
         </ol>
         <p class="email-tutorial__note">

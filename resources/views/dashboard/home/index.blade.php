@@ -189,7 +189,7 @@
             <div class="onboarding-done">
                 <i class="fa-solid fa-circle-check onboarding-done__icon" aria-hidden="true"></i>
                 <div>
-                    <strong class="onboarding-done__title">¡Tu PsicoCMS está totalmente configurado!</strong>
+                    <strong class="onboarding-done__title">¡Tu AgenderCMS está totalmente configurado!</strong>
                     <p class="onboarding-done__text">Has completado todos los pasos sugeridos. Ya puedes empezar a recibir reservas y gestionar tu consulta.</p>
                 </div>
             </div>

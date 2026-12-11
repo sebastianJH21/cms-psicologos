@@ -4,6 +4,7 @@ namespace Tests\Feature\Auth;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 class LoginTest extends TestCase
@@ -19,21 +20,31 @@ class LoginTest extends TestCase
         ]);
     }
 
-    public function test_exige_los_tres_campos(): void
+    private function cookieDeSesion(TestResponse $response)
+    {
+        foreach ($response->headers->getCookies() as $cookie) {
+            if ($cookie->getName() === config('session.cookie')) {
+                return $cookie;
+            }
+        }
+
+        return null;
+    }
+
+    public function test_exige_los_dos_campos(): void
     {
         $response = $this->post('/acceso-psicologa', []);
 
-        $response->assertSessionHasErrors(['email', 'telefono', 'password']);
+        $response->assertSessionHasErrors(['email', 'password']);
         $this->assertGuest();
     }
 
-    public function test_login_correcto_con_email_telefono_y_password(): void
+    public function test_login_correcto_con_email_y_password(): void
     {
         $this->crearPsicologa();
 
         $response = $this->post('/acceso-psicologa', [
             'email' => 'psicologa@example.com',
-            'telefono' => '600 11 22 33',
             'password' => 'ClaveSegura123',
         ]);
 
@@ -41,14 +52,13 @@ class LoginTest extends TestCase
         $this->assertAuthenticated();
     }
 
-    public function test_telefono_incorrecto_da_error_generico(): void
+    public function test_password_incorrecta_da_error_generico(): void
     {
         $this->crearPsicologa();
 
         $response = $this->post('/acceso-psicologa', [
             'email' => 'psicologa@example.com',
-            'telefono' => '699999999',
-            'password' => 'ClaveSegura123',
+            'password' => 'clave-equivocada',
         ]);
 
         $response->assertSessionHasErrors('email');
@@ -62,14 +72,12 @@ class LoginTest extends TestCase
         for ($i = 0; $i < 5; $i++) {
             $this->post('/acceso-psicologa', [
                 'email' => 'psicologa@example.com',
-                'telefono' => '600112233',
                 'password' => 'clave-incorrecta',
             ]);
         }
 
         $response = $this->post('/acceso-psicologa', [
             'email' => 'psicologa@example.com',
-            'telefono' => '600112233',
             'password' => 'ClaveSegura123',
         ]);
 
@@ -85,5 +93,71 @@ class LoginTest extends TestCase
 
         $response->assertRedirect('/acceso-psicologa');
         $this->assertGuest();
+    }
+
+    public function test_sin_recordarme_la_cookie_de_sesion_se_pierde_al_cerrar_el_navegador(): void
+    {
+        $this->crearPsicologa();
+
+        $response = $this->post('/acceso-psicologa', [
+            'email' => 'psicologa@example.com',
+            'password' => 'ClaveSegura123',
+        ]);
+
+        $cookie = $this->cookieDeSesion($response);
+
+        $this->assertNotNull($cookie);
+        $this->assertSame(0, $cookie->getExpiresTime());
+    }
+
+    public function test_con_recordarme_la_cookie_de_sesion_persiste(): void
+    {
+        $this->crearPsicologa();
+
+        $response = $this->post('/acceso-psicologa', [
+            'email' => 'psicologa@example.com',
+            'password' => 'ClaveSegura123',
+            'remember' => '1',
+        ]);
+
+        $cookie = $this->cookieDeSesion($response);
+
+        $this->assertNotNull($cookie);
+        $this->assertGreaterThan(time(), $cookie->getExpiresTime());
+        $this->assertLessThanOrEqual(time() + config('session.lifetime') * 60 + 5, $cookie->getExpiresTime());
+    }
+
+    public function test_con_recordarme_la_persistencia_se_mantiene_en_peticiones_siguientes(): void
+    {
+        $user = $this->crearPsicologa();
+
+        $this->post('/acceso-psicologa', [
+            'email' => 'psicologa@example.com',
+            'password' => 'ClaveSegura123',
+            'remember' => '1',
+        ]);
+
+        $response = $this->actingAs($user)->withSession(['recordar_sesion' => true])->get('/panel-psicologa');
+
+        $cookie = $this->cookieDeSesion($response);
+
+        $this->assertNotNull($cookie);
+        $this->assertGreaterThan(time(), $cookie->getExpiresTime());
+    }
+
+    public function test_no_crea_la_cookie_de_recordar_me_de_laravel_de_larga_duracion(): void
+    {
+        $this->crearPsicologa();
+
+        $response = $this->post('/acceso-psicologa', [
+            'email' => 'psicologa@example.com',
+            'password' => 'ClaveSegura123',
+            'remember' => '1',
+        ]);
+
+        $nombresCookies = array_map(fn ($c) => $c->getName(), $response->headers->getCookies());
+        $tieneCookieRememberMe = array_filter($nombresCookies, fn ($n) => str_starts_with($n, 'remember_web_'));
+
+        $this->assertEmpty($tieneCookieRememberMe);
     }
 }

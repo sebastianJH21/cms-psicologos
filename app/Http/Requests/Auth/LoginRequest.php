@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
-use App\Support\PhoneHelper;
+use App\Rules\CaptchaRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class LoginRequest extends FormRequest
@@ -16,9 +16,9 @@ class LoginRequest extends FormRequest
     {
         return [
             'email' => ['required', 'string', 'email:rfc', 'max:191'],
-            'telefono' => ['required', 'string', 'max:30'],
             'password' => ['required', 'string'],
             'remember' => ['nullable', 'boolean'],
+            'captcha_token' => [new CaptchaRule()],
         ];
     }
 
@@ -27,7 +27,6 @@ class LoginRequest extends FormRequest
         return [
             'email.required' => 'Introduce tu email.',
             'email.email' => 'El email no parece válido.',
-            'telefono.required' => 'Introduce tu número de teléfono.',
             'password.required' => 'Introduce tu contraseña.',
         ];
     }
@@ -35,7 +34,6 @@ class LoginRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $this->merge([
-            'telefono' => PhoneHelper::normalize($this->input('telefono')),
             'remember' => $this->boolean('remember'),
         ]);
     }

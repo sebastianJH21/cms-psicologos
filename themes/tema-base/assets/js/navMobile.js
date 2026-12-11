@@ -8,14 +8,17 @@ window.addEventListener("load", () => {
     }
 
     btnMobile.addEventListener('click', function () {
-        menuMobile.classList.toggle('show');
+        const open = menuMobile.classList.toggle('show');
+        btnMobile.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
 
     btnClose.addEventListener('click', function () {
-        menuMobile.classList.toggle('show');
+        menuMobile.classList.remove('show');
+        btnMobile.setAttribute('aria-expanded', 'false');
     });
 
     window.addEventListener('resize', function () {
         menuMobile.classList.remove('show');
+        btnMobile.setAttribute('aria-expanded', 'false');
     });
 });

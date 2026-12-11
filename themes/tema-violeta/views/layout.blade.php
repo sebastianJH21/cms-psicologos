@@ -25,7 +25,7 @@
 
     <script type="application/ld+json">
     {
-        "@context": "https://schema.org",
+        "@@context": "https://schema.org",
         "@type": "LocalBusiness",
         "name": "{{ $user?->nombre }} {{ $user?->apellidos }}",
         "telephone": "{{ $profile?->telefono_publico }}",
@@ -62,7 +62,10 @@
             const toggle = document.querySelector('.t-violeta__nav-toggle');
             const menu = document.querySelector('.t-violeta__nav-list');
             if (toggle && menu) {
-                toggle.addEventListener('click', () => menu.classList.toggle('t-violeta__nav-list--open'));
+                toggle.addEventListener('click', () => {
+                    const open = menu.classList.toggle('t-violeta__nav-list--open');
+                    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+                });
             }
         });
     </script>

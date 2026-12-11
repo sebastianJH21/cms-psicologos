@@ -256,6 +256,16 @@ ul, ol {
     text-decoration: none;
 }
 
+.btn:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+.btn--sm {
+    padding: 0.4rem 0.8rem;
+    font-size: 1.2rem;
+}
+
 .btn--primary {
     background: var(--color-primary);
     color: #fff;
@@ -275,9 +285,17 @@ ul, ol {
 }
 
 .btn--ghost:hover:not(:disabled) {
-    background: var(--color-surface-soft);
-    border-color: var(--color-border-strong);
+    background: var(--color-primary-soft);
+    border-color: var(--color-primary);
+    color: var(--color-primary);
     transform: translateY(-0.1rem);
+}
+
+.btn--ghost:active:not(:disabled) {
+    background: var(--color-primary-soft);
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+    transform: translateY(0);
 }
 
 .btn--danger {

@@ -1,4 +1,4 @@
-# PsicoCMS
+# AgenderCMS
 
 CMS a medida para psicólogas independientes: web pública administrable (con 11 temas visuales), sistema de reservas de citas, blog, y un panel privado para gestionar pacientes, historias clínicas, disponibilidad, calendario y toda la información pública de la consulta.
 
@@ -78,9 +78,47 @@ Desde el panel, en **Configuración → Email y notificaciones**, se configura u
 
 1. Activa la verificación en dos pasos en la cuenta de Google.
 2. Entra en "Contraseñas de aplicación" dentro de la configuración de seguridad de Google.
-3. Crea una para "PsicoCMS" y copia los 16 caracteres en el panel.
+3. Crea una para "AgenderCMS" y copia los 16 caracteres en el panel.
 
 La contraseña se guarda cifrada en la base de datos.
+
+---
+
+## Captcha de los formularios públicos (Cloudflare Turnstile)
+
+El formulario de reserva de cita y el acceso privado (`/acceso-psicologa`) pueden
+protegerse con [Cloudflare Turnstile](https://www.cloudflare.com/products/turnstile/),
+un captcha gratuito que no muestra puzzles de imágenes (modo "Managed": verificación
+automática y, solo si hace falta, una casilla de un clic).
+
+1. En el [panel de Cloudflare](https://dash.cloudflare.com/) → **Turnstile** → añade un
+   sitio con el dominio de tu web y copia la **clave de sitio** y la **clave secreta**.
+2. En `.env`:
+   ```
+   CAPTCHA_ENABLED=true
+   CAPTCHA_SITE_KEY=tu_clave_de_sitio
+   CAPTCHA_SECRET_KEY=tu_clave_secreta
+   ```
+3. Si lo dejas en `false`, o sin claves, el captcha se desactiva solo: la app sigue
+   funcionando igual, con las demás protecciones (campo trampa, límite de reservas por
+   IP, límite de intentos de login). El asistente de instalación y los tests no
+   necesitan estas claves para funcionar.
+4. Si Cloudflare no responde (caída del servicio), no se bloquea al usuario: se deja
+   pasar la reserva o el login y se registra el aviso en el log.
+
+---
+
+## URL de contacto para diseño personalizado
+
+Los botones del panel que invitan a pedir un diseño personalizado (Ayuda y
+Gestión Web > Temas) usan la variable `CONTACTO_URL` del `.env`:
+
+```
+CONTACTO_URL=https://tu-web-de-contacto.com
+```
+
+Si no se define, se usa `https://dominiopropio.com` por defecto
+(`config/agendercms.php`, clave `contacto_url`).
 
 ---
 
@@ -127,7 +165,7 @@ Un tema aparece automáticamente en el panel (**Mi web → Temas**) en cuanto ti
 php artisan test
 ```
 
-Los tests usan SQLite en memoria (configurado en `phpunit.xml`) y no tocan la base de datos real ni el `storage/app/installed.lock` del proyecto instalado. Cubren: login (y su límite de intentos), protección de las rutas del panel, cálculo de huecos de disponibilidad (duración y descanso entre sesiones), solapamientos, periodos de vacaciones y modo vacaciones, reserva pública (con su anti-spam), y la generación de los PDF de protección de datos.
+Los tests usan SQLite en memoria (configurado en `phpunit.xml`) y no tocan la base de datos real ni el `storage/app/installed.lock` del proyecto instalado. Cubren: login (y su límite de intentos), protección de las rutas del panel, cálculo de huecos de disponibilidad (duración y descanso entre sesiones), solapamientos, periodos de vacaciones y modo vacaciones, reserva pública (con su anti-spam y captcha), y la generación de los PDF de protección de datos.
 
 ---
 

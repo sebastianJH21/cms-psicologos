@@ -14,18 +14,19 @@
 <nav class="layout__nav">
     <div class="nav__left">
         @php $brandLogo = function_exists('logo_data') ? logo_data() : ['url' => null, 'icon' => null]; @endphp
+        @php $brandNombreBase = trim(($user?->nombre ?? '') . ' ' . ($user?->apellidos ?? '')); @endphp
         <header class="nav__header">
             <div class="header__container-img">
                 @if (!empty($brandLogo['url']))
-                    <img class="header__img" src="{{ $brandLogo['url'] }}" alt="Logo">
+                    <img class="header__img" src="{{ $brandLogo['url'] }}" alt="{{ $brandNombreBase ?: 'Logo' }}">
                 @elseif (!empty($brandLogo['icon']))
-                    <i class="fa-solid {{ $brandLogo['icon'] }} header__img-icon"></i>
+                    <i class="fa-solid {{ $brandLogo['icon'] }} header__img-icon" aria-hidden="true"></i>
                 @else
-                    <img class="header__img" src="{{ theme_asset('assets/img/logo.png', 'tema-base') }}" alt="Logo">
+                    <img class="header__img" src="{{ theme_asset('assets/img/logo.png', 'tema-base') }}" alt="{{ $brandNombreBase ?: 'Logo' }}">
                 @endif
             </div>
             <div class="header__content">
-                <h1 class="header__title">{{ $user?->nombre }} {{ $user?->apellidos }}</h1>
+                <h1 class="header__title">{{ $brandNombreBase }}</h1>
                 <h2 class="header__subtitle">{{ $profile?->slogan ?? 'Psicología y asesoramiento' }}</h2>
             </div>
         </header>
@@ -47,9 +48,9 @@
         </ul>
     </div>
 
-    <div class="nav__btn-menu-mobile">
-        <i class="fa-solid fa-bars"></i>
-    </div>
+    <button type="button" class="nav__btn-menu-mobile" aria-label="Abrir menú" aria-expanded="false" aria-controls="t-base-nav-mobile">
+        <i class="fa-solid fa-bars" aria-hidden="true"></i>
+    </button>
 
     <div class="nav__contact">
         @if ($profile?->telefono_publico)

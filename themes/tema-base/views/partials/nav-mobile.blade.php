@@ -8,12 +8,12 @@
     $citaUrl = $isLanding ? '/#cita' : url('/pide-cita');
 @endphp
 
-<nav class="layout__nav-mobile">
+<nav class="layout__nav-mobile" id="t-base-nav-mobile">
     <div class="nav-mobile__left">
         <header class="nav-mobile__header-mobile">
             <header class="header-mobile__left">
                 <div class="header-mobile__container-img">
-                    <img class="header-mobile__img" src="{{ theme_asset('assets/img/logo.png', 'tema-base') }}" alt="Logo">
+                    <img class="header-mobile__img" src="{{ theme_asset('assets/img/logo.png', 'tema-base') }}" alt="{{ trim(($user?->nombre ?? '') . ' ' . ($user?->apellidos ?? '')) ?: 'Logo' }}">
                 </div>
                 <div class="header-mobile__content">
                     <h1 class="header-mobile__title">{{ $user?->nombre }} {{ $user?->apellidos }}</h1>
@@ -21,8 +21,8 @@
                 </div>
             </header>
 
-            <button class="header__btn-close">
-                <i class="fa-solid fa-xmark"></i>
+            <button type="button" class="header__btn-close" aria-label="Cerrar menú">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
             </button>
         </header>
 
@@ -58,6 +58,16 @@
                 <i class="fa-solid fa-phone"></i>
                 <h4 class="contact-mobile__phone">{{ $profile->telefono_publico }}</h4>
             </div>
+        @endif
+        @php
+            $telWaBaseMobile = preg_replace('/[^0-9]/', '', $profile?->telefono_publico ?? '');
+            $waUrlBaseMobile = !empty($social['whatsapp']) ? $social['whatsapp'] : ($telWaBaseMobile ? 'https://wa.me/' . $telWaBaseMobile : null);
+        @endphp
+        @if ($waUrlBaseMobile)
+            <a href="{{ $waUrlBaseMobile }}" target="_blank" rel="noopener" class="contact-mobile__container">
+                <i class="fa-brands fa-whatsapp"></i>
+                <h4 class="contact-mobile__phone">WhatsApp</h4>
+            </a>
         @endif
     </div>
 

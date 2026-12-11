@@ -89,6 +89,12 @@ body {
     font-size: 1.4rem;
 }
 
+.auth__alert--success {
+    background: #e9f5ec;
+    border-color: #bfe0c8;
+    color: var(--color-success);
+}
+
 .auth__alert ul {
     list-style: disc;
     margin: 0;

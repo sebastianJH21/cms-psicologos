@@ -16,7 +16,7 @@ class BlogUploadController extends Controller
     public function imagen(Request $request): JsonResponse
     {
         $request->validate([
-            'files.*' => ['required', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:4096'],
+            'files.*' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
             'files' => ['required', 'array'],
         ]);
 

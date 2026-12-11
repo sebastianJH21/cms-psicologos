@@ -31,7 +31,7 @@
                 <i class="fa-solid fa-list" aria-hidden="true"></i>
                 Lista de citas
             </a>
-            <button type="button" class="btn btn--secondary" id="btn-nuevo-evento">
+            <button type="button" class="btn btn--ghost" id="btn-nuevo-evento">
                 <i class="fa-solid fa-star" aria-hidden="true"></i>
                 Nuevo evento
             </button>
@@ -364,7 +364,6 @@
             pacientesBuscarUrl: '{{ route('dashboard.pacientes.buscar') }}',
             duracionPresencial: {{ $duracionPresencial }},
             duracionOnline: {{ $duracionOnline }},
-            psicologa: @json($psicologaNombre),
             csrfToken: document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
         };
     </script>

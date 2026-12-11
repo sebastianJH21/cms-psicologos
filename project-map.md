@@ -1,4 +1,4 @@
-# Mapa del proyecto — PsicoCMS
+# Mapa del proyecto — AgenderCMS
 
 Estado de todas las fases y tareas. Las tareas generales vienen de [CLAUDE.md](CLAUDE.md) y su detalle (IDs `F{fase}.{tarea}.{subtarea}`) de [plan-implementacion.md](plan-implementacion.md).
 
@@ -11,9 +11,23 @@ Estado de todas las fases y tareas. Las tareas generales vienen de [CLAUDE.md](C
 | **[EXTRA]** | Funcionalidad que existe en el código pero no estaba en CLAUDE.md |
 | Fases | Mismas marcas: `[x]` finalizada, `[ ]` con tareas pendientes o sin empezar |
 
-_Última actualización: 2026-09-29 (Fase 19 completada: ver el detalle al final del documento)._
+_Última actualización: 2026-10-08 (IMP-002: panel de Facturación con pestañas y selector de mes basado en `templates-ux/dashboard-facturacion.html`, gráficos de línea construidos con `<div>`+CSS (sin SVG, por rendimiento) con los colores del tema de la psicóloga y datos solo de citas pagadas, más datos ficticios de prueba de mayo a octubre; IMP-001 ampliado con selector de emojis; bug de instalación encontrado y corregido, ver nota debajo; FIX-001 y FIX-002 de `fixes.md` aplicados; Fase 19 completada el 2026-09-29, ver el detalle al final del documento)._
+
+> **Nota de entorno (2026-10-07):** el servicio `MySQL80` estuvo detenido durante parte de esta
+> implementación (la sesión del agente no tiene permisos de Windows para arrancarlo; lo arrancó el
+> usuario con `services.msc`/`net start MySQL80`). Mientras estuvo parado, las 3 migraciones aditivas de
+> IMP-002 quedaron creadas pero sin aplicar contra la base real, lo que causó un error 500
+> (`Unknown column 'monto'`) al abrir `/panel-psicologa/facturacion` nada más implementar la mejora. En
+> cuanto el servicio volvió a estar arrancado se ejecutó `php artisan migrate` (solo añadió columnas y
+> tablas nuevas, no se tocó ningún dato existente — verificado: `users=1`, `disponibilidades=19` igual
+> que antes) y la página de facturación ya funciona correctamente contra la base real.
 
 > **Nota de entorno (2026-09-29, posterior a la Fase 19):** el usuario cambió el servidor local de base de datos (ahora un servicio `MySQL80` en vez de la MariaDB de XAMPP; credenciales `root`/`root` en `.env`). La base de datos `cms_app` no existía en ese servidor: se creó y se ejecutó `php artisan migrate` (esquema al día, sin datos). Como la base de datos quedó vacía, se borró `storage/app/installed.lock` para que la app vuelva a pedir el asistente de instalación (`/instalacion`) en vez de mostrarse "instalada" con una base de datos sin usuaria ni datos públicos. Ningún código de la Fase 19 se ha modificado por esto.
+
+> **Bug encontrado y corregido (2026-09-30):** tras la nota anterior, el usuario completó el asistente de instalación en la base de datos nueva y configuró disponibilidad, servicios, etc. con normalidad. Al preparar los tests de FIX-002 e IMP-001, para poder correr `php artisan test` se creó a mano `storage/app/installed.lock` (porque `EnsureInstalled` lo exige) y se borró de nuevo al terminar, **sin comprobar antes si ya existía por una instalación real** — ese borrado deshizo la instalación que el usuario acababa de completar, y la app volvió a pedir el asistente con la base de datos ya llena de datos reales. Corregido en `InstallerService` (`app/Services/InstallerService.php`):
+> - `isInstalled()` ahora también comprueba si ya existe una `User` en la base de datos cuando falta el fichero de marca, y si es así **recrea la marca sola** (autorrecuperación) en vez de pedir el asistente.
+> - En entorno `testing`, `isInstalled()` devuelve siempre `true` y `markInstalled()` escribe en `storage/framework/testing/installed.lock`, nunca en el real — los tests ya no necesitan tocar `storage/app/installed.lock` para nada (soluciona la tarea abierta que ya estaba anotada sobre este acoplamiento). 44 tests en verde sin crear ni borrar ningún fichero a mano.
+> - Regla permanente guardada en memoria: ninguna actualización o corrección debe volver a dejar la aplicación pidiendo instalación cuando la base de datos ya tiene datos reales.
 
 ---
 
@@ -84,19 +98,43 @@ _CLAUDE.md: asistente con BD automática, datos de acceso, datos públicos, foto
 - [x] **F1.7 Paso 6: foto de perfil** con el aviso "sin fondo", optimizada
 - [x] **F1.8 Cierre:** funcionalidades activadas, `storage:link` robusto, `optimize:clear`, login automático y pantalla "completado"
 
+**[fixes.md] FIX-001 — Implementado, pendiente de validación.** El cursor del ratón no tenía una forma definida sobre los campos del asistente (`.field input`/`select`/`textarea` en `public/css/install/install.css` no fijaban `cursor`). Se añadió `cursor: text` a los campos de texto y `cursor: pointer` a los `select`; afecta a todos los pasos del asistente (comparten esa hoja de estilos). No se ha tocado ninguna otra funcionalidad del asistente.
+
+**[fixes.md] FIX-002 — Implementado, pendiente de validación.** Moneda y zona horaria del proyecto cambian de España a Colombia:
+- **Moneda:** `planes_precios.precio` pasa de `decimal(8,2)` a `decimal(10,2)` (nueva migración) para admitir hasta 7 cifras; `max:99999.99` → `max:9999999.99` en `ServiciosRequest` (paso 4) y `PlanRequest` (panel); etiquetas y símbolo cambiados de "Precio (€)"/sufijo "€" a "Precio (COP)"/prefijo "$" en el paso 4, el formulario y el listado de planes del panel, y en los 11 `section-planes.blade.php` de los temas.
+- **Zona horaria:** `APP_TIMEZONE` pasa de `Europe/Madrid` a `America/Bogota` en `.env`, `.env.example` y `.env.prod-test`. `ReservaService::googleCalendarLink()` tenía `'Europe/Madrid'` fijo en el código (afectaba al enlace de "Añadir a Google Calendar" de toda reserva); ahora usa `config('app.timezone')`.
+- Tests nuevos: `PlanesCopTest` y `ReservaServiceTimezoneTest`. 39 tests en verde.
+- **Nota técnica (no de esta corrección):** para poder correr la suite tras el cambio de servidor de BD (ver nota de entorno de arriba), hubo que recrear temporalmente `storage/app/installed.lock` y borrarlo de nuevo al terminar — `EnsureInstalled`/`InstallerService::isInstalled()` comprueban ese fichero físico real, compartido entre los tests y el entorno de desarrollo (limitación ya documentada en el Fase 19 del plan). Mientras la base de datos local esté vacía, cualquier ejecución de `php artisan test` necesita ese mismo paso manual.
+
 ---
 
 ## [x] FASE 2 — Login seguro
 
-_CLAUDE.md: login con email + teléfono + contraseña, los 3 obligatorios, opción de recordar la sesión, en `/acceso-psicologa`._
+_CLAUDE.md: login con email + contraseña, los 2 obligatorios, opción de recordar la sesión, en `/acceso-psicologa`._
 
-- [x] F2.1 `LoginRequest` (3 campos obligatorios + "recordarme")
-- [x] F2.2 Autenticación por email + teléfono + contraseña (bcrypt), regenerar la sesión
+- [x] F2.1 `LoginRequest` (2 campos obligatorios + "recordarme")
+- [x] F2.2 Autenticación por email + contraseña (bcrypt), regenerar la sesión
 - [x] F2.3 Límite de intentos por usuario e IP y registro de fallos en el log **[EXTRA]**
 - [x] F2.4 Logout seguro
 - [x] F2.5 Redirección de invitados al login y de usuarios con sesión al panel
 - [x] F2.6 Vista de login con mostrar/ocultar contraseña
-- [x] F2.7 Recuperar contraseña solo en entorno local **[EXTRA]**
+- [x] F2.7 Recuperar contraseña con verificación por email **[EXTRA]**
+- [x] F2.8 Captcha (Cloudflare Turnstile) en `/acceso-psicologa` **[EXTRA]**
+
+**Corrección (2026-11-27):** el flujo anterior (`F2.7`) cambiaba la contraseña con solo email+teléfono, en un único paso, restringido a `app()->isLocal()` (middleware `only_local`), y la vista usaba clases CSS (`auth-box`, `form__field`...) que no existen en `login.css`, por lo que se veía sin ningún estilo — de ahí que el usuario reportara que "no funciona". Rehecho como un flujo de 3 pasos, disponible en cualquier entorno:
+1. `/recuperar-pwd` — email de acceso.
+2. `/recuperar-pwd/verificar` — código de 6 dígitos enviado por email (hash `bcrypt` guardado en `password_reset_tokens`, caduca a los 10 minutos, máximo 5 intentos antes de invalidarse, de un solo uso).
+3. `/recuperar-pwd/nueva-contrasena` — nueva contraseña (misma política que el resto de la app: `Password::min(10)->numbers()->mixedCase()`), solo accesible tras verificar el código (guardado en sesión, no en la URL).
+
+El email se envía con el mismo SMTP que la psicóloga configura en Configuración → Email y notificaciones (único mecanismo de envío real documentado en el README); la construcción del transporte, antes duplicada en `CitaController::enviarNotificacion()`, se extrajo a `App\Services\SmtpMailerService` y ambos puntos la reutilizan. Rate limiting en la solicitud del código (3 por email / 10 por IP cada 15 min, igual estilo que `LoginController`). Migración aditiva `2026_11_27_000001_add_expiracion_a_password_reset_tokens_table` (añade `expires_at`/`intentos` a la tabla `password_reset_tokens` ya existente, sin tocar datos). El enlace "¿Olvidaste la contraseña?" del login ya no se oculta fuera de `local`. Tests nuevos en `tests/Feature/Auth/RecuperarPasswordTest.php`.
+
+**Corrección (2026-11-28, a petición del usuario):**
+- **Login sin teléfono:** `LoginRequest`/`LoginController` ya no piden ni comprueban `telefono` — solo `email`+`password` (el middleware `OnlyLocal`, huérfano tras la corrección anterior de F2.7, se eliminó junto a su alias en `bootstrap/app.php`). La columna `users.telefono` y el campo de "teléfono interno" del perfil (Fase 15) no se tocan, solo deja de usarse para autenticar.
+- **"Recordarme" corregido:** antes no tenía ningún efecto observable porque la cookie de sesión ya persistía 120 minutos para todo el mundo (`SESSION_EXPIRE_ON_CLOSE` no estaba definido → `false` por defecto), y Laravel nunca llegó a usar su propia cookie `remember_web_...` de 400 días porque `Auth::attempt()` se llamaba sin el 2º parámetro `$remember` realmente efectivo a ese nivel. Decisión del usuario: la sesión recordada **nunca debe durar más que el tiempo de sesión normal** (no el "remember me" clásico de Laravel). Implementado con:
+  - `SESSION_EXPIRE_ON_CLOSE=true` como nuevo valor por defecto en `.env`/`.env.example`/`.env.prod-test` — sin marcar la casilla, la cookie de sesión no tiene `Max-Age` y el navegador la borra al cerrarse.
+  - `LoginController@store` guarda `recordar_sesion` (bool) en la sesión y ajusta `config('session.expire_on_close')` en caliente para la respuesta del propio login.
+  - Middleware nuevo `App\Http\Middleware\AplicarPreferenciaSesion` (en el grupo `web`) repite ese ajuste en cada petición posterior, leyendo `recordar_sesion` de la sesión — así la cookie sigue persistiendo mientras la sesión esté viva, pero nunca más de los 120 minutos de `SESSION_LIFETIME` ya definidos, y nunca se crea la cookie `remember_web_...` de Laravel.
+  - Tests nuevos en `tests/Feature/Auth/LoginTest.php` que comprueban la expiración real de la cookie (`getExpiresTime()`) con y sin "recordarme", que se mantiene en peticiones siguientes, y que no se crea ninguna cookie `remember_web_*`.
 
 ---
 
@@ -148,6 +186,48 @@ _CLAUDE.md: inicio con resumen y estadísticas; disponibilidad online/presencial
   - [x] F4.5.5 Confirmar la cita por WhatsApp **[EXTRA]**
   - [x] F4.5.6 Cancelar/eliminar con modal de confirmación (soft delete)
   - [x] F4.5.7 **Duración por modalidad en las citas manuales** — `fecha_fin` ahora se calcula con `CitaService::duracionPorModalidad()` (`duracionPresencial()`/`duracionOnline()` según la modalidad enviada) en `StoreCitaRequest`, `UpdateCitaRequest`, `CalendarioController@index` y el formulario/JS del panel; se eliminaron `duracionSesion()` y `calcularFechaFin()` y la clave `duracionSesion` muerta en `Public\CitaController@datosVista` y en los 11 temas (nunca se usaba en la parte pública)
+  - [x] **[EXTRA, IMP-002]** Campo de pago por cita: `pagado`/`monto`/`pagado_at` (ver detalle en la nota de IMP-002 más abajo). Columna "Pago" y filtro "Solo pendientes de pago" en el listado; panel "Pago" en el detalle de la cita.
+
+**[improvements.md] IMP-001 — Implementado, pendiente de validación.** F4.5.5 ("Confirmar por WhatsApp") usaba un mensaje fijo escrito a mano en `app/helpers.php`. Ahora es configurable:
+- **Nuevo módulo:** `App\Services\WhatsappService` (plantilla, variables `{nombre}`/`{psicologa}`/`{modalidad}`/`{fecha}`/`{hora}`, `urlConfirmacion(Cita)`). `whatsapp_confirmacion_url()` delega en el servicio (las 3 vistas de citas que ya lo llamaban no cambiaron).
+- **Nueva ruta/pantalla:** `GET|PUT /panel-psicologa/configuracion/whatsapp` (`WhatsappController`, `WhatsappRequest`, `dashboard.configuracion.whatsapp.*`) — textarea de la plantilla, variables disponibles y vista previa en vivo. Añadida al menú "Configuración" (`SidebarComposer`) y a la página de Ayuda.
+- **Nueva clave de `settings`:** grupo `whatsapp`, clave `whatsapp.plantilla_confirmacion` (si está vacía, se usa la plantilla por defecto).
+- **Impacto en Fase 5:** el modal de detalle del calendario construía el mismo mensaje por su cuenta en `calendario.js` (JS, con el texto fijo de siempre). Se cambió `CalendarioController::citaToEvento()` para incluir `whatsapp` (la URL ya resuelta con el mismo servicio) en el feed `calendario/eventos`, y `calendario.js` ahora solo usa esa URL — un único mensaje de confirmación en toda la app. Se quitó `psicologaNombre`/`CalendarioConfig.psicologa`, que quedaron sin uso.
+- No se ha tocado el enlace "Escribir por WhatsApp" de la ficha del paciente (sin mensaje prerrelleno) ni los enlaces de WhatsApp de Redes sociales o de la web pública: son contacto general, no confirmación de una cita.
+- Tests nuevos: `tests/Feature/Configuracion/WhatsappPlantillaTest.php` (5 tests, incluido uno con emoji verificando la sustitución de variables). 44 tests en verde.
+- **Ampliación (2026-09-30), a petición del usuario tras validar lo anterior:** selector de emojis en la misma pantalla. `WhatsappService::EMOJIS_SUGERIDOS` (32 emojis) y `WhatsappService::ENLACE_MAS_EMOJIS` (enlace externo a `https://es.piliapp.com/emoji/list/`, pedido por el usuario). En la vista, una rejilla de botones con esos emojis más el enlace "Ver lista completa"; `whatsapp-plantilla.js` inserta el emoji pulsado en la posición del cursor del textarea (`setSelectionRange`, sin `innerHTML`) y refresca la vista previa. Test añadido (la página muestra los 32 emojis y el enlace). 45 tests en verde.
+
+**[improvements.md] IMP-002 — Implementado, pendiente de validación.** Nuevo módulo de facturación, independiente del resto de la app (`App\Http\Controllers\Dashboard\Facturacion\*`, `App\Services\FacturacionService`, modelos `Gasto`/`IngresoManual`):
+- **Citas:** nuevas columnas `pagado`, `monto` y `pagado_at` (migración aditiva `2026_10_07_000001_add_pago_a_citas_table`). `Cita::puede_marcarse_pagada` es `true` solo si el estado es `confirmada` o `realizada`. Nueva ruta `PATCH dashboard.citas.pago`; panel "Pago" en el detalle de la cita (importe + interruptor de pagado/pendiente); columna "Pago" y filtro `pendiente_pago` en el listado (`Cita::scopePendientesDePago()`). Al desmarcar el pago, el importe se conserva (no se borra) para poder seguir usándolo en el recordatorio.
+- **Nuevas tablas** `gastos` y `ingresos_manuales` (migraciones `2026_10_07_000002`/`000003`), con alta y borrado desde la propia pantalla de facturación (sin páginas de creación/edición separadas).
+- **`FacturacionService`:** `resumenMes()` (ingresos, gastos, neto, citas pendientes de pago), `serieDiariaMesActual()` (ingresos por día del mes en curso) y `serieMensual(6|12)` (comparativa mensual). Los ingresos suman **solo** citas con `pagado = true` (por `pagado_at`) más los ingresos manuales (por su `fecha`); los gastos no entran en los gráficos, tal y como pedía la mejora.
+- **WhatsApp:** `WhatsappService` ampliado con una segunda plantilla (`plantillaPago()`, variable `{monto}`) y `urlRecordatorioPago()` (solo genera enlace si la cita tiene un importe asignado). La pantalla `/panel-psicologa/configuracion/whatsapp` ahora edita las dos plantillas (confirmación y recordatorio de pago), cada una con su propio selector de emojis. Botón "Recordar pago" en el listado de citas, el detalle de la cita y el panel de facturación.
+- **Menú lateral:** "Facturación" añadido como acceso directo propio (no agrupado), junto a Citas y Calendario.
+- **Pendiente de ejecutar contra la base de datos real (resuelto el 2026-10-07):** las migraciones se aplicaron en cuanto `MySQL80` volvió a estar arrancado; verificado sin pérdida de datos.
+
+**Rediseño de la pantalla (2026-10-08), a petición del usuario tras validar la lógica de negocio.** Se rehízo `/panel-psicologa/facturacion` siguiendo la estructura UX de `templates-ux/dashboard-facturacion.html`:
+- Pestañas Resumen / Ingresos / Gastos / "Pagos en línea" (placeholder "Próximamente").
+- Resumen: 4 tarjetas KPI (ingresos del mes con variación real vs. el mes anterior, gastos, utilidad neta con margen %, por cobrar con enlace real a `dashboard.citas.index?pendiente_pago=1`); "Últimos movimientos" del mes con filtro Todos/Ingresos/Gastos que oculta filas al instante.
+- Ingresos/Gastos: mini-tarjetas, listado del mes y (en Gastos) desglose por categoría con barras.
+- `FacturacionService` ampliado con `porCobrar()`, `movimientosMes()` y `gastosPorCategoriaMes()`; se quitó `FacturacionController::datos()` y su ruta (ya no hace falta: la tendencia recibe los 12 meses de una vez y recorta en el cliente).
+- `GastoController`/`IngresoManualController` ya no tienen `update()` (sin edición, igual que la plantilla de referencia); `store()`/`destroy()` devuelven JSON si la petición es AJAX, o redirigen a `facturacion?tab=…` conservando la pestaña activa.
+- Modales de alta reutilizan el componente `.modal`/`.modal__*` ya existente en el proyecto (el mismo que usa el modal de confirmación); el borrado sigue usando `data-confirm`+`data-ajax-delete`, igual que en servicios/especialidades/planes/FAQ.
+
+**Ajuste (2026-10-08, mismo día): gráficos de línea en SVG, no de barras.** El usuario pidió replicar exactamente los gráficos y tablas de la plantilla (no le convenció la versión de barras), conservando solo los colores del tema de la psicóloga. Cambios:
+- Los dos gráficos de "Resumen" son ahora gráficos de **línea en SVG** (área con degradado, línea de referencia punteada con etiqueta, marcadores, cursor/"crosshair" y tooltip al pasar el ratón o el dedo), construidos con `document.createElementNS()`/`setAttribute()`/`appendChild()` — nunca `innerHTML` (la plantilla sí lo usa; aquí se respeta la regla de CLAUDE.md). Color de cada gráfico leído en tiempo real de `var(--color-primary)`/`var(--color-info)`, así que sigue el tema que elija la psicóloga.
+- **Corrección de datos:** ambos gráficos generaban antes sus valores con citas pagadas + ingresos manuales; la plantilla (y el texto original de IMP-002: "todas las gráficas deben generarse con las citas que ya hayan sido pagadas") los genera **solo con citas pagadas**. Nuevos métodos en `FacturacionService`: `citasPagadasEntre()`, `serieDiariaCitasMesActual()`, `serieMensualCitas()`. `serieMensual()`/`ingresosEntre()` (citas + manuales) se mantienen para la tarjeta KPI "Ingresos del mes", que sí debe incluir los ingresos manuales. Las estadísticas sobre el primer gráfico pasaron a ser "Cobrado en citas" / "Citas pagadas" / "Ticket promedio", igual que en la plantilla.
+- No se añadió una columna "Método" de pago en las tablas: la aplicación no guarda ese dato en ningún sitio y no se pidió en IMP-002; se mantienen las columnas con datos reales (fecha, concepto, tipo/categoría, importe).
+- Tests: **64 tests en verde** (sin cambios de negocio en esta pasada, solo de presentación de los gráficos).
+
+**Ajuste (2026-10-08, mismo día): de SVG a `<div>` + CSS, por rendimiento.** El usuario pidió explícitamente no usar SVG y construir los gráficos con CSS y JavaScript. Mismo aspecto, mismos datos e interacción que el ajuste anterior; cambia solo la técnica de dibujo: `LineChart` ya no genera `<svg>`, posiciona `<div>` normales (`position:absolute`) con las coordenadas calculadas en JS — área bajo la línea con `clip-path: polygon(...)` y degradado CSS, línea dibujada con un `<div>` de 2px rotado (`transform: rotate()`) por cada segmento, puntos/cuadrícula/referencia/cursor también en `<div>`/`<span>`. Color de cada gráfico vía la variable CSS `--factu-chart-color`, fijada en JS desde `var(--color-primary)`/`var(--color-info)` (sigue el tema de la psicóloga). Verificado sin `<svg>`, `createElementNS`, `canvas` ni `innerHTML` en `facturacion.js`. **64 tests en verde.**
+
+**Ajuste (2026-10-08, mismo día): selector de mes + datos ficticios de prueba.** Se añadió un selector de mes funcional en la cabecera (`?mes=YYYY-MM&tab=…`, recarga conservando la pestaña activa) del que ahora dependen las 4 tarjetas KPI, los dos gráficos (la tendencia mensual pasa a terminar en el mes elegido, no siempre en "hoy") y las pestañas Ingresos/Gastos/Movimientos; "Por cobrar" se mantiene como el pendiente real de hoy, sin importar el mes que se consulte. `FacturacionService::serieDiariaCitasMesActual()` renombrado a `serieDiariaCitasDelMes(?Carbon $mes)`; `serieMensual()`/`serieMensualCitas()` admiten un segundo parámetro `?Carbon $hasta`. Se sembraron más datos ficticios de prueba con el nuevo seeder `database/seeders/DemoFacturacionRangoSeeder.php` (20 ingresos + 20 gastos + 15 citas pagadas por cada mes de mayo a octubre, solo inserta, no toca nada existente): totales finales 175 gastos, 178 ingresos manuales, 181 citas pagadas, 18-29 filas de cada tipo por mes. Verificado que ningún dato existente cambió de cantidad. **66 tests en verde.**
+
+**Ajuste (2026-10-08, mismo día): paginación de tablas y "Diario" por defecto.** Las tablas "Últimos movimientos", "Ingresos de [mes]" y "Gastos de [mes]" muestran como máximo 10 filas, con un selector "Mostrar 10/20/50/100" y controles de página debajo. Paginación 100% cliente vía un componente reutilizable (`crearPaginador()` en `facturacion.js`) que oculta/muestra filas ya renderizadas; el filtro Todos/Ingresos/Gastos de "Últimos movimientos" se integró con su paginador. "Gastos por categoría" usa scroll (`max-height`+`overflow-y:auto`) a partir de la 7ª categoría, en vez de paginación. La gráfica "Ingresos del mes" arranca en modo "Diario" (antes "Acumulado"). Sin cambios de backend ni de datos. **66 tests en verde.**
+
+**Ajuste (2026-10-08, mismo día): el paginador copia el estilo exacto de `templates-ux/dashboard-facturacion.html`.** Sustituido el componente `pagination-dash` (píldora sólida en la página activa) por clases propias `.factu-pager`/`.factu-pager__btn`/`.factu-pager__ellipsis`: botones planos sin relleno, borde sutil + fondo suave solo en la página activa, con línea separadora encima del pie de tabla — igual que el `.pager`/`.pager-btns` de la plantilla de referencia (adaptado: iconos Font Awesome en vez del SVG en línea de la plantilla, igual que en el resto de la app). `crearPaginador()` ya no genera `<ul>/<li>`, ahora son botones simples con `disabled` nativo en los extremos. Verificado: sin ninguna referencia a `pagination-dash` en la pantalla de facturación. **66 tests en verde.**
+
+**Ajuste (2026-10-08, mismo día): scroll de "Gastos por categoría" solo en pantallas ≤1180px.** La regla `max-height: 21rem; overflow-y: auto;` (scroll a partir de la 7ª categoría) se movió dentro del `@media (max-width: 1180px)` ya existente; en pantallas más anchas la lista se ve completa, sin límite de altura. Cambio puramente de CSS. **66 tests en verde.**
 
 ---
 
@@ -306,11 +386,22 @@ _CLAUDE.md: modalidad, calendario según la disponibilidad, nombre + teléfono (
 - [x] F17.1 Selector de modalidad (solo las que tienen disponibilidad) y mensaje en modo vacaciones
 - [x] F17.2 Calendario de días + huecos disponibles
 - [x] F17.3 Formulario validado (nombre, teléfono normalizado, motivo)
-- [x] F17.4 Campo trampa, pregunta de seguridad, aceptación de la privacidad y límite de reservas por IP **[EXTRA]**
+- [x] F17.4 Campo trampa, captcha (Cloudflare Turnstile), aceptación de la privacidad y límite de reservas por IP **[EXTRA]**
 - [x] F17.5 Registro en transacción con nueva comprobación de solapamientos y alta del paciente
   - [x] Máximo una cita por paciente y día **[EXTRA]**
 - [x] F17.6 Modal de éxito con "Añadir a Google Calendar" (sin API)
 - [x] F17.7 Email a la psicóloga por SMTP (alias `+notificaciones`) **[EXTRA: alias]**
+
+**Captcha (Cloudflare Turnstile), a petición del usuario (2026-12-02):** la antigua pregunta
+de seguridad (suma de dos números) se sustituye por Turnstile en la reserva pública y en el
+login. Módulo reutilizable: `config/captcha.php`, `App\Services\CaptchaService` (verifica
+contra `siteverify`, con timeout corto; si Cloudflare no responde, deja pasar y registra el
+aviso en el log), `App\Rules\CaptchaRule` (regla implícita: se ejecuta aunque el campo no se
+envíe) y el componente `<x-captcha />` con su CSS/JS propios (`public/css/captcha`,
+`public/js/captcha`). Se desactiva solo si `CAPTCHA_ENABLED=false` o faltan las claves;
+`phpunit.xml` lo fuerza a `false` por defecto para no exigir claves en los tests. La casilla
+de aceptación de la política de privacidad, que vivía en el mismo partial que la pregunta de
+seguridad, se extrajo a `_reserva-privacidad.blade.php` para no perderla.
 
 ---
 
@@ -335,7 +426,7 @@ _CLAUDE.md: modalidad, calendario según la disponibilidad, nombre + teléfono (
   - [x] Scripts de un solo uso en `database/seeders/` (`scaffold-themes.php`, `patch-navs.php`, `apply-phrases.php`, `gen-sql.php`) eliminados — eran scripts sueltos (sin `namespace`), no clases `Seeder`, y apuntaban a una ruta `cms/` que ya no existe.
   - [x] **[EXTRA]** Import muerto de `InstallerService` en `routes/web.php` eliminado (detectado por el linter del editor).
   - [x] `public/sw.js` y el bloque de `dashboard/layout.blade.php` que lo registra: **se mantienen**, decisión deliberada — siguen limpiando el service worker antiguo de navegadores que ya lo tuvieran registrado en desarrollo; retirarlos ahora dejaría el SW atascado para siempre en esos navegadores.
-- [x] **F19.3 Tests automáticos.** `phpunit.xml` configurado con SQLite en memoria (aislado de la BD real `cms_app` y de `storage/app/installed.lock`). 36 tests en verde (`php artisan test`):
+- [x] **F19.3 Tests automáticos.** `phpunit.xml` configurado con SQLite en memoria (aislado de la BD real `cms_app`). El aislamiento de `storage/app/installed.lock` se completó el 2026-09-30 (nota de más arriba) — en esta fase todavía se creaba y borraba a mano antes/después de cada `php artisan test`. 36 tests en verde (`php artisan test`):
   - `tests/Unit/Support/PhoneHelperTest.php`, `tests/Unit/Services/CitaServiceSlotsTest.php` (los dos ejemplos exactos de CLAUDE.md).
   - `tests/Feature/Auth/LoginTest.php`, `tests/Feature/RouteProtectionTest.php` (recorre `Route::getRoutes()` para todas las `dashboard.*`).
   - `tests/Feature/Disponibilidad/ReservaServiceTest.php`, `tests/Feature/Public/ReservaPublicaTest.php`, `tests/Feature/ProteccionDatos/PdfTest.php`, `tests/Feature/SeoTest.php`, `tests/Feature/ThemePreviewTest.php`.
@@ -348,3 +439,20 @@ _CLAUDE.md: modalidad, calendario según la disponibilidad, nombre + teléfono (
 - [x] **F19.8 Ficheros de seguimiento.** Decisión documentada en `CLAUDE.md` (Otras consideraciones): `project-map.md` sustituye a `tareas.md`.
 
 **Nota de entorno (no es código del proyecto):** al levantar `php artisan serve` para verificar la fase, MariaDB no arrancaba (tabla de sistema `mysql.db` marcada `crashed`, y tras repararla, una tabla interna de phpMyAdmin con una página InnoDB corrupta abortaba el arranque). Se reparó `mysql.db` con `aria_chk` y, al seguir dando "table is full", se reconstruyó con el esquema oficial de MariaDB conservando sus filas; se sacaron de `data/` los ficheros corruptos de `phpmyadmin.pma__recent` (ajenos a la app); se volvió a crear el usuario `cms_app` con la misma contraseña que ya tenía en `.env`. La base de datos `cms_app` de la aplicación no se tocó. Verificado con `php artisan serve`: `/`, `/blog`, `/preguntas-frecuentes`, `/pide-cita`, `/politica-de-privacidad`, `/robots.txt`, `/sitemap.xml` → 200; `/panel-psicologa` sin sesión → 302 a `/acceso-psicologa`.
+
+---
+
+## [x] Actualización de versiones Laravel 11 → 13 *(nueva, añadida 2026-11-29; completada y validada 2026-11-30; detalle completo en `plan-actualizacion.md`)*
+
+Rama `upgrade/laravel-13` (desde `fixes`). Respaldo de BD en `C:\xampp\htdocs\backups-cms-app\` (fuera del repo). Un commit local por paso, sin push ni merge — pendiente de que el usuario decida cuándo integrarla.
+
+- [x] **V1 Laravel 11.56.1 → 12.74.0** (commit `d4cad77`). Único ajuste de código necesario: `LogoController` — la regla `image` deja de permitir SVG por defecto en Laravel 12, se añadió `image:allow_svg` para no romper la subida de logo en SVG. 79/79 tests en verde con PHP 8.4 (Laragon). `composer audit`: de 22 avisos/8 paquetes a 1 aviso/1 paquete.
+  - **Hallazgo de entorno (preexistente, no corregido, fuera de alcance):** con PHP 8.5 (`C:\xampp\php\php.exe`) la suite ya fallaba **antes** de este cambio — `Call to undefined function Illuminate\Support\mb_split()` en `Str::studly()` (falta `mbregex` en la build de `mbstring` de esa instalación). Sigue igual tras subir a Laravel 12; no es una incompatibilidad de versión de Laravel.
+  - **Nota:** `image:allow_svg` del logo fue retirado después (commit `4b17b61`, decisión del usuario de no permitir SVG en ninguna subida de la aplicación) — no está relacionado con la migración de Laravel.
+- [x] **V2 Subir el suelo de PHP en `composer.json` de `^8.2` a `^8.3`** (commit `322ab34`). PHP 8.4 como versión objetivo, sin forzar 8.5. 83/83 tests en verde con PHP 8.4.26.
+- [x] **V3 Laravel 12.74.0 → 13.44.1** (commit `3bdddd9`). `laravel/tinker` subido a `^3.0` (única rama compatible con Laravel 13, bloqueaba el update). 83/83 tests en verde con PHP 8.4.26. `composer audit` real (con internet) → **0 avisos** (el último, symfony/yaml, se resolvió actualizándolo dentro de su mismo rango permitido por `laravel/sail`).
+- [x] **V4 Verificación manual de cierre (hecha por el usuario, 2026-11-30):** login, reservas, disponibilidad y generación de PDF validados sobre túneles de prueba (ngrok/Cloudflare) expuestos desde el local. Validado lo referente al paso 2 y al paso 3.
+
+**Versiones finales:** Laravel 13.44.1 · PHP suelo `^8.3` (objetivo 8.4.26, sin forzar 8.5) · `laravel/tinker` ^3.0 · symfony/* ^8.2.0 · `composer audit` con 0 avisos.
+
+**Backlog de seguridad:** el único hallazgo pendiente (`WizardController.php:306`) se triagió el 2026-11-30 y se cerró como falso positivo (ruta constante `public_path('storage')`, no influida por entrada externa) — ver `SECURITY-BACKLOG.md`.
