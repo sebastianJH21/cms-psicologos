@@ -57,6 +57,7 @@ class CaptchaReservaTest extends TestCase
             'modalidad' => 'online',
             'fecha_hora' => $this->fecha->copy()->setTime(9, 0)->toDateTimeString(),
             'nombre' => 'Ana Ejemplo',
+            'prefijo' => '+57',
             'telefono' => '600 11 22 33',
             'motivo' => 'Primera consulta',
             'website' => '',
