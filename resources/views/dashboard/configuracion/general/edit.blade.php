@@ -72,4 +72,22 @@
             @endforeach
         </div>
     </section>
+
+    <section class="panel">
+        <h2 class="panel__title">
+            <i class="fa-solid fa-phone" aria-hidden="true"></i>
+            Teléfono
+        </h2>
+        <p class="panel__desc">Prefijo de país que se usará por defecto al registrar el teléfono de un paciente.</p>
+
+        <div class="form-field" id="prefijo-pais-defecto" data-url="{{ route('dashboard.configuracion.general.prefijo') }}">
+            <label for="prefijo_pais_defecto">Prefijo de país por defecto</label>
+            <select id="prefijo_pais_defecto" name="prefijo">
+                @foreach ($prefijos as $valor => $etiqueta)
+                    <option value="{{ $valor }}" {{ $prefijoActual === $valor ? 'selected' : '' }}>{{ $etiqueta }}</option>
+                @endforeach
+            </select>
+            <span class="feature-item__status" id="prefijo-pais-defecto-status" aria-live="polite"></span>
+        </div>
+    </section>
 @endsection

@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Dashboard\Configuracion;
 
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
+use App\Support\PaisesTelefono;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class ConfiguracionGeneralController extends Controller
 {
@@ -18,7 +20,21 @@ class ConfiguracionGeneralController extends Controller
             'sobre_mi'  => Setting::get('features.sobre_mi_enabled', true),
         ];
 
-        return view('dashboard.configuracion.general.edit', compact('features'));
+        $prefijos = PaisesTelefono::opciones();
+        $prefijoActual = Setting::get('telefono.prefijo_pais_defecto', PaisesTelefono::PREFIJO_DEFECTO);
+
+        return view('dashboard.configuracion.general.edit', compact('features', 'prefijos', 'prefijoActual'));
+    }
+
+    public function guardarPrefijo(Request $request)
+    {
+        $validated = $request->validate([
+            'prefijo' => ['required', Rule::in(array_keys(PaisesTelefono::opciones()))],
+        ]);
+
+        Setting::set('telefono.prefijo_pais_defecto', $validated['prefijo'], 'telefono');
+
+        return response()->json(['ok' => true]);
     }
 
     public function update(Request $request)

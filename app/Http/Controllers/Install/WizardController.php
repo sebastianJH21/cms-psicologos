@@ -17,6 +17,7 @@ use App\Models\Terapia;
 use App\Models\User;
 use App\Services\ImagenOptimizer;
 use App\Services\InstallerService;
+use App\Support\PaisesTelefono;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -61,6 +62,7 @@ class WizardController extends Controller
             'step' => $n,
             'totalSteps' => self::TOTAL_STEPS,
             'data' => $data,
+            'prefijos' => PaisesTelefono::opciones(),
         ]);
     }
 
@@ -198,6 +200,8 @@ class WizardController extends Controller
             'sobre_mi' => $data['sobre_mi'] ?? null,
             'direccion' => $data['direccion'] ?? null,
         ])->save();
+
+        Setting::set('telefono.prefijo_pais_defecto', $data['prefijo_pais_defecto'], 'telefono');
 
         $this->mergeSession(['step3_done' => true]);
         $this->setMaxStep(4);

@@ -29,7 +29,17 @@
                 </div>
             </div>
 
-            <div class="grid grid--1">
+            <div class="grid grid--2">
+                <div class="field">
+                    <label for="prefijo_pais_defecto">Prefijo de país por defecto</label>
+                    <select id="prefijo_pais_defecto" name="prefijo_pais_defecto">
+                        @foreach ($prefijos as $valor => $etiqueta)
+                            <option value="{{ $valor }}" {{ old('prefijo_pais_defecto', '+57') === $valor ? 'selected' : '' }}>{{ $etiqueta }}</option>
+                        @endforeach
+                    </select>
+                    <span class="field__hint">Se usará al registrar el teléfono de tus pacientes.</span>
+                </div>
+
                 <div class="field">
                     <label for="numero_colegiado">Número de colegiado <span class="field__hint">(opcional)</span></label>
                     <input type="text" id="numero_colegiado" name="numero_colegiado" value="{{ old('numero_colegiado') }}" maxlength="50" placeholder="Ej. M-12345">

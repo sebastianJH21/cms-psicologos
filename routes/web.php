@@ -186,6 +186,7 @@ Route::middleware('installed')->group(function () {
             Route::get('general', [ConfiguracionGeneralController::class, 'edit'])->name('general.edit');
             Route::put('general', [ConfiguracionGeneralController::class, 'update'])->name('general.update');
             Route::patch('general/feature', [ConfiguracionGeneralController::class, 'toggleFeature'])->name('general.feature.toggle');
+            Route::patch('general/prefijo', [ConfiguracionGeneralController::class, 'guardarPrefijo'])->name('general.prefijo');
 
             Route::get('redes-sociales', [RedesSocialesController::class, 'edit'])->name('redes-sociales.edit');
             Route::put('redes-sociales', [RedesSocialesController::class, 'update'])->name('redes-sociales.update');
