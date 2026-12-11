@@ -6,6 +6,7 @@ use App\Models\Profile;
 use App\Models\Setting;
 use App\Models\User;
 use App\Services\ThemeManager;
+use App\Support\PaisesTelefono;
 use Illuminate\View\View;
 
 class PublicLayoutComposer
@@ -44,6 +45,8 @@ class PublicLayoutComposer
             'themeMode' => $themeMode,
             'features'  => $features,
             'social'    => $social,
+            'prefijos'  => PaisesTelefono::opciones(),
+            'prefijoDefecto' => Setting::get('telefono.prefijo_pais_defecto', PaisesTelefono::PREFIJO_DEFECTO),
         ]);
     }
 }
