@@ -49,7 +49,7 @@
         <div class="cal-modal__backdrop" id="cal-evento-backdrop"></div>
         <div class="cal-modal__box">
             <header class="cal-modal__header">
-                <h2 class="cal-modal__title"><i class="fa-solid fa-star" aria-hidden="true"></i> Nuevo evento extra</h2>
+                <h2 class="cal-modal__title"><i class="fa-solid fa-star" aria-hidden="true"></i> <span id="cal-evento-modal-titulo">Nuevo evento extra</span></h2>
                 <button type="button" class="cal-modal__close" id="cal-evento-close" aria-label="Cerrar">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
@@ -99,7 +99,7 @@
                 <button type="button" class="btn btn--ghost" id="cal-evento-cancelar">Cancelar</button>
                 <button type="button" class="btn btn--primary" id="cal-evento-guardar">
                     <i class="fa-solid fa-floppy-disk"></i>
-                    Guardar evento
+                    <span id="cal-evento-guardar-texto">Guardar evento</span>
                 </button>
             </footer>
         </div>
@@ -145,6 +145,10 @@
                 <button type="button" class="btn btn--danger" id="cal-evd-borrar">
                     <i class="fa-solid fa-trash" aria-hidden="true"></i>
                     Borrar evento
+                </button>
+                <button type="button" class="btn btn--ghost" id="cal-evd-editar">
+                    <i class="fa-solid fa-pen" aria-hidden="true"></i>
+                    Editar
                 </button>
                 <button type="button" class="btn btn--primary" id="cal-evd-aceptar">
                     <i class="fa-solid fa-check" aria-hidden="true"></i>

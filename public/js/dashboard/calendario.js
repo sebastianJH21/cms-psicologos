@@ -79,6 +79,7 @@
     let detalleGuidActual = null;
     let estadoOriginal = null;
     let eventoIdActual = null;
+    let eventoDetalleActual = null;
 
     // ─── Helpers fecha ───────────────────────────────────────────────────────────
     const pad = (n) => String(n).padStart(2, '0');
@@ -609,6 +610,7 @@
     const abrirDetalleEvento = (ev) => {
         if (errorEvDetalle) errorEvDetalle.hidden = true;
         eventoIdActual = ev.evento_id || (ev.guid || '').replace(/^evt-/, '');
+        eventoDetalleActual = ev;
 
         const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt || '—'; };
         setTxt('cal-evd-titulo', ev.title);
@@ -882,6 +884,12 @@
     if (modalEvDetClose) modalEvDetClose.addEventListener('click', cerrarDetalleEvento);
     if (modalEvDetAceptar) modalEvDetAceptar.addEventListener('click', cerrarDetalleEvento);
     if (modalEvDetBorrar) modalEvDetBorrar.addEventListener('click', (e) => { e.preventDefault(); borrarEvento(); });
+    document.getElementById('cal-evd-editar')?.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (!eventoDetalleActual) return;
+        cerrarDetalleEvento();
+        abrirEvento(eventoDetalleActual);
+    });
     if (modalEvDetBackdrop) modalEvDetBackdrop.addEventListener('click', cerrarDetalleEvento);
 
     document.addEventListener('keydown', (e) => {
@@ -1057,19 +1065,36 @@
     const btnEvtSave = document.getElementById('cal-evento-guardar');
     const evtBackdrop = document.getElementById('cal-evento-backdrop');
 
-    const abrirEvento = () => {
+    let eventoEditId = null;
+
+    const abrirEvento = (ev = null) => {
         if (!evtModal) return;
-        document.getElementById('cal-ev-titulo').value = '';
-        const ahora = new Date();
-        ahora.setSeconds(0, 0);
-        ahora.setMinutes(Math.ceil(ahora.getMinutes() / 30) * 30);
-        const luego = new Date(ahora.getTime() + 60 * 60 * 1000);
-        document.getElementById('cal-ev-inicio').value = toDatetimeLocal(ahora);
-        document.getElementById('cal-ev-fin').value = toDatetimeLocal(luego);
-        document.getElementById('cal-ev-color').value = '#9b59b6';
-        document.getElementById('cal-ev-ubicacion').value = '';
-        document.getElementById('cal-ev-desc').value = '';
-        document.getElementById('cal-ev-bloquea').checked = false;
+        eventoEditId = ev ? (ev.evento_id || null) : null;
+        document.getElementById('cal-evento-modal-titulo').textContent = ev ? 'Editar evento extra' : 'Nuevo evento extra';
+        document.getElementById('cal-evento-guardar-texto').textContent = ev ? 'Guardar cambios' : 'Guardar evento';
+
+        if (ev) {
+            document.getElementById('cal-ev-titulo').value = ev.title || '';
+            document.getElementById('cal-ev-inicio').value = `${ev.date}T${ev.start}`;
+            document.getElementById('cal-ev-fin').value = `${ev.endDate}T${ev.end}`;
+            document.getElementById('cal-ev-color').value = ev.color || '#9b59b6';
+            document.getElementById('cal-ev-ubicacion').value = ev.location || '';
+            document.getElementById('cal-ev-desc').value = ev.description || '';
+            document.getElementById('cal-ev-bloquea').checked = !!ev.bloquea_disponibilidad;
+        } else {
+            document.getElementById('cal-ev-titulo').value = '';
+            const ahora = new Date();
+            ahora.setSeconds(0, 0);
+            ahora.setMinutes(Math.ceil(ahora.getMinutes() / 30) * 30);
+            const luego = new Date(ahora.getTime() + 60 * 60 * 1000);
+            document.getElementById('cal-ev-inicio').value = toDatetimeLocal(ahora);
+            document.getElementById('cal-ev-fin').value = toDatetimeLocal(luego);
+            document.getElementById('cal-ev-color').value = '#9b59b6';
+            document.getElementById('cal-ev-ubicacion').value = '';
+            document.getElementById('cal-ev-desc').value = '';
+            document.getElementById('cal-ev-bloquea').checked = false;
+        }
+
         document.getElementById('cal-ev-error').hidden = true;
         document.getElementById('cal-ev-error-titulo').hidden = true;
         evtModal.hidden = false;
@@ -1104,8 +1129,9 @@
         }
 
         btnEvtSave.disabled = true;
-        const { ok, data } = await fetchJSON(cfg.eventoExtraUrl, {
-            method: 'POST',
+        const url = eventoEditId ? `${cfg.eventoExtraBase}/${eventoEditId}` : cfg.eventoExtraUrl;
+        const { ok, data } = await fetchJSON(url, {
+            method: eventoEditId ? 'PATCH' : 'POST',
             body: JSON.stringify({
                 titulo, descripcion: desc, color, ubicacion,
                 fecha_inicio: datetimeLocalToSQL(inicio),
