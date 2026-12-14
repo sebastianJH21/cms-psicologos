@@ -119,6 +119,7 @@ Route::middleware('installed')->group(function () {
 
         Route::get('disponibilidad', [DisponibilidadController::class, 'edit'])->name('disponibilidad.edit');
         Route::put('disponibilidad', [DisponibilidadController::class, 'update'])->name('disponibilidad.update');
+        Route::get('disponibilidad/citas-futuras', [DisponibilidadController::class, 'citasFuturas'])->name('disponibilidad.citas-futuras');
         Route::post('disponibilidad/periodos-vacaciones', [PeriodoVacacionesController::class, 'store'])->name('periodos-vacaciones.store');
         Route::delete('disponibilidad/periodos-vacaciones/{periodo}', [PeriodoVacacionesController::class, 'destroy'])->name('periodos-vacaciones.destroy');
 

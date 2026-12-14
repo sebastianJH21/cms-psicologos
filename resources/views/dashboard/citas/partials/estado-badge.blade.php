@@ -5,6 +5,7 @@
         'realizada'  => 'info',
         'cancelada'  => 'danger',
         'no_asistio' => 'warning',
+        'por_reprogramar' => 'danger',
         default      => 'info',
     };
     $puedeToggle = in_array($cita->estado, $pair, true);

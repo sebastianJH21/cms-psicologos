@@ -48,7 +48,7 @@ class UpdateCitaRequest extends FormRequest
             'fecha_inicio' => ['required', 'date'],
             'fecha_fin' => ['required', 'date', 'after:fecha_inicio', new NoOverlap($citaId)],
             'motivo' => ['nullable', 'string', 'max:1000'],
-            'estado' => ['required', Rule::in(['pendiente', 'confirmada', 'realizada', 'no_asistio', 'cancelada'])],
+            'estado' => ['required', Rule::in(['pendiente', 'confirmada', 'realizada', 'no_asistio', 'cancelada', 'por_reprogramar'])],
             'notas_internas' => ['nullable', 'string', 'max:5000'],
         ];
     }

@@ -51,6 +51,11 @@
                                         <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Mensaje confirmación
                                     </a>
                                 @endif
+                                @if ($cita->estado === 'por_reprogramar' && ($waReprogramarRow = whatsapp_reprogramar_url($cita)))
+                                    <a href="{{ $waReprogramarRow }}" target="_blank" rel="noopener" class="cita-badge cita-badge--wa" title="Avisar al paciente por WhatsApp">
+                                        <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Avisar por WhatsApp
+                                    </a>
+                                @endif
                                 @if ($cita->puede_marcarse_pagada && !$cita->pagado && ($waPagoRow = whatsapp_recordatorio_pago_url($cita)))
                                     <a href="{{ $waPagoRow }}" target="_blank" rel="noopener" class="cita-badge cita-badge--wa" title="Enviar recordatorio de pago por WhatsApp">
                                         <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Recordar pago

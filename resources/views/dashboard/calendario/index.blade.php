@@ -85,6 +85,13 @@
                         <label class="form__label" for="cal-ev-desc">Descripción</label>
                         <textarea id="cal-ev-desc" class="form__textarea" rows="3" maxlength="2000"></textarea>
                     </div>
+                    <div class="form__field form__field--switch-inline">
+                        <label class="switch" aria-label="Bloquea mi disponibilidad">
+                            <input type="checkbox" id="cal-ev-bloquea">
+                            <span class="switch__slider"></span>
+                        </label>
+                        <span>Bloquea mi disponibilidad</span>
+                    </div>
                     <span class="form__error" id="cal-ev-error" hidden></span>
                 </form>
             </div>
@@ -93,6 +100,32 @@
                 <button type="button" class="btn btn--primary" id="cal-evento-guardar">
                     <i class="fa-solid fa-floppy-disk"></i>
                     Guardar evento
+                </button>
+            </footer>
+        </div>
+    </div>
+
+    {{-- ════════════════════════════════════════════════════════════════════ --}}
+    {{-- MODAL 5: CITAS AFECTADAS POR UN BLOQUEO (confirmación)              --}}
+    {{-- ════════════════════════════════════════════════════════════════════ --}}
+    <div class="cal-modal" id="cal-reprogramar-modal" role="dialog" aria-modal="true" hidden>
+        <div class="cal-modal__backdrop" id="cal-reprogramar-backdrop"></div>
+        <div class="cal-modal__box">
+            <header class="cal-modal__header">
+                <h2 class="cal-modal__title"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Citas afectadas</h2>
+                <button type="button" class="cal-modal__close" id="cal-reprogramar-close" aria-label="Cerrar">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </header>
+            <div class="cal-modal__body">
+                <p>Este bloqueo se solapa con las siguientes citas. Si continúas, quedarán marcadas como "Por reprogramar".</p>
+                <ul class="cal-detalle" id="cal-reprogramar-lista"></ul>
+            </div>
+            <footer class="cal-modal__footer">
+                <button type="button" class="btn btn--ghost" id="cal-reprogramar-cancelar">Cancelar</button>
+                <button type="button" class="btn btn--primary" id="cal-reprogramar-confirmar">
+                    <i class="fa-solid fa-check" aria-hidden="true"></i>
+                    <span id="cal-reprogramar-confirmar-texto">Guardar y marcar</span>
                 </button>
             </footer>
         </div>
@@ -185,6 +218,7 @@
         <span class="cal-leyenda__item"><span class="cal-leyenda__dot" style="background:#2f8f5f"></span>Realizada</span>
         <span class="cal-leyenda__item"><span class="cal-leyenda__dot" style="background:#b03a2e"></span>No asistió</span>
         <span class="cal-leyenda__item"><span class="cal-leyenda__dot" style="background:#6b7180"></span>Pendiente</span>
+        <span class="cal-leyenda__item"><span class="cal-leyenda__dot" style="background:#c0392b"></span>Por reprogramar</span>
     </section>
 
     {{-- ════════════════════════════════════════════════════════════════════ --}}

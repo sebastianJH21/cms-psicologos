@@ -217,6 +217,8 @@
                     </div>
                     <label class="switch">
                         <input type="checkbox" name="modo_vacaciones" id="modo_vacaciones" value="1"
+                               data-modo-vacaciones-url="{{ route('dashboard.disponibilidad.citas-futuras') }}"
+                               data-citas-url="{{ route('dashboard.citas.index') }}"
                                {{ old('modo_vacaciones', $modoVacaciones) ? 'checked' : '' }}>
                         <span class="switch__slider"></span>
                     </label>
@@ -276,6 +278,48 @@
                     @endforelse
                 </ul>
             </section>
+        </div>
+
+        {{-- Modal: citas afectadas por un periodo de vacaciones nuevo --}}
+        <div class="modal" id="vac-reprogramar-modal" hidden aria-hidden="true" role="dialog" aria-modal="true">
+            <div class="modal__backdrop" id="vac-reprogramar-backdrop"></div>
+            <div class="modal__dialog" role="document">
+                <header class="modal__header">
+                    <h2 class="modal__title"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Citas afectadas</h2>
+                    <button type="button" class="modal__close" id="vac-reprogramar-close" aria-label="Cerrar">
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    </button>
+                </header>
+                <div class="modal__body">
+                    <p class="modal__text">Este periodo se solapa con las siguientes citas. Si continúas, quedarán marcadas como "Por reprogramar".</p>
+                    <ul id="vac-reprogramar-lista"></ul>
+                </div>
+                <footer class="modal__footer">
+                    <button type="button" class="btn btn--ghost" id="vac-reprogramar-cancelar">Cancelar</button>
+                    <button type="button" class="btn btn--primary" id="vac-reprogramar-confirmar">Guardar y marcar</button>
+                </footer>
+            </div>
+        </div>
+
+        {{-- Modal: informativo al activar el modo vacaciones general --}}
+        <div class="modal" id="modo-vac-info-modal" hidden aria-hidden="true" role="dialog" aria-modal="true">
+            <div class="modal__backdrop" id="modo-vac-info-backdrop"></div>
+            <div class="modal__dialog" role="document">
+                <header class="modal__header">
+                    <h2 class="modal__title"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Modo vacaciones activado</h2>
+                    <button type="button" class="modal__close" id="modo-vac-info-close" aria-label="Cerrar">
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    </button>
+                </header>
+                <div class="modal__body">
+                    <p class="modal__text" id="modo-vac-info-texto">Tienes citas futuras programadas. No cambiarán de estado al activar el modo vacaciones.</p>
+                    <ul id="modo-vac-info-lista"></ul>
+                </div>
+                <footer class="modal__footer">
+                    <a href="#" id="modo-vac-info-ver" class="btn btn--ghost">Ver en el listado</a>
+                    <button type="button" class="btn btn--primary" id="modo-vac-info-aceptar">Entendido</button>
+                </footer>
+            </div>
         </div>
 
         {{-- ── Tabs presencial / online (compartido entre ambos paneles de huecos) --}}

@@ -105,9 +105,14 @@
         return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:00`;
     };
 
-    const formatDisplay = (dateStr, startStr, endStr) => {
+    const formatDisplay = (dateStr, startStr, endStr, endDateStr) => {
         const d = new Date(dateStr);
         const dia = d.toLocaleDateString('es-ES', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+        if (endDateStr && endDateStr !== dateStr) {
+            const dFin = new Date(endDateStr);
+            const diaFin = dFin.toLocaleDateString('es-ES', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+            return `${dia}, ${startStr} – ${diaFin}, ${endStr}`;
+        }
         return `${dia}, ${startStr} – ${endStr}`;
     };
 
@@ -491,7 +496,7 @@
 
         const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt || '—'; };
         setTxt('cal-d-nombre', ev.title);
-        setTxt('cal-d-fecha', formatDisplay(ev.date, ev.start, ev.end));
+        setTxt('cal-d-fecha', formatDisplay(ev.date, ev.start, ev.end, ev.endDate));
         setTxt('cal-d-modalidad', ev.modalidad || ev.location || '');
 
         const telDigits = (ev.telefono || '').replace(/[^+\d]/g, '');
@@ -514,6 +519,7 @@
         if (waRow && waLink) {
             if (ev.whatsapp) {
                 waLink.href = ev.whatsapp;
+                waLink.textContent = ev.estado_key === 'por_reprogramar' ? 'Avisar por WhatsApp' : 'Confirmar cita por WhatsApp';
                 waRow.hidden = false;
             } else {
                 waRow.hidden = true;
@@ -606,7 +612,7 @@
 
         const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt || '—'; };
         setTxt('cal-evd-titulo', ev.title);
-        setTxt('cal-evd-fecha', formatDisplay(ev.date, ev.start, ev.end));
+        setTxt('cal-evd-fecha', formatDisplay(ev.date, ev.start, ev.end, ev.endDate));
 
         const ubicacionRow = document.getElementById('cal-evd-ubicacion-row');
         if (ev.location) {
@@ -1063,6 +1069,7 @@
         document.getElementById('cal-ev-color').value = '#9b59b6';
         document.getElementById('cal-ev-ubicacion').value = '';
         document.getElementById('cal-ev-desc').value = '';
+        document.getElementById('cal-ev-bloquea').checked = false;
         document.getElementById('cal-ev-error').hidden = true;
         document.getElementById('cal-ev-error-titulo').hidden = true;
         evtModal.hidden = false;
@@ -1071,13 +1078,50 @@
 
     const cerrarEvento = () => { if (evtModal) evtModal.hidden = true; };
 
-    const guardarEvento = async () => {
+    // ─── Modal confirmación de citas afectadas por un bloqueo ─────────────────────
+    const reprogramarModal = document.getElementById('cal-reprogramar-modal');
+    const reprogramarLista = document.getElementById('cal-reprogramar-lista');
+    const reprogramarConfirmarTexto = document.getElementById('cal-reprogramar-confirmar-texto');
+    let reprogramarAccionPendiente = null;
+
+    const mostrarConfirmacionReprogramar = (data, accionConfirmar) => {
+        if (!reprogramarModal || !reprogramarLista) return;
+        while (reprogramarLista.firstChild) reprogramarLista.removeChild(reprogramarLista.firstChild);
+        (data.citas || []).forEach((c) => {
+            const li = document.createElement('li');
+            li.className = 'cal-detalle__row';
+            li.appendChild(document.createTextNode(`${c.paciente} — ${c.fecha} ${c.hora}`));
+            reprogramarLista.appendChild(li);
+        });
+        if (reprogramarConfirmarTexto) {
+            reprogramarConfirmarTexto.textContent = `Guardar y marcar ${data.total} ${data.total === 1 ? 'cita' : 'citas'} para reprogramar`;
+        }
+        reprogramarAccionPendiente = accionConfirmar;
+        reprogramarModal.hidden = false;
+    };
+
+    const cerrarReprogramarModal = () => {
+        if (reprogramarModal) reprogramarModal.hidden = true;
+        reprogramarAccionPendiente = null;
+    };
+
+    document.getElementById('cal-reprogramar-close')?.addEventListener('click', cerrarReprogramarModal);
+    document.getElementById('cal-reprogramar-cancelar')?.addEventListener('click', cerrarReprogramarModal);
+    document.getElementById('cal-reprogramar-backdrop')?.addEventListener('click', cerrarReprogramarModal);
+    document.getElementById('cal-reprogramar-confirmar')?.addEventListener('click', async () => {
+        const accion = reprogramarAccionPendiente;
+        cerrarReprogramarModal();
+        if (accion) await accion();
+    });
+
+    const guardarEvento = async (confirmar = false) => {
         const titulo = document.getElementById('cal-ev-titulo').value.trim();
         const inicio = document.getElementById('cal-ev-inicio').value;
         const fin = document.getElementById('cal-ev-fin').value;
         const color = document.getElementById('cal-ev-color').value;
         const ubicacion = document.getElementById('cal-ev-ubicacion').value.trim();
         const desc = document.getElementById('cal-ev-desc').value.trim();
+        const bloquea = document.getElementById('cal-ev-bloquea').checked;
         const errEl = document.getElementById('cal-ev-error');
         const errTit = document.getElementById('cal-ev-error-titulo');
 
@@ -1097,6 +1141,8 @@
                 titulo, descripcion: desc, color, ubicacion,
                 fecha_inicio: datetimeLocalToSQL(inicio),
                 fecha_fin: datetimeLocalToSQL(fin),
+                bloquea_disponibilidad: bloquea,
+                confirmar,
             }),
         });
         btnEvtSave.disabled = false;
@@ -1107,6 +1153,12 @@
             errEl.hidden = false;
             return;
         }
+
+        if (data.requiere_confirmacion) {
+            mostrarConfirmacionReprogramar(data, () => guardarEvento(true));
+            return;
+        }
+
         cerrarEvento();
         renderizar();
     };

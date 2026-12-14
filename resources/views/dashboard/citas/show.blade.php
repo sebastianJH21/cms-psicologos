@@ -13,6 +13,7 @@
         'realizada' => 'info',
         'cancelada' => 'danger',
         'no_asistio' => 'warning',
+        'por_reprogramar' => 'danger',
         default => 'info',
     };
 @endphp
@@ -124,6 +125,16 @@
                         <dd>
                             <a href="{{ $waCita }}" target="_blank" rel="noopener" class="cita-show__link cita-show__link--wa">
                                 Confirmar cita por WhatsApp
+                            </a>
+                        </dd>
+                    </div>
+                @endif
+                @if ($cita->estado === 'por_reprogramar' && ($waReprogramar = whatsapp_reprogramar_url($cita)))
+                    <div>
+                        <dt><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Reprogramar</dt>
+                        <dd>
+                            <a href="{{ $waReprogramar }}" target="_blank" rel="noopener" class="cita-show__link cita-show__link--wa">
+                                Avisar por WhatsApp
                             </a>
                         </dd>
                     </div>

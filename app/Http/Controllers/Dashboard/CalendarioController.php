@@ -76,6 +76,7 @@ class CalendarioController extends Controller
                 'description' => $e->descripcion ?? '',
                 'start'       => $e->fecha_inicio->format('H:i'),
                 'end'         => $e->fecha_fin->format('H:i'),
+                'endDate'     => $e->fecha_fin->format('Y-m-d'),
                 'date'        => $e->fecha_inicio->format('Y-m-d'),
                 'color'       => $e->color ?: '#9b59b6',
                 'location'    => $e->ubicacion ?? '',
@@ -163,6 +164,8 @@ class CalendarioController extends Controller
             'online_pendiente'      => '#5fa8c7',
             'online_realizada'      => '#2f8f5f',
             'online_no_asistio'     => '#b03a2e',
+            'presencial_por_reprogramar' => '#c0392b',
+            'online_por_reprogramar'     => '#c0392b',
         ];
 
         $colorKey = $cita->modalidad . '_' . $cita->estado;
@@ -173,6 +176,7 @@ class CalendarioController extends Controller
             'description' => $cita->modalidad_label . ($cita->motivo ? ' · ' . $cita->motivo : ''),
             'start'       => $cita->fecha_inicio->format('H:i'),
             'end'         => $cita->fecha_fin->format('H:i'),
+            'endDate'     => $cita->fecha_fin->format('Y-m-d'),
             'date'        => $cita->fecha_inicio->format('Y-m-d'),
             'color'       => $colores[$colorKey] ?? '#6b7180',
             'location'    => $cita->modalidad === 'presencial' ? 'Consulta presencial' : 'Sesión online',
@@ -184,7 +188,9 @@ class CalendarioController extends Controller
             'estado_key'  => $cita->estado,
             'modalidad'   => $cita->modalidad_label,
             'url'         => route('dashboard.citas.show', $cita),
-            'whatsapp'    => whatsapp_confirmacion_url($cita),
+            'whatsapp'    => $cita->estado === 'por_reprogramar'
+                ? whatsapp_reprogramar_url($cita)
+                : whatsapp_confirmacion_url($cita),
         ];
     }
 }

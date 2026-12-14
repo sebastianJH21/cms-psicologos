@@ -69,6 +69,17 @@
                 <span class="stat-card__hint">Datos en tiempo real</span>
             </div>
         </article>
+
+        <article class="stat-card">
+            <div class="stat-card__icon stat-card__icon--danger">
+                <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+            </div>
+            <div class="stat-card__body">
+                <span class="stat-card__label">Por reprogramar</span>
+                <strong class="stat-card__value">{{ $stats['por_reprogramar'] }}</strong>
+                <span class="stat-card__hint">Datos en tiempo real</span>
+            </div>
+        </article>
     </section>
 
     <div class="dashboard-grid">
