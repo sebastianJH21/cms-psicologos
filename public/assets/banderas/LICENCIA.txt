@@ -1,0 +1,10 @@
+Banderas SVG de este directorio: autoría propia del proyecto (formas geométricas básicas
+con rect/circle), creadas específicamente para AgenderCMS. No proceden de ningún paquete,
+fuente de iconos ni CDN de terceros.
+
+Las banderas nacionales en sí (diseño, colores, proporciones) son símbolos oficiales de
+dominio público; no están sujetas a derechos de autor de terceros. Para legibilidad al
+tamaño reducido en el que se muestran (icono de ~20x14px), se simplifican escudos y
+emblemas pequeños (p. ej. el águila de México, el escudo de España, las estrellas de
+EE. UU.), sustituyéndolos por franjas y círculos que conservan los colores e identifican
+cada país junto al nombre y el código que ya acompañan a la bandera en el selector.

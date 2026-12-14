@@ -46,6 +46,7 @@ class ReservaPublicaTest extends TestCase
             'modalidad' => 'online',
             'fecha_hora' => $this->fecha->copy()->setTime(9, 0)->toDateTimeString(),
             'nombre' => 'Ana Ejemplo',
+            'prefijo' => '+57',
             'telefono' => '600 11 22 33',
             'motivo' => 'Primera consulta',
             'website' => '',
@@ -69,7 +70,7 @@ class ReservaPublicaTest extends TestCase
         $response->assertJsonPath('ok', true);
         $response->assertJsonStructure(['cita', 'google_calendar']);
         $this->assertDatabaseCount('citas', 1);
-        $this->assertDatabaseHas('pacientes', ['telefono' => '600112233']);
+        $this->assertDatabaseHas('pacientes', ['telefono' => '57600112233']);
     }
 
     public function test_no_se_puede_reservar_un_hueco_ya_ocupado(): void

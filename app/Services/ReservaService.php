@@ -165,7 +165,7 @@ class ReservaService
     public function registrar(array $datos): Cita
     {
         return DB::transaction(function () use ($datos) {
-            $telefono = PhoneHelper::normalize($datos['telefono'] ?? null);
+            $telefono = PhoneHelper::combinarPrefijo($datos['prefijo'] ?? null, $datos['telefono'] ?? null);
             if ($telefono === null) {
                 throw new \RuntimeException('El teléfono indicado no es válido. Introduce solo números.');
             }

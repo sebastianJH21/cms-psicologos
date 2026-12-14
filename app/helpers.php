@@ -60,6 +60,13 @@ if (!function_exists('whatsapp_recordatorio_pago_url')) {
     }
 }
 
+if (!function_exists('telefono_formato')) {
+    function telefono_formato(?string $telefono): string
+    {
+        return \App\Support\PhoneHelper::formatear($telefono);
+    }
+}
+
 if (!function_exists('logo_data')) {
     function logo_data(): array
     {

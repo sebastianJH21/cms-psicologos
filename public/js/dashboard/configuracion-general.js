@@ -68,4 +68,34 @@ document.addEventListener('DOMContentLoaded', () => {
             item.classList.add('feature-item--disabled');
         }
     });
+
+    const prefijoWrap = document.getElementById('prefijo-pais-defecto');
+    const prefijoSelect = document.getElementById('prefijo_pais_defecto');
+    const prefijoStatus = document.getElementById('prefijo-pais-defecto-status');
+    if (prefijoWrap && prefijoSelect) {
+        prefijoSelect.addEventListener('change', () => {
+            setStatus(prefijoStatus, 'loading', '');
+            fetch(prefijoWrap.dataset.url, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                    'Accept': 'application/json',
+                },
+                body: JSON.stringify({ prefijo: prefijoSelect.value }),
+            })
+            .then(res => {
+                if (!res.ok) throw new Error('Error del servidor');
+                return res.json();
+            })
+            .then(() => {
+                setStatus(prefijoStatus, 'ok', 'Guardado');
+                clearAfter(prefijoStatus, 2000);
+            })
+            .catch(() => {
+                setStatus(prefijoStatus, 'error', 'No se pudo guardar');
+                clearAfter(prefijoStatus, 3000);
+            });
+        });
+    }
 });

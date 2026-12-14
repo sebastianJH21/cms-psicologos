@@ -3,7 +3,9 @@
 namespace App\Http\Requests\Public;
 
 use App\Rules\CaptchaRule;
+use App\Support\PaisesTelefono;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule as ValidationRule;
 
 class ReservaRequest extends FormRequest
 {
@@ -18,6 +20,7 @@ class ReservaRequest extends FormRequest
             'modalidad' => 'required|in:online,presencial',
             'fecha_hora' => 'required|date|after:now',
             'nombre' => ['required', 'string', 'max:120', 'regex:/^[\p{L}\s\'.\-]+$/u'],
+            'prefijo' => ['required', ValidationRule::in(array_keys(PaisesTelefono::opciones()))],
             'telefono' => ['required', 'string', 'max:30', 'regex:/^(?=(?:\D*\d){9,})\+?[\d\s().\-]{9,30}$/'],
             'motivo' => 'nullable|string|max:1000',
             'website' => 'nullable|max:0',
@@ -38,6 +41,8 @@ class ReservaRequest extends FormRequest
             'nombre.string' => 'El nombre no es válido.',
             'nombre.max' => 'El nombre es demasiado largo (máximo 120 caracteres).',
             'nombre.regex' => 'El nombre solo puede contener letras y espacios.',
+            'prefijo.required' => 'Selecciona el prefijo del país.',
+            'prefijo.in' => 'El prefijo seleccionado no es válido.',
             'telefono.required' => 'El teléfono es obligatorio.',
             'telefono.string' => 'El teléfono no es válido.',
             'telefono.max' => 'El teléfono es demasiado largo (máximo 30 caracteres).',

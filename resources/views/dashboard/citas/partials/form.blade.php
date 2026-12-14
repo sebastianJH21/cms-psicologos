@@ -3,6 +3,13 @@
     $fechaInicioValue = old('fecha_inicio', optional($cita?->fecha_inicio)->format('Y-m-d\TH:i') ?? ($fechaPredeterminada ?? now()->addHour()->format('Y-m-d\TH:00')));
 @endphp
 
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/components/selector-prefijo.css') }}">
+@endpush
+@push('scripts')
+    <script src="{{ asset('js/components/selector-prefijo.js') }}" defer></script>
+@endpush
+
 <input type="hidden" name="paciente_id" id="field-paciente-id" value="{{ old('paciente_id', $cita?->paciente_id) }}">
 
 @if ($cita === null)
@@ -33,7 +40,11 @@
 
     <div class="form-field">
         <label for="telefono_provisional">Teléfono *</label>
-        <input type="tel" id="telefono_provisional" name="telefono_provisional" maxlength="30" required value="{{ old('telefono_provisional', $cita?->telefono_provisional) }}">
+        <div class="paciente-form__telefono-grupo">
+            <x-selector-prefijo name="prefijo_provisional" id="prefijo_provisional" :value="old('prefijo_provisional', $prefijoDefecto ?? '+57')" />
+            <input type="tel" id="telefono_provisional" name="telefono_provisional" maxlength="20" required value="{{ old('telefono_provisional') }}" placeholder="600 000 000">
+        </div>
+        @error('prefijo_provisional')<small class="form-field__error">{{ $message }}</small>@enderror
         @error('telefono_provisional')<small class="form-field__error">{{ $message }}</small>@enderror
     </div>
 
@@ -74,7 +85,7 @@
 
             @if ($datoTelefono)
                 <a href="tel:{{ $datoTelLimpio }}" class="cita-dato-badge">
-                    <i class="fa-solid fa-phone" aria-hidden="true"></i> {{ $datoTelefono }}
+                    <i class="fa-solid fa-phone" aria-hidden="true"></i> {{ telefono_formato($datoTelefono) }}
                 </a>
             @endif
 

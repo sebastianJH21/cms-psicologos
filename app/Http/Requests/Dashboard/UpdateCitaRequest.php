@@ -31,7 +31,7 @@ class UpdateCitaRequest extends FormRequest
         }
 
         $this->merge([
-            'telefono_provisional' => PhoneHelper::normalize($this->input('telefono_provisional')),
+            'telefono_provisional' => PhoneHelper::soloDigitos($this->input('telefono_provisional')),
             'fecha_fin' => $fechaFin,
         ]);
     }

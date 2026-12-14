@@ -7,8 +7,10 @@ use App\Http\Requests\Dashboard\MarcarPagoRequest;
 use App\Http\Requests\Dashboard\StoreCitaRequest;
 use App\Http\Requests\Dashboard\UpdateCitaRequest;
 use App\Models\Cita;
+use App\Models\Setting;
 use App\Services\CitaService;
 use App\Services\PacienteService;
+use App\Support\PaisesTelefono;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -103,6 +105,8 @@ class CitaController extends Controller
             'descansoPresencial' => $this->citaService->descansoActivo('presencial') ? $this->citaService->descansoMin('presencial') : 0,
             'descansoOnline' => $this->citaService->descansoActivo('online') ? $this->citaService->descansoMin('online') : 0,
             'fechaPredeterminada' => $request->input('fecha', now()->addHour()->format('Y-m-d\TH:00')),
+            'prefijos' => PaisesTelefono::opciones(),
+            'prefijoDefecto' => Setting::get('telefono.prefijo_pais_defecto', PaisesTelefono::PREFIJO_DEFECTO),
         ]);
     }
 

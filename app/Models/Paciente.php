@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\PaisesTelefono;
 use App\Support\PhoneHelper;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -40,7 +41,19 @@ class Paciente extends Model
 
     public function setTelefonoAttribute(?string $value): void
     {
-        $this->attributes['telefono'] = PhoneHelper::normalize($value);
+        $this->attributes['telefono'] = PhoneHelper::soloDigitos($value);
+    }
+
+    public function getPrefijoActualAttribute(): string
+    {
+        $codigo = PaisesTelefono::detectarPrefijo((string) $this->telefono) ?? ltrim(PaisesTelefono::PREFIJO_DEFECTO, '+');
+        return '+' . $codigo;
+    }
+
+    public function getTelefonoLocalAttribute(): string
+    {
+        $codigo = PaisesTelefono::detectarPrefijo((string) $this->telefono);
+        return $codigo ? substr((string) $this->telefono, strlen($codigo)) : (string) $this->telefono;
     }
 
     public function getNombreCompletoAttribute(): string
@@ -75,7 +88,7 @@ class Paciente extends Model
             return $query;
         }
 
-        $telefono = PhoneHelper::normalize($termino);
+        $telefono = PhoneHelper::soloDigitos($termino);
 
         return $query->where(function ($q) use ($termino, $telefono) {
             $q->where('nombre', 'like', "%{$termino}%")

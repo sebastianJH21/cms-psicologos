@@ -53,7 +53,7 @@ class Cita extends Model
 
     public function setTelefonoProvisionalAttribute(?string $value): void
     {
-        $this->attributes['telefono_provisional'] = PhoneHelper::normalize($value);
+        $this->attributes['telefono_provisional'] = PhoneHelper::soloDigitos($value);
     }
 
     public function getEstadoLabelAttribute(): string

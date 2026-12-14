@@ -4,6 +4,7 @@ namespace App\Http\Requests\Dashboard;
 
 use App\Rules\NoOverlap;
 use App\Services\CitaService;
+use App\Support\PaisesTelefono;
 use App\Support\PhoneHelper;
 use Carbon\Carbon;
 use Illuminate\Foundation\Http\FormRequest;
@@ -30,8 +31,15 @@ class StoreCitaRequest extends FormRequest
             }
         }
 
+        $telefonoProvisional = $this->input('telefono_provisional');
+        if (!$this->filled('paciente_id') && $this->filled('prefijo_provisional')) {
+            $telefonoProvisional = PhoneHelper::combinarPrefijo($this->input('prefijo_provisional'), $telefonoProvisional);
+        } else {
+            $telefonoProvisional = PhoneHelper::soloDigitos($telefonoProvisional);
+        }
+
         $this->merge([
-            'telefono_provisional' => PhoneHelper::normalize($this->input('telefono_provisional')),
+            'telefono_provisional' => $telefonoProvisional,
             'fecha_fin' => $fechaFin,
         ]);
     }
@@ -40,6 +48,7 @@ class StoreCitaRequest extends FormRequest
     {
         return [
             'nombre_provisional' => ['required', 'string', 'max:150'],
+            'prefijo_provisional' => ['nullable', 'required_without:paciente_id', Rule::in(array_keys(PaisesTelefono::opciones()))],
             'telefono_provisional' => ['required', 'string', 'max:30'],
             'email_provisional' => ['nullable', 'email', 'max:150'],
             'modalidad' => ['required', Rule::in(['online', 'presencial'])],
@@ -57,6 +66,7 @@ class StoreCitaRequest extends FormRequest
         return [
             'nombre_provisional.required' => 'El nombre del paciente es obligatorio.',
             'nombre_provisional.max' => 'El nombre no puede superar los 150 caracteres.',
+            'prefijo_provisional.required_without' => 'Selecciona el prefijo del país del paciente.',
             'telefono_provisional.required' => 'El teléfono es obligatorio.',
             'telefono_provisional.max' => 'El teléfono no puede superar los 30 caracteres.',
             'email_provisional.email' => 'El email no tiene un formato válido.',

@@ -9,6 +9,8 @@
     const fieldNombre = document.getElementById('nombre_provisional');
     const fieldTelefono = document.getElementById('telefono_provisional');
     const fieldEmail = document.getElementById('email_provisional');
+    const fieldPrefijo = document.getElementById('prefijo_provisional');
+    const prefijoBtn = fieldPrefijo ? fieldPrefijo.closest('.selector-prefijo')?.querySelector('.selector-prefijo__btn') : null;
 
     const searchUrl = searchInput.dataset.searchUrl;
     let timer = null;
@@ -26,6 +28,8 @@
             f.readOnly = true;
             f.classList.add('form-input--locked');
         });
+        if (fieldPrefijo) fieldPrefijo.disabled = true;
+        if (prefijoBtn) prefijoBtn.disabled = true;
     };
 
     const desbloquearCamposPaciente = () => {
@@ -35,6 +39,8 @@
             f.readOnly = false;
             f.classList.remove('form-input--locked');
         });
+        if (fieldPrefijo) fieldPrefijo.disabled = false;
+        if (prefijoBtn) prefijoBtn.disabled = false;
     };
 
     const seleccionarPaciente = (p) => {

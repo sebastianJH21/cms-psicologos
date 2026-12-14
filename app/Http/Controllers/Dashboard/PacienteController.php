@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Dashboard;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Dashboard\PacienteRequest;
 use App\Models\Paciente;
+use App\Models\Setting;
 use App\Services\PacienteService;
+use App\Support\PaisesTelefono;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -76,6 +78,8 @@ class PacienteController extends Controller
     {
         return view('dashboard.pacientes.create', [
             'generos' => Paciente::GENEROS,
+            'prefijos' => PaisesTelefono::opciones(),
+            'prefijoDefecto' => Setting::get('telefono.prefijo_pais_defecto', PaisesTelefono::PREFIJO_DEFECTO),
         ]);
     }
 
@@ -113,6 +117,7 @@ class PacienteController extends Controller
         return view('dashboard.pacientes.edit', [
             'paciente' => $paciente,
             'generos' => Paciente::GENEROS,
+            'prefijos' => PaisesTelefono::opciones(),
         ]);
     }
 

@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Dashboard;
 
+use App\Models\Setting;
+use App\Support\PaisesTelefono;
 use App\Support\PhoneHelper;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -15,8 +17,11 @@ class PacienteRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        $prefijo = $this->input('prefijo') ?: Setting::get('telefono.prefijo_pais_defecto', PaisesTelefono::PREFIJO_DEFECTO);
+
         $this->merge([
-            'telefono' => PhoneHelper::normalize($this->input('telefono')),
+            'prefijo' => $prefijo,
+            'telefono' => PhoneHelper::combinarPrefijo($prefijo, $this->input('telefono')),
         ]);
     }
 
@@ -33,11 +38,12 @@ class PacienteRequest extends FormRequest
                 'max:20',
                 Rule::unique('pacientes', 'dni')->ignore($id)->whereNull('deleted_at'),
             ],
+            'prefijo' => ['required', Rule::in(array_keys(PaisesTelefono::opciones()))],
             'telefono' => [
                 'required',
                 'string',
-                'max:30',
-                'regex:/^\+?\d{6,20}$/',
+                'max:20',
+                'regex:/^\d{6,20}$/',
                 Rule::unique('pacientes', 'telefono')->ignore($id)->whereNull('deleted_at'),
             ],
             'email' => ['nullable', 'email', 'max:150'],
@@ -52,7 +58,9 @@ class PacienteRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'telefono.regex' => 'El teléfono debe contener solo números (puede empezar por +).',
+            'prefijo.required' => 'Selecciona el prefijo del país.',
+            'prefijo.in' => 'El prefijo seleccionado no es válido.',
+            'telefono.regex' => 'El teléfono debe contener solo números.',
             'telefono.unique' => 'Ya existe un paciente registrado con este teléfono.',
             'fecha_nacimiento.before_or_equal' => 'La fecha de nacimiento no puede ser futura.',
         ];
