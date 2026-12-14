@@ -1,0 +1,172 @@
+.selector-prefijo {
+    position: relative;
+    width: 100%;
+    max-width: 16rem;
+}
+
+.cita-form__tel-group .selector-prefijo {
+    flex: 0 0 auto;
+    width: auto;
+    max-width: 14rem;
+}
+
+.selector-prefijo__btn {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    padding: 1.4rem 1.2rem;
+    border: 1.5px solid var(--cita-input-border, var(--color-border-strong, rgba(0, 0, 0, 0.18)));
+    border-radius: var(--radius-sm, 0.8rem);
+    background: var(--cita-input-bg, var(--color-surface, #fff));
+    color: var(--cita-input-color, var(--color-text, #1a1414));
+    font-size: 1.5rem;
+    font-family: inherit;
+    cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.selector-prefijo__btn:hover {
+    border-color: var(--color-primary, #976147);
+}
+
+.selector-prefijo__btn:focus-visible {
+    outline: none;
+    border-color: var(--color-primary, #976147);
+    box-shadow: 0 0 0 3px var(--color-primary-soft, rgba(0, 0, 0, 0.08));
+}
+
+.selector-prefijo__btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.selector-prefijo__bandera {
+    flex: 0 0 auto;
+    width: 2rem;
+    height: 1.4rem;
+    border-radius: 0.2rem;
+    object-fit: cover;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+.selector-prefijo__codigo {
+    flex: 1 1 auto;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.selector-prefijo__chevron {
+    flex: 0 0 auto;
+    font-size: 1.1rem;
+    opacity: 0.6;
+    transition: transform 0.15s;
+}
+
+.selector-prefijo__btn[aria-expanded="true"] .selector-prefijo__chevron {
+    transform: rotate(180deg);
+}
+
+.selector-prefijo__panel {
+    position: absolute;
+    z-index: 40;
+    top: calc(100% + 0.6rem);
+    left: 0;
+    width: 26rem;
+    max-width: 90vw;
+    background: var(--cita-input-bg, var(--color-surface, #fff));
+    border: 1.5px solid var(--cita-input-border, var(--color-border-strong, rgba(0, 0, 0, 0.18)));
+    border-radius: var(--radius-sm, 0.8rem);
+    box-shadow: 0 1.2rem 3.2rem rgba(0, 0, 0, 0.16);
+    padding: 0.8rem;
+}
+
+.selector-prefijo__buscar-wrap {
+    position: relative;
+    margin-bottom: 0.6rem;
+}
+
+.selector-prefijo__buscar-wrap i {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1.2rem;
+    opacity: 0.5;
+}
+
+.selector-prefijo__buscar {
+    width: 100%;
+    padding: 0.9rem 1rem 0.9rem 3.2rem;
+    border: 1.5px solid var(--cita-input-border, var(--color-border-strong, rgba(0, 0, 0, 0.18)));
+    border-radius: 0.6rem;
+    font-size: 1.4rem;
+    font-family: inherit;
+    color: var(--cita-input-color, var(--color-text, #1a1414));
+}
+
+.selector-prefijo__buscar:focus-visible {
+    outline: none;
+    border-color: var(--color-primary, #976147);
+}
+
+.selector-prefijo__opciones {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 24rem;
+    overflow-y: auto;
+}
+
+.selector-prefijo__opcion {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.9rem 0.8rem;
+    border-radius: 0.5rem;
+    cursor: pointer;
+}
+
+.selector-prefijo__opcion img {
+    flex: 0 0 auto;
+    width: 2rem;
+    height: 1.4rem;
+    border-radius: 0.2rem;
+    object-fit: cover;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+.selector-prefijo__nombre {
+    flex: 1 1 auto;
+    font-size: 1.4rem;
+}
+
+.selector-prefijo__valor {
+    flex: 0 0 auto;
+    font-size: 1.3rem;
+    opacity: 0.65;
+}
+
+.selector-prefijo__opcion--resaltada,
+.selector-prefijo__opcion:hover {
+    background: var(--color-primary-soft, rgba(0, 0, 0, 0.06));
+}
+
+.selector-prefijo__opcion--activa {
+    font-weight: 600;
+}
+
+.selector-prefijo__vacio {
+    padding: 1.2rem;
+    font-size: 1.3rem;
+    text-align: center;
+    opacity: 0.6;
+}
+
+@media (max-width: 640px) {
+    .selector-prefijo__panel {
+        width: 100%;
+        left: 0;
+        right: 0;
+    }
+}

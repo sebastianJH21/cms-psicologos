@@ -3,6 +3,13 @@
     $fechaInicioValue = old('fecha_inicio', optional($cita?->fecha_inicio)->format('Y-m-d\TH:i') ?? ($fechaPredeterminada ?? now()->addHour()->format('Y-m-d\TH:00')));
 @endphp
 
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/components/selector-prefijo.css') }}">
+@endpush
+@push('scripts')
+    <script src="{{ asset('js/components/selector-prefijo.js') }}" defer></script>
+@endpush
+
 <input type="hidden" name="paciente_id" id="field-paciente-id" value="{{ old('paciente_id', $cita?->paciente_id) }}">
 
 @if ($cita === null)
@@ -34,11 +41,7 @@
     <div class="form-field">
         <label for="telefono_provisional">Teléfono *</label>
         <div class="paciente-form__telefono-grupo">
-            <select id="prefijo_provisional" name="prefijo_provisional" aria-label="Prefijo del país">
-                @foreach (($prefijos ?? \App\Support\PaisesTelefono::opciones()) as $valor => $etiqueta)
-                    <option value="{{ $valor }}" {{ old('prefijo_provisional', $prefijoDefecto ?? '+57') === $valor ? 'selected' : '' }}>{{ $etiqueta }}</option>
-                @endforeach
-            </select>
+            <x-selector-prefijo name="prefijo_provisional" id="prefijo_provisional" :value="old('prefijo_provisional', $prefijoDefecto ?? '+57')" />
             <input type="tel" id="telefono_provisional" name="telefono_provisional" maxlength="20" required value="{{ old('telefono_provisional') }}" placeholder="600 000 000">
         </div>
         @error('prefijo_provisional')<small class="form-field__error">{{ $message }}</small>@enderror

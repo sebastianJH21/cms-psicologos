@@ -4,6 +4,13 @@
     $telefonoLocalActual = old('telefono', $paciente?->telefono_local);
 @endphp
 
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/components/selector-prefijo.css') }}">
+@endpush
+@push('scripts')
+    <script src="{{ asset('js/components/selector-prefijo.js') }}" defer></script>
+@endpush
+
 <fieldset class="paciente-form__fieldset">
     <legend>Datos personales</legend>
 
@@ -29,11 +36,7 @@
         <div class="form-field">
             <label for="telefono">Teléfono *</label>
             <div class="paciente-form__telefono-grupo">
-                <select id="prefijo" name="prefijo" aria-label="Prefijo del país">
-                    @foreach (($prefijos ?? \App\Support\PaisesTelefono::opciones()) as $valor => $etiqueta)
-                        <option value="{{ $valor }}" {{ $prefijoActual === $valor ? 'selected' : '' }}>{{ $etiqueta }}</option>
-                    @endforeach
-                </select>
+                <x-selector-prefijo name="prefijo" id="prefijo" :value="$prefijoActual" />
                 <input type="tel" id="telefono" name="telefono" maxlength="20" required value="{{ $telefonoLocalActual }}" placeholder="600 000 000">
             </div>
             <small class="form-field__hint">Identificador único. Solo el número, sin el prefijo del país.</small>

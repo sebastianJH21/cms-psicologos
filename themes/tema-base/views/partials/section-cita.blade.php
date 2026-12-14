@@ -102,11 +102,7 @@
                         <div class="cita-form__field">
                             <label for="cita-telefono">Teléfono *</label>
                             <div class="cita-form__tel-group">
-                                <select id="cita-prefijo" name="prefijo" aria-label="Prefijo del país">
-                                    @foreach ($prefijos as $valor => $etiqueta)
-                                        <option value="{{ $valor }}" {{ $prefijoDefecto === $valor ? 'selected' : '' }}>{{ $etiqueta }}</option>
-                                    @endforeach
-                                </select>
+                                <x-selector-prefijo name="prefijo" id="cita-prefijo" :value="$prefijoDefecto" />
                                 <input id="cita-telefono" type="tel" name="telefono" maxlength="20" required placeholder="600 000 000">
                             </div>
                         </div>
@@ -179,6 +175,8 @@
 </div>
 
 <link rel="stylesheet" href="{{ theme_asset('assets/css/reserva.css', 'tema-base') }}">
+<link rel="stylesheet" href="{{ asset('css/components/selector-prefijo.css') }}">
+<script src="{{ asset('js/components/selector-prefijo.js') }}" defer></script>
 <script>
 window.AGENDERCMS_RESERVA = {
     diasUrl: "{{ url('/reservas/dias') }}",
