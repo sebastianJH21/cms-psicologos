@@ -105,31 +105,8 @@
         </div>
     </div>
 
-    {{-- ════════════════════════════════════════════════════════════════════ --}}
-    {{-- MODAL 5: CITAS AFECTADAS POR UN BLOQUEO (confirmación)              --}}
-    {{-- ════════════════════════════════════════════════════════════════════ --}}
-    <div class="cal-modal" id="cal-reprogramar-modal" role="dialog" aria-modal="true" hidden>
-        <div class="cal-modal__backdrop" id="cal-reprogramar-backdrop"></div>
-        <div class="cal-modal__box">
-            <header class="cal-modal__header">
-                <h2 class="cal-modal__title"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Citas afectadas</h2>
-                <button type="button" class="cal-modal__close" id="cal-reprogramar-close" aria-label="Cerrar">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </header>
-            <div class="cal-modal__body">
-                <p>Este bloqueo se solapa con las siguientes citas. Si continúas, quedarán marcadas como "Por reprogramar".</p>
-                <ul class="cal-detalle" id="cal-reprogramar-lista"></ul>
-            </div>
-            <footer class="cal-modal__footer">
-                <button type="button" class="btn btn--ghost" id="cal-reprogramar-cancelar">Cancelar</button>
-                <button type="button" class="btn btn--primary" id="cal-reprogramar-confirmar">
-                    <i class="fa-solid fa-check" aria-hidden="true"></i>
-                    <span id="cal-reprogramar-confirmar-texto">Guardar y marcar</span>
-                </button>
-            </footer>
-        </div>
-    </div>
+    {{-- MODAL 5: CITAS AFECTADAS POR UN BLOQUEO (confirmación, componente compartido) --}}
+    <x-modal-citas-afectadas id="cal-reprogramar-modal" />
 
     {{-- ════════════════════════════════════════════════════════════════════ --}}
     {{-- MODAL 4: DETALLE DE EVENTO EXTRA (info + Borrar + Aceptar)          --}}
@@ -387,6 +364,7 @@
 @push('scripts')
     <script src="{{ asset('vendor/calendarjs/lemonade.min.js') }}"></script>
     <script src="{{ asset('vendor/calendarjs/calendar.min.js') }}"></script>
+    <script src="{{ asset('js/components/modal-citas-afectadas.js') }}"></script>
     <script>
         window.CalendarioConfig = {
             eventosUrl: '{{ route('dashboard.calendario.eventos') }}',

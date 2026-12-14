@@ -274,23 +274,9 @@
 
         document.querySelectorAll('.dispo-vac-del').forEach((btn) => btn.addEventListener('click', vacDelete));
 
-        const vacReprogramarModal = document.getElementById('vac-reprogramar-modal');
-        const vacReprogramarLista = document.getElementById('vac-reprogramar-lista');
-        let vacAccionPendiente = null;
-
-        const vacCerrarReprogramarModal = () => {
-            if (vacReprogramarModal) { vacReprogramarModal.hidden = true; vacReprogramarModal.setAttribute('aria-hidden', 'true'); }
-            vacAccionPendiente = null;
-        };
-
-        document.getElementById('vac-reprogramar-close')?.addEventListener('click', vacCerrarReprogramarModal);
-        document.getElementById('vac-reprogramar-cancelar')?.addEventListener('click', vacCerrarReprogramarModal);
-        document.getElementById('vac-reprogramar-backdrop')?.addEventListener('click', vacCerrarReprogramarModal);
-        document.getElementById('vac-reprogramar-confirmar')?.addEventListener('click', async () => {
-            const accion = vacAccionPendiente;
-            vacCerrarReprogramarModal();
-            if (accion) await accion();
-        });
+        const modalVacReprogramar = typeof crearModalCitasAfectadas === 'function'
+            ? crearModalCitasAfectadas('vac-reprogramar-modal')
+            : null;
 
         const vacGuardarPeriodo = async (confirmar = false) => {
             vacHideError();
@@ -317,16 +303,7 @@
                 }
 
                 if (data.requiere_confirmacion) {
-                    if (vacReprogramarLista) {
-                        while (vacReprogramarLista.firstChild) vacReprogramarLista.removeChild(vacReprogramarLista.firstChild);
-                        data.citas.forEach((c) => {
-                            const li = document.createElement('li');
-                            li.appendChild(document.createTextNode(`${c.paciente} — ${c.fecha} ${c.hora}`));
-                            vacReprogramarLista.appendChild(li);
-                        });
-                    }
-                    vacAccionPendiente = () => vacGuardarPeriodo(true);
-                    if (vacReprogramarModal) { vacReprogramarModal.hidden = false; vacReprogramarModal.setAttribute('aria-hidden', 'false'); }
+                    modalVacReprogramar?.mostrar(data, () => vacGuardarPeriodo(true));
                     return;
                 }
 

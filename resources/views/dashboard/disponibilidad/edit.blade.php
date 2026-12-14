@@ -280,26 +280,8 @@
             </section>
         </div>
 
-        {{-- Modal: citas afectadas por un periodo de vacaciones nuevo --}}
-        <div class="modal" id="vac-reprogramar-modal" hidden aria-hidden="true" role="dialog" aria-modal="true">
-            <div class="modal__backdrop" id="vac-reprogramar-backdrop"></div>
-            <div class="modal__dialog" role="document">
-                <header class="modal__header">
-                    <h2 class="modal__title"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Citas afectadas</h2>
-                    <button type="button" class="modal__close" id="vac-reprogramar-close" aria-label="Cerrar">
-                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-                    </button>
-                </header>
-                <div class="modal__body">
-                    <p class="modal__text">Este periodo se solapa con las siguientes citas. Si continúas, quedarán marcadas como "Por reprogramar".</p>
-                    <ul id="vac-reprogramar-lista"></ul>
-                </div>
-                <footer class="modal__footer">
-                    <button type="button" class="btn btn--ghost" id="vac-reprogramar-cancelar">Cancelar</button>
-                    <button type="button" class="btn btn--primary" id="vac-reprogramar-confirmar">Guardar y marcar</button>
-                </footer>
-            </div>
-        </div>
+        {{-- Modal: citas afectadas por un periodo de vacaciones nuevo (componente compartido) --}}
+        <x-modal-citas-afectadas id="vac-reprogramar-modal" />
 
         {{-- Modal: informativo al activar el modo vacaciones general --}}
         <div class="modal" id="modo-vac-info-modal" hidden aria-hidden="true" role="dialog" aria-modal="true">
@@ -423,5 +405,6 @@
 @endsection
 
 @push('scripts')
+    <script src="{{ asset('js/components/modal-citas-afectadas.js') }}" defer></script>
     <script src="{{ asset('js/dashboard/disponibilidad.js') }}" defer></script>
 @endpush

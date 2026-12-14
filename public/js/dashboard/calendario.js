@@ -1078,41 +1078,10 @@
 
     const cerrarEvento = () => { if (evtModal) evtModal.hidden = true; };
 
-    // ─── Modal confirmación de citas afectadas por un bloqueo ─────────────────────
-    const reprogramarModal = document.getElementById('cal-reprogramar-modal');
-    const reprogramarLista = document.getElementById('cal-reprogramar-lista');
-    const reprogramarConfirmarTexto = document.getElementById('cal-reprogramar-confirmar-texto');
-    let reprogramarAccionPendiente = null;
-
-    const mostrarConfirmacionReprogramar = (data, accionConfirmar) => {
-        if (!reprogramarModal || !reprogramarLista) return;
-        while (reprogramarLista.firstChild) reprogramarLista.removeChild(reprogramarLista.firstChild);
-        (data.citas || []).forEach((c) => {
-            const li = document.createElement('li');
-            li.className = 'cal-detalle__row';
-            li.appendChild(document.createTextNode(`${c.paciente} — ${c.fecha} ${c.hora}`));
-            reprogramarLista.appendChild(li);
-        });
-        if (reprogramarConfirmarTexto) {
-            reprogramarConfirmarTexto.textContent = `Guardar y marcar ${data.total} ${data.total === 1 ? 'cita' : 'citas'} para reprogramar`;
-        }
-        reprogramarAccionPendiente = accionConfirmar;
-        reprogramarModal.hidden = false;
-    };
-
-    const cerrarReprogramarModal = () => {
-        if (reprogramarModal) reprogramarModal.hidden = true;
-        reprogramarAccionPendiente = null;
-    };
-
-    document.getElementById('cal-reprogramar-close')?.addEventListener('click', cerrarReprogramarModal);
-    document.getElementById('cal-reprogramar-cancelar')?.addEventListener('click', cerrarReprogramarModal);
-    document.getElementById('cal-reprogramar-backdrop')?.addEventListener('click', cerrarReprogramarModal);
-    document.getElementById('cal-reprogramar-confirmar')?.addEventListener('click', async () => {
-        const accion = reprogramarAccionPendiente;
-        cerrarReprogramarModal();
-        if (accion) await accion();
-    });
+    // ─── Modal confirmación de citas afectadas por un bloqueo (componente compartido) ──
+    const modalReprogramar = typeof crearModalCitasAfectadas === 'function'
+        ? crearModalCitasAfectadas('cal-reprogramar-modal')
+        : null;
 
     const guardarEvento = async (confirmar = false) => {
         const titulo = document.getElementById('cal-ev-titulo').value.trim();
@@ -1155,7 +1124,7 @@
         }
 
         if (data.requiere_confirmacion) {
-            mostrarConfirmacionReprogramar(data, () => guardarEvento(true));
+            modalReprogramar?.mostrar(data, () => guardarEvento(true));
             return;
         }
 
