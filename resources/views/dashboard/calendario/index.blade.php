@@ -313,7 +313,7 @@
                     </div>
                     <div class="cal-detalle__row" id="cal-d-whatsapp-row" hidden>
                         <dt><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> WhatsApp</dt>
-                        <dd><a href="#" id="cal-d-whatsapp" target="_blank" rel="noopener" class="cal-detalle__wa">Confirmar cita por WhatsApp</a></dd>
+                        <dd><x-boton-whatsapp id="cal-d-whatsapp" href="#" texto="Confirmar cita por WhatsApp" texto-id="cal-d-whatsapp-texto" size="sm" /></dd>
                     </div>
                     <div class="cal-detalle__row">
                         <dt><i class="fa-regular fa-clock" aria-hidden="true"></i> Fecha y hora</dt>

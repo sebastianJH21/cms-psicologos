@@ -123,9 +123,7 @@
                     <div>
                         <dt><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> WhatsApp</dt>
                         <dd>
-                            <a href="{{ $waCita }}" target="_blank" rel="noopener" class="cita-show__link cita-show__link--wa">
-                                Confirmar cita por WhatsApp
-                            </a>
+                            <x-boton-whatsapp :href="$waCita" texto="Confirmar cita por WhatsApp" size="sm" />
                         </dd>
                     </div>
                 @endif
@@ -133,9 +131,7 @@
                     <div>
                         <dt><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Reprogramar</dt>
                         <dd>
-                            <a href="{{ $waReprogramar }}" target="_blank" rel="noopener" class="cita-show__link cita-show__link--wa">
-                                Avisar por WhatsApp
-                            </a>
+                            <x-boton-whatsapp :href="$waReprogramar" texto="Avisar por WhatsApp" size="sm" />
                         </dd>
                     </div>
                 @endif
@@ -143,9 +139,7 @@
                     <div>
                         <dt><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Recordatorio</dt>
                         <dd>
-                            <a href="{{ $waPago }}" target="_blank" rel="noopener" class="cita-show__link cita-show__link--wa">
-                                Recordar pago por WhatsApp
-                            </a>
+                            <x-boton-whatsapp :href="$waPago" texto="Recordar pago por WhatsApp" size="sm" />
                         </dd>
                     </div>
                 @endif

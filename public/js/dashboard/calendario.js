@@ -530,10 +530,11 @@
 
         const waRow = document.getElementById('cal-d-whatsapp-row');
         const waLink = document.getElementById('cal-d-whatsapp');
+        const waTexto = document.getElementById('cal-d-whatsapp-texto');
         if (waRow && waLink) {
             if (ev.whatsapp) {
                 waLink.href = ev.whatsapp;
-                waLink.textContent = ev.estado_key === 'por_reprogramar' ? 'Avisar por WhatsApp' : 'Confirmar cita por WhatsApp';
+                if (waTexto) waTexto.textContent = ev.estado_key === 'por_reprogramar' ? 'Avisar por WhatsApp' : 'Confirmar cita por WhatsApp';
                 waRow.hidden = false;
             } else {
                 waRow.hidden = true;

@@ -96,9 +96,7 @@
             @endif
 
             @if ($waCitaEdit)
-                <a href="{{ $waCitaEdit }}" target="_blank" rel="noopener" class="cita-dato-badge cita-dato-badge--wa">
-                    <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Confirmar cita por WhatsApp
-                </a>
+                <x-boton-whatsapp :href="$waCitaEdit" texto="Confirmar cita por WhatsApp" size="sm" />
             @endif
         </div>
     </div>

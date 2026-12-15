@@ -47,19 +47,13 @@
                                     <span class="cita-badge cita-badge--muted">—</span>
                                 @endif
                                 @if ($waCitaRow)
-                                    <a href="{{ $waCitaRow }}" target="_blank" rel="noopener" class="cita-badge cita-badge--wa" title="Enviar mensaje de confirmación por WhatsApp">
-                                        <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Mensaje confirmación
-                                    </a>
+                                    <x-boton-whatsapp :href="$waCitaRow" texto="Mensaje confirmación" size="sm" title="Enviar mensaje de confirmación por WhatsApp" />
                                 @endif
                                 @if ($cita->estado === 'por_reprogramar' && ($waReprogramarRow = whatsapp_reprogramar_url($cita)))
-                                    <a href="{{ $waReprogramarRow }}" target="_blank" rel="noopener" class="cita-badge cita-badge--wa" title="Avisar al paciente por WhatsApp">
-                                        <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Avisar por WhatsApp
-                                    </a>
+                                    <x-boton-whatsapp :href="$waReprogramarRow" texto="Avisar por WhatsApp" size="sm" title="Avisar al paciente por WhatsApp" />
                                 @endif
                                 @if ($cita->puede_marcarse_pagada && !$cita->pagado && ($waPagoRow = whatsapp_recordatorio_pago_url($cita)))
-                                    <a href="{{ $waPagoRow }}" target="_blank" rel="noopener" class="cita-badge cita-badge--wa" title="Enviar recordatorio de pago por WhatsApp">
-                                        <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Recordar pago
-                                    </a>
+                                    <x-boton-whatsapp :href="$waPagoRow" texto="Recordar pago" size="sm" title="Enviar recordatorio de pago por WhatsApp" />
                                 @endif
                             </div>
                         </td>
