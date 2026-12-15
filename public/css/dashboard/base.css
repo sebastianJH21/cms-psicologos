@@ -323,6 +323,17 @@ ul, ol {
     box-shadow: 0 0.6rem 1.6rem rgba(6, 52, 31, 0.25);
 }
 
+.btn--whatsapp__icono {
+    width: 1.4rem;
+    height: 1.4rem;
+    flex-shrink: 0;
+}
+
+.btn--sm .btn--whatsapp__icono {
+    width: 1.2rem;
+    height: 1.2rem;
+}
+
 .btn--icon {
     width: 3.2rem;
     height: 3.2rem;
