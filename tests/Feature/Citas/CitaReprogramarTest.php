@@ -170,4 +170,69 @@ class CitaReprogramarTest extends TestCase
         $this->assertNull($cita->bloqueo_tipo);
         $this->assertNull($cita->bloqueo_id);
     }
+
+    private function datosCitaManual(Carbon $inicio): array
+    {
+        return [
+            'nombre_provisional' => 'Paciente manual',
+            'prefijo_provisional' => '+57',
+            'telefono_provisional' => '600111333',
+            'modalidad' => 'presencial',
+            'fecha_inicio' => $inicio->toDateTimeString(),
+        ];
+    }
+
+    public function test_cita_manual_dentro_de_un_periodo_de_vacaciones_se_rechaza(): void
+    {
+        $user = User::factory()->create();
+        $inicio = Carbon::now()->addDays(5)->setTime(10, 0);
+        PeriodoVacaciones::create([
+            'fecha_inicio' => $inicio->copy()->startOfDay(),
+            'fecha_fin' => $inicio->copy()->endOfDay(),
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('dashboard.citas.store'), $this->datosCitaManual($inicio))
+            ->assertSessionHasErrors('fecha_fin');
+
+        $this->assertDatabaseCount('citas', 0);
+    }
+
+    public function test_cita_manual_dentro_de_un_evento_bloqueante_se_rechaza(): void
+    {
+        $user = User::factory()->create();
+        $inicio = Carbon::now()->addDays(5)->setTime(10, 0);
+        Evento::create([
+            'titulo' => 'Formación',
+            'fecha_inicio' => $inicio->copy()->setTime(9, 0),
+            'fecha_fin' => $inicio->copy()->setTime(12, 0),
+            'all_day' => false,
+            'bloquea_disponibilidad' => true,
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('dashboard.citas.store'), $this->datosCitaManual($inicio))
+            ->assertSessionHasErrors('fecha_fin');
+
+        $this->assertDatabaseCount('citas', 0);
+    }
+
+    public function test_cita_manual_fuera_de_un_evento_bloqueante_se_permite(): void
+    {
+        $user = User::factory()->create();
+        $inicio = Carbon::now()->addDays(5)->setTime(13, 0);
+        Evento::create([
+            'titulo' => 'Formación',
+            'fecha_inicio' => $inicio->copy()->setTime(9, 0),
+            'fecha_fin' => $inicio->copy()->setTime(12, 0),
+            'all_day' => false,
+            'bloquea_disponibilidad' => true,
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('dashboard.citas.store'), $this->datosCitaManual($inicio))
+            ->assertRedirect();
+
+        $this->assertDatabaseCount('citas', 1);
+    }
 }

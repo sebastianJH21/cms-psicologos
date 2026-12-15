@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Dashboard;
 use App\Http\Controllers\Controller;
 use App\Models\Cita;
 use App\Models\Evento;
+use App\Rules\NoBloqueoAgenda;
 use App\Rules\NoOverlap;
 use App\Services\CitaService;
 use App\Services\PacienteService;
@@ -102,7 +103,7 @@ class CalendarioController extends Controller
             'telefono_provisional' => ['required', 'string', 'max:30'],
             'modalidad' => ['required', Rule::in(array_keys(Cita::MODALIDADES))],
             'fecha_inicio' => ['required', 'date'],
-            'fecha_fin' => ['required', 'date', 'after:fecha_inicio', new NoOverlap()],
+            'fecha_fin' => ['required', 'date', 'after:fecha_inicio', new NoOverlap(), new NoBloqueoAgenda()],
             'motivo' => ['nullable', 'string', 'max:1000'],
             'estado' => ['nullable', Rule::in(array_keys(Cita::ESTADOS))],
             'notas_internas' => ['nullable', 'string', 'max:2000'],
@@ -141,7 +142,7 @@ class CalendarioController extends Controller
     {
         $validated = $request->validate([
             'fecha_inicio' => ['sometimes', 'required', 'date'],
-            'fecha_fin' => ['sometimes', 'required', 'date', 'after:fecha_inicio', new NoOverlap($cita->id)],
+            'fecha_fin' => ['sometimes', 'required', 'date', 'after:fecha_inicio', new NoOverlap($cita->id), new NoBloqueoAgenda($cita->fecha_inicio, $cita->fecha_fin)],
             'estado' => ['sometimes', 'required', Rule::in(array_keys(Cita::ESTADOS))],
         ]);
 

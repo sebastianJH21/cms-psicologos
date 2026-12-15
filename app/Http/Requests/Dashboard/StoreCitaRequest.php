@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Dashboard;
 
+use App\Rules\NoBloqueoAgenda;
 use App\Rules\NoOverlap;
 use App\Services\CitaService;
 use App\Support\PaisesTelefono;
@@ -53,7 +54,7 @@ class StoreCitaRequest extends FormRequest
             'email_provisional' => ['nullable', 'email', 'max:150'],
             'modalidad' => ['required', Rule::in(['online', 'presencial'])],
             'fecha_inicio' => ['required', 'date'],
-            'fecha_fin' => ['required', 'date', 'after:fecha_inicio', new NoOverlap()],
+            'fecha_fin' => ['required', 'date', 'after:fecha_inicio', new NoOverlap(), new NoBloqueoAgenda()],
             'motivo' => ['nullable', 'string', 'max:1000'],
             'estado' => ['nullable', Rule::in(['pendiente', 'confirmada', 'realizada', 'no_asistio'])],
             'notas_internas' => ['nullable', 'string', 'max:5000'],

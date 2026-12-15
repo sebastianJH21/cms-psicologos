@@ -20,6 +20,7 @@ class ReservaService
     public function __construct(
         private CitaService $citaService,
         private PacienteService $pacienteService,
+        private CitaBloqueoService $bloqueoService,
     ) {}
 
     public function modoVacaciones(): bool
@@ -200,6 +201,10 @@ class ReservaService
 
             if ($this->citaService->existeSolapamiento($inicio, $fin)) {
                 throw new \RuntimeException('El horario ya no está disponible. Elige otro.');
+            }
+
+            if ($this->bloqueoService->bloqueoEnRango($inicio, $fin)) {
+                throw new \RuntimeException('Ese horario no está disponible (vacaciones o evento bloqueado). Elige otro.');
             }
 
             $paciente = $this->pacienteService->findOrCreateByPhone($telefono, [

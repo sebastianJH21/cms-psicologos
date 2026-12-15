@@ -7,6 +7,7 @@ use App\Models\Disponibilidad;
 use App\Models\Evento;
 use App\Models\PeriodoVacaciones;
 use App\Models\Setting;
+use App\Services\CitaBloqueoService;
 use App\Services\PacienteService;
 use App\Services\CitaService;
 use App\Services\ReservaService;
@@ -42,7 +43,7 @@ class ReservaServiceTest extends TestCase
 
     private function servicio(): ReservaService
     {
-        return new ReservaService(new CitaService(), new PacienteService());
+        return new ReservaService(new CitaService(), new PacienteService(), new CitaBloqueoService());
     }
 
     public function test_huecos_libres_respetan_duracion_y_descanso(): void

@@ -55,16 +55,21 @@ class CitaBloqueoService
 
     private function bloqueoQueCubre(Cita $cita): ?array
     {
+        return $this->bloqueoEnRango($cita->fecha_inicio, $cita->fecha_fin);
+    }
+
+    public function bloqueoEnRango(Carbon $inicio, Carbon $fin): ?array
+    {
         $periodo = PeriodoVacaciones::all()->first(
-            fn (PeriodoVacaciones $p) => $cita->fecha_inicio->lt($p->fecha_fin->copy()->endOfDay())
-                && $cita->fecha_fin->gt($p->fecha_inicio->copy()->startOfDay())
+            fn (PeriodoVacaciones $p) => $inicio->lt($p->fecha_fin->copy()->endOfDay())
+                && $fin->gt($p->fecha_inicio->copy()->startOfDay())
         );
         if ($periodo) {
             return ['tipo' => 'vacaciones', 'id' => $periodo->id];
         }
 
         $evento = Evento::where('bloquea_disponibilidad', true)->get()->first(
-            fn (Evento $e) => $cita->fecha_inicio->lt($e->fecha_fin) && $cita->fecha_fin->gt($e->fecha_inicio)
+            fn (Evento $e) => $inicio->lt($e->fecha_fin) && $fin->gt($e->fecha_inicio)
         );
         if ($evento) {
             return ['tipo' => 'evento', 'id' => $evento->id];
