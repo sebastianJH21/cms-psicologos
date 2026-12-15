@@ -79,7 +79,6 @@ class CalendarioController extends Controller
                 'description' => $e->descripcion ?? '',
                 'start'       => $e->fecha_inicio->format('H:i'),
                 'end'         => $e->fecha_fin->format('H:i'),
-                'endDate'     => $e->fecha_fin->format('Y-m-d'),
                 'date'        => $e->fecha_inicio->format('Y-m-d'),
                 'endDate'     => $e->fecha_fin->format('Y-m-d'),
                 'color'       => $e->color ?: '#9b59b6',
