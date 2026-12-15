@@ -58,9 +58,11 @@ class CalendarioController extends Controller
 
         $extras = collect();
         if (\Illuminate\Support\Facades\Schema::hasTable('eventos')) {
+            // Un evento puede empezar antes del rango visible y seguir dentro de él
+            // (varios días), así que se filtra por solape, no solo por su inicio.
             $extraQuery = Evento::query();
             if ($desde = $request->input('start')) {
-                try { $extraQuery->where('fecha_inicio', '>=', Carbon::parse($desde)->startOfDay()); } catch (\Throwable) {}
+                try { $extraQuery->where('fecha_fin', '>=', Carbon::parse($desde)->startOfDay()); } catch (\Throwable) {}
             }
             if ($hasta = $request->input('end')) {
                 try { $extraQuery->where('fecha_inicio', '<=', Carbon::parse($hasta)->endOfDay()); } catch (\Throwable) {}
@@ -79,6 +81,7 @@ class CalendarioController extends Controller
                 'end'         => $e->fecha_fin->format('H:i'),
                 'endDate'     => $e->fecha_fin->format('Y-m-d'),
                 'date'        => $e->fecha_inicio->format('Y-m-d'),
+                'endDate'     => $e->fecha_fin->format('Y-m-d'),
                 'color'       => $e->color ?: '#9b59b6',
                 'location'    => $e->ubicacion ?? '',
                 'bloquea_disponibilidad' => $e->bloquea_disponibilidad,

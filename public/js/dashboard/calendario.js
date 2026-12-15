@@ -143,6 +143,9 @@
         return data;
     };
 
+    // expandirOcurrencias() viene de calendario-ocurrencias.js (cargado antes que este fichero).
+    const expandirOcurrencias = window.expandirOcurrencias;
+
     // ─── Actualizar título y selector de mes ─────────────────────────────────────
     const actualizarToolbar = () => {
         if (vistaActual === 'month') {
@@ -251,7 +254,7 @@
         chip.textContent = ev.title;
         chip.addEventListener('click', (e) => {
             e.preventDefault();
-            abrirDetalle(ev);
+            abrirDetalle(eventosPorGuid[ev.guid] || ev);
         });
         return chip;
     };
@@ -416,11 +419,21 @@
 
         actualizarToolbar();
         const eventos = await cargarEventos(start, end);
+        // Se recorta a las ocurrencias del rango visible: un evento de varios días puede
+        // empezar antes (o acabar después) de lo pedido, y la vista solo pinta ese rango.
+        const ocurrencias = expandirOcurrencias(eventos).filter((o) => o.date >= start && o.date <= end);
+        // Cada ocurrencia de un evento de varios días tiene su propio guid (ver
+        // calendario-ocurrencias.js); aquí lo enlazamos al evento original para el click.
+        ocurrencias.forEach((o) => {
+            if (o.guidOriginal && eventosPorGuid[o.guidOriginal]) {
+                eventosPorGuid[o.guid] = eventosPorGuid[o.guidOriginal];
+            }
+        });
 
         if (vistaActual === 'month') {
-            renderMes(eventos);
+            renderMes(ocurrencias);
         } else {
-            renderSchedule(vistaActual, eventos);
+            renderSchedule(vistaActual, ocurrencias);
         }
     };
 
