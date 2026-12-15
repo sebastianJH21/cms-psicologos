@@ -311,13 +311,14 @@ ul, ol {
 }
 
 .btn--whatsapp {
-    background: #25d366;
-    color: #06341f;
+    /* #17853f da 4.71:1 de contraste con blanco (minimo exigido: 4.5:1); el verde original (#25d366) solo da 1.98:1. */
+    background: #17853f;
+    color: #fff;
     box-shadow: 0 0.2rem 0.8rem rgba(6, 52, 31, 0.15);
 }
 
 .btn--whatsapp:hover:not(:disabled) {
-    background: #1fb859;
+    background: #126831;
     transform: translateY(-0.2rem);
     box-shadow: 0 0.6rem 1.6rem rgba(6, 52, 31, 0.25);
 }
