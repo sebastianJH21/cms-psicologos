@@ -367,5 +367,6 @@
             csrfToken: document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
         };
     </script>
+    <script src="{{ asset('js/dashboard/calendario-ocurrencias.js') }}" defer></script>
     <script src="{{ asset('js/dashboard/calendario.js') }}" defer></script>
 @endpush
