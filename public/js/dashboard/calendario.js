@@ -79,6 +79,7 @@
     let detalleGuidActual = null;
     let estadoOriginal = null;
     let eventoIdActual = null;
+    let eventoDetalleActual = null;
 
     // ─── Helpers fecha ───────────────────────────────────────────────────────────
     const pad = (n) => String(n).padStart(2, '0');
@@ -105,9 +106,14 @@
         return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:00`;
     };
 
-    const formatDisplay = (dateStr, startStr, endStr) => {
+    const formatDisplay = (dateStr, startStr, endStr, endDateStr) => {
         const d = new Date(dateStr);
         const dia = d.toLocaleDateString('es-ES', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+        if (endDateStr && endDateStr !== dateStr) {
+            const dFin = new Date(endDateStr);
+            const diaFin = dFin.toLocaleDateString('es-ES', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+            return `${dia}, ${startStr} – ${diaFin}, ${endStr}`;
+        }
         return `${dia}, ${startStr} – ${endStr}`;
     };
 
@@ -491,7 +497,7 @@
 
         const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt || '—'; };
         setTxt('cal-d-nombre', ev.title);
-        setTxt('cal-d-fecha', formatDisplay(ev.date, ev.start, ev.end));
+        setTxt('cal-d-fecha', formatDisplay(ev.date, ev.start, ev.end, ev.endDate));
         setTxt('cal-d-modalidad', ev.modalidad || ev.location || '');
 
         const telDigits = (ev.telefono || '').replace(/[^+\d]/g, '');
@@ -514,6 +520,7 @@
         if (waRow && waLink) {
             if (ev.whatsapp) {
                 waLink.href = ev.whatsapp;
+                waLink.textContent = ev.estado_key === 'por_reprogramar' ? 'Avisar por WhatsApp' : 'Confirmar cita por WhatsApp';
                 waRow.hidden = false;
             } else {
                 waRow.hidden = true;
@@ -603,10 +610,11 @@
     const abrirDetalleEvento = (ev) => {
         if (errorEvDetalle) errorEvDetalle.hidden = true;
         eventoIdActual = ev.evento_id || (ev.guid || '').replace(/^evt-/, '');
+        eventoDetalleActual = ev;
 
         const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt || '—'; };
         setTxt('cal-evd-titulo', ev.title);
-        setTxt('cal-evd-fecha', formatDisplay(ev.date, ev.start, ev.end));
+        setTxt('cal-evd-fecha', formatDisplay(ev.date, ev.start, ev.end, ev.endDate));
 
         const ubicacionRow = document.getElementById('cal-evd-ubicacion-row');
         if (ev.location) {
@@ -876,6 +884,12 @@
     if (modalEvDetClose) modalEvDetClose.addEventListener('click', cerrarDetalleEvento);
     if (modalEvDetAceptar) modalEvDetAceptar.addEventListener('click', cerrarDetalleEvento);
     if (modalEvDetBorrar) modalEvDetBorrar.addEventListener('click', (e) => { e.preventDefault(); borrarEvento(); });
+    document.getElementById('cal-evd-editar')?.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (!eventoDetalleActual) return;
+        cerrarDetalleEvento();
+        abrirEvento(eventoDetalleActual);
+    });
     if (modalEvDetBackdrop) modalEvDetBackdrop.addEventListener('click', cerrarDetalleEvento);
 
     document.addEventListener('keydown', (e) => {
@@ -1051,18 +1065,36 @@
     const btnEvtSave = document.getElementById('cal-evento-guardar');
     const evtBackdrop = document.getElementById('cal-evento-backdrop');
 
-    const abrirEvento = () => {
+    let eventoEditId = null;
+
+    const abrirEvento = (ev = null) => {
         if (!evtModal) return;
-        document.getElementById('cal-ev-titulo').value = '';
-        const ahora = new Date();
-        ahora.setSeconds(0, 0);
-        ahora.setMinutes(Math.ceil(ahora.getMinutes() / 30) * 30);
-        const luego = new Date(ahora.getTime() + 60 * 60 * 1000);
-        document.getElementById('cal-ev-inicio').value = toDatetimeLocal(ahora);
-        document.getElementById('cal-ev-fin').value = toDatetimeLocal(luego);
-        document.getElementById('cal-ev-color').value = '#9b59b6';
-        document.getElementById('cal-ev-ubicacion').value = '';
-        document.getElementById('cal-ev-desc').value = '';
+        eventoEditId = ev ? (ev.evento_id || null) : null;
+        document.getElementById('cal-evento-modal-titulo').textContent = ev ? 'Editar evento extra' : 'Nuevo evento extra';
+        document.getElementById('cal-evento-guardar-texto').textContent = ev ? 'Guardar cambios' : 'Guardar evento';
+
+        if (ev) {
+            document.getElementById('cal-ev-titulo').value = ev.title || '';
+            document.getElementById('cal-ev-inicio').value = `${ev.date}T${ev.start}`;
+            document.getElementById('cal-ev-fin').value = `${ev.endDate}T${ev.end}`;
+            document.getElementById('cal-ev-color').value = ev.color || '#9b59b6';
+            document.getElementById('cal-ev-ubicacion').value = ev.location || '';
+            document.getElementById('cal-ev-desc').value = ev.description || '';
+            document.getElementById('cal-ev-bloquea').checked = !!ev.bloquea_disponibilidad;
+        } else {
+            document.getElementById('cal-ev-titulo').value = '';
+            const ahora = new Date();
+            ahora.setSeconds(0, 0);
+            ahora.setMinutes(Math.ceil(ahora.getMinutes() / 30) * 30);
+            const luego = new Date(ahora.getTime() + 60 * 60 * 1000);
+            document.getElementById('cal-ev-inicio').value = toDatetimeLocal(ahora);
+            document.getElementById('cal-ev-fin').value = toDatetimeLocal(luego);
+            document.getElementById('cal-ev-color').value = '#9b59b6';
+            document.getElementById('cal-ev-ubicacion').value = '';
+            document.getElementById('cal-ev-desc').value = '';
+            document.getElementById('cal-ev-bloquea').checked = false;
+        }
+
         document.getElementById('cal-ev-error').hidden = true;
         document.getElementById('cal-ev-error-titulo').hidden = true;
         evtModal.hidden = false;
@@ -1071,13 +1103,19 @@
 
     const cerrarEvento = () => { if (evtModal) evtModal.hidden = true; };
 
-    const guardarEvento = async () => {
+    // ─── Modal confirmación de citas afectadas por un bloqueo (componente compartido) ──
+    const modalReprogramar = typeof crearModalCitasAfectadas === 'function'
+        ? crearModalCitasAfectadas('cal-reprogramar-modal')
+        : null;
+
+    const guardarEvento = async (confirmar = false) => {
         const titulo = document.getElementById('cal-ev-titulo').value.trim();
         const inicio = document.getElementById('cal-ev-inicio').value;
         const fin = document.getElementById('cal-ev-fin').value;
         const color = document.getElementById('cal-ev-color').value;
         const ubicacion = document.getElementById('cal-ev-ubicacion').value.trim();
         const desc = document.getElementById('cal-ev-desc').value.trim();
+        const bloquea = document.getElementById('cal-ev-bloquea').checked;
         const errEl = document.getElementById('cal-ev-error');
         const errTit = document.getElementById('cal-ev-error-titulo');
 
@@ -1091,12 +1129,15 @@
         }
 
         btnEvtSave.disabled = true;
-        const { ok, data } = await fetchJSON(cfg.eventoExtraUrl, {
-            method: 'POST',
+        const url = eventoEditId ? `${cfg.eventoExtraBase}/${eventoEditId}` : cfg.eventoExtraUrl;
+        const { ok, data } = await fetchJSON(url, {
+            method: eventoEditId ? 'PATCH' : 'POST',
             body: JSON.stringify({
                 titulo, descripcion: desc, color, ubicacion,
                 fecha_inicio: datetimeLocalToSQL(inicio),
                 fecha_fin: datetimeLocalToSQL(fin),
+                bloquea_disponibilidad: bloquea,
+                confirmar,
             }),
         });
         btnEvtSave.disabled = false;
@@ -1107,6 +1148,12 @@
             errEl.hidden = false;
             return;
         }
+
+        if (data.requiere_confirmacion) {
+            modalReprogramar?.mostrar(data, () => guardarEvento(true));
+            return;
+        }
+
         cerrarEvento();
         renderizar();
     };

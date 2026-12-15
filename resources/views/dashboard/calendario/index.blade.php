@@ -49,7 +49,7 @@
         <div class="cal-modal__backdrop" id="cal-evento-backdrop"></div>
         <div class="cal-modal__box">
             <header class="cal-modal__header">
-                <h2 class="cal-modal__title"><i class="fa-solid fa-star" aria-hidden="true"></i> Nuevo evento extra</h2>
+                <h2 class="cal-modal__title"><i class="fa-solid fa-star" aria-hidden="true"></i> <span id="cal-evento-modal-titulo">Nuevo evento extra</span></h2>
                 <button type="button" class="cal-modal__close" id="cal-evento-close" aria-label="Cerrar">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
@@ -85,6 +85,13 @@
                         <label class="form__label" for="cal-ev-desc">Descripción</label>
                         <textarea id="cal-ev-desc" class="form__textarea" rows="3" maxlength="2000"></textarea>
                     </div>
+                    <div class="form__field form__field--switch-inline">
+                        <label class="switch" aria-label="Bloquea mi disponibilidad">
+                            <input type="checkbox" id="cal-ev-bloquea">
+                            <span class="switch__slider"></span>
+                        </label>
+                        <span>Bloquea mi disponibilidad</span>
+                    </div>
                     <span class="form__error" id="cal-ev-error" hidden></span>
                 </form>
             </div>
@@ -92,11 +99,14 @@
                 <button type="button" class="btn btn--ghost" id="cal-evento-cancelar">Cancelar</button>
                 <button type="button" class="btn btn--primary" id="cal-evento-guardar">
                     <i class="fa-solid fa-floppy-disk"></i>
-                    Guardar evento
+                    <span id="cal-evento-guardar-texto">Guardar evento</span>
                 </button>
             </footer>
         </div>
     </div>
+
+    {{-- MODAL 5: CITAS AFECTADAS POR UN BLOQUEO (confirmación, componente compartido) --}}
+    <x-modal-citas-afectadas id="cal-reprogramar-modal" />
 
     {{-- ════════════════════════════════════════════════════════════════════ --}}
     {{-- MODAL 4: DETALLE DE EVENTO EXTRA (info + Borrar + Aceptar)          --}}
@@ -135,6 +145,10 @@
                 <button type="button" class="btn btn--danger" id="cal-evd-borrar">
                     <i class="fa-solid fa-trash" aria-hidden="true"></i>
                     Borrar evento
+                </button>
+                <button type="button" class="btn btn--ghost" id="cal-evd-editar">
+                    <i class="fa-solid fa-pen" aria-hidden="true"></i>
+                    Editar
                 </button>
                 <button type="button" class="btn btn--primary" id="cal-evd-aceptar">
                     <i class="fa-solid fa-check" aria-hidden="true"></i>
@@ -185,6 +199,7 @@
         <span class="cal-leyenda__item"><span class="cal-leyenda__dot" style="background:#2f8f5f"></span>Realizada</span>
         <span class="cal-leyenda__item"><span class="cal-leyenda__dot" style="background:#b03a2e"></span>No asistió</span>
         <span class="cal-leyenda__item"><span class="cal-leyenda__dot" style="background:#6b7180"></span>Pendiente</span>
+        <span class="cal-leyenda__item"><span class="cal-leyenda__dot" style="background:#c0392b"></span>Por reprogramar</span>
     </section>
 
     {{-- ════════════════════════════════════════════════════════════════════ --}}
@@ -353,6 +368,7 @@
 @push('scripts')
     <script src="{{ asset('vendor/calendarjs/lemonade.min.js') }}"></script>
     <script src="{{ asset('vendor/calendarjs/calendar.min.js') }}"></script>
+    <script src="{{ asset('js/components/modal-citas-afectadas.js') }}"></script>
     <script>
         window.CalendarioConfig = {
             eventosUrl: '{{ route('dashboard.calendario.eventos') }}',

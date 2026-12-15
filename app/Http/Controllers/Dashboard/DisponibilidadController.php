@@ -4,11 +4,13 @@ namespace App\Http\Controllers\Dashboard;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Dashboard\DisponibilidadRequest;
+use App\Models\Cita;
 use App\Models\Disponibilidad;
 use App\Models\PeriodoVacaciones;
 use App\Models\Setting;
 use App\Services\CitaService;
 use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 
 class DisponibilidadController extends Controller
@@ -43,6 +45,24 @@ class DisponibilidadController extends Controller
             'descansoMinOnline'          => $this->citaService->descansoMin('online'),
             'diasAdelante'               => (int) Setting::get('disponibilidad.dias_adelante', 60),
             'periodos'                   => PeriodoVacaciones::orderBy('fecha_inicio')->get(),
+        ]);
+    }
+
+    public function citasFuturas(): JsonResponse
+    {
+        $citas = Cita::query()
+            ->where('fecha_inicio', '>=', now())
+            ->where('estado', '!=', 'cancelada')
+            ->orderBy('fecha_inicio')
+            ->get();
+
+        return response()->json([
+            'total' => $citas->count(),
+            'citas' => $citas->take(10)->map(fn (Cita $c) => [
+                'paciente' => $c->paciente_nombre,
+                'fecha' => $c->fecha_inicio->format('d/m/Y'),
+                'hora' => $c->fecha_inicio->format('H:i'),
+            ])->values(),
         ]);
     }
 

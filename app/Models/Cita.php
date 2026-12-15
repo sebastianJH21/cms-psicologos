@@ -21,6 +21,8 @@ class Cita extends Model
         'fecha_fin',
         'motivo',
         'estado',
+        'bloqueo_tipo',
+        'bloqueo_id',
         'pagado',
         'monto',
         'pagado_at',
@@ -43,6 +45,7 @@ class Cita extends Model
         'confirmada' => 'Confirmada',
         'realizada' => 'Realizada',
         'no_asistio' => 'No asistió',
+        'por_reprogramar' => 'Por reprogramar',
         //'cancelada' => 'Cancelada',
     ];
 

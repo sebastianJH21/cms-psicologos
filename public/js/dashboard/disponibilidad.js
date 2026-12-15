@@ -274,37 +274,92 @@
 
         document.querySelectorAll('.dispo-vac-del').forEach((btn) => btn.addEventListener('click', vacDelete));
 
-        if (vacAddBtn) {
-            vacAddBtn.addEventListener('click', async () => {
-                vacHideError();
-                const inicio = vacInicio?.value;
-                const fin    = vacFin?.value;
-                if (!inicio || !fin) { vacShowError('Indica la fecha de inicio y la de fin.'); return; }
-                if (fin < inicio)    { vacShowError('La fecha de fin debe ser igual o posterior a la de inicio.'); return; }
+        const modalVacReprogramar = typeof crearModalCitasAfectadas === 'function'
+            ? crearModalCitasAfectadas('vac-reprogramar-modal')
+            : null;
 
-                try {
-                    const res = await fetch(vacStoreUrl, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'X-CSRF-TOKEN': csrfToken,
-                            'Accept': 'application/json',
-                        },
-                        body: JSON.stringify({ fecha_inicio: inicio, fecha_fin: fin }),
-                    });
-                    const data = await res.json();
-                    if (data.ok) {
-                        document.getElementById('vac-empty')?.remove();
-                        vacList?.appendChild(vacBuildItem(data.periodo));
-                        if (vacInicio) vacInicio.value = '';
-                        if (vacFin)    vacFin.value = '';
-                    } else {
-                        vacShowError(data.message ?? 'No se pudo añadir el periodo.');
-                    }
-                } catch (_) {
-                    vacShowError('Error de conexión al añadir el periodo.');
+        const vacGuardarPeriodo = async (confirmar = false) => {
+            vacHideError();
+            const inicio = vacInicio?.value;
+            const fin    = vacFin?.value;
+            if (!inicio || !fin) { vacShowError('Indica la fecha de inicio y la de fin.'); return; }
+            if (fin < inicio)    { vacShowError('La fecha de fin debe ser igual o posterior a la de inicio.'); return; }
+
+            try {
+                const res = await fetch(vacStoreUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                        'Accept': 'application/json',
+                    },
+                    body: JSON.stringify({ fecha_inicio: inicio, fecha_fin: fin, confirmar }),
+                });
+                const data = await res.json();
+
+                if (!data.ok) {
+                    vacShowError(data.message ?? 'No se pudo añadir el periodo.');
+                    return;
                 }
-            });
+
+                if (data.requiere_confirmacion) {
+                    modalVacReprogramar?.mostrar(data, () => vacGuardarPeriodo(true));
+                    return;
+                }
+
+                document.getElementById('vac-empty')?.remove();
+                vacList?.appendChild(vacBuildItem(data.periodo));
+                if (vacInicio) vacInicio.value = '';
+                if (vacFin)    vacFin.value = '';
+            } catch (_) {
+                vacShowError('Error de conexión al añadir el periodo.');
+            }
+        };
+
+        if (vacAddBtn) {
+            vacAddBtn.addEventListener('click', () => vacGuardarPeriodo(false));
         }
+    }
+
+    // ── Modo vacaciones general: aviso informativo al activarlo ─────────────────
+    const modoVacCheckbox = document.getElementById('modo_vacaciones');
+    if (modoVacCheckbox) {
+        const modoVacModal = document.getElementById('modo-vac-info-modal');
+        const modoVacLista = document.getElementById('modo-vac-info-lista');
+        const modoVacTexto = document.getElementById('modo-vac-info-texto');
+        const modoVacVerBtn = document.getElementById('modo-vac-info-ver');
+
+        const cerrarModoVacModal = () => {
+            if (modoVacModal) { modoVacModal.hidden = true; modoVacModal.setAttribute('aria-hidden', 'true'); }
+        };
+
+        document.getElementById('modo-vac-info-close')?.addEventListener('click', cerrarModoVacModal);
+        document.getElementById('modo-vac-info-aceptar')?.addEventListener('click', cerrarModoVacModal);
+        document.getElementById('modo-vac-info-backdrop')?.addEventListener('click', cerrarModoVacModal);
+
+        modoVacCheckbox.addEventListener('change', async () => {
+            if (!modoVacCheckbox.checked) return;
+            try {
+                const res = await fetch(modoVacCheckbox.dataset.modoVacacionesUrl, {
+                    headers: { 'Accept': 'application/json' },
+                });
+                const data = await res.json();
+                if (!data.total) return;
+
+                if (modoVacTexto) {
+                    modoVacTexto.textContent = `Tienes ${data.total} ${data.total === 1 ? 'cita futura' : 'citas futuras'} programada${data.total === 1 ? '' : 's'}. No cambiarán de estado al activar el modo vacaciones.`;
+                }
+                if (modoVacLista) {
+                    while (modoVacLista.firstChild) modoVacLista.removeChild(modoVacLista.firstChild);
+                    data.citas.forEach((c) => {
+                        const li = document.createElement('li');
+                        li.appendChild(document.createTextNode(`${c.paciente} — ${c.fecha} ${c.hora}`));
+                        modoVacLista.appendChild(li);
+                    });
+                }
+                if (modoVacVerBtn) modoVacVerBtn.href = modoVacCheckbox.dataset.citasUrl;
+                if (modoVacModal) { modoVacModal.hidden = false; modoVacModal.setAttribute('aria-hidden', 'false'); }
+            } catch (_) {}
+        });
     }
 })();

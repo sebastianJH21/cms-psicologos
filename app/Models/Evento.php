@@ -10,12 +10,13 @@ class Evento extends Model
     use HasFactory;
 
     protected $fillable = [
-        'titulo', 'descripcion', 'color', 'fecha_inicio', 'fecha_fin', 'all_day', 'ubicacion',
+        'titulo', 'descripcion', 'color', 'fecha_inicio', 'fecha_fin', 'all_day', 'ubicacion', 'bloquea_disponibilidad',
     ];
 
     protected $casts = [
         'fecha_inicio' => 'datetime',
         'fecha_fin'    => 'datetime',
         'all_day'      => 'boolean',
+        'bloquea_disponibilidad' => 'boolean',
     ];
 }

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Cita;
 use App\Models\Disponibilidad;
+use App\Models\Evento;
 use App\Models\Paciente;
 use App\Models\PeriodoVacaciones;
 use App\Models\Setting;
@@ -14,10 +15,12 @@ use Illuminate\Support\Facades\DB;
 class ReservaService
 {
     private ?\Illuminate\Database\Eloquent\Collection $periodosCache = null;
+    private ?\Illuminate\Database\Eloquent\Collection $eventosBloqueantesCache = null;
 
     public function __construct(
         private CitaService $citaService,
         private PacienteService $pacienteService,
+        private CitaBloqueoService $bloqueoService,
     ) {}
 
     public function modoVacaciones(): bool
@@ -33,6 +36,15 @@ class ReservaService
             $this->periodosCache = PeriodoVacaciones::all();
         }
         return $this->periodosCache;
+    }
+
+    private function eventosBloqueantesCargados(): \Illuminate\Database\Eloquent\Collection
+    {
+        if ($this->eventosBloqueantesCache === null) {
+            $this->eventosBloqueantesCache = Evento::where('bloquea_disponibilidad', true)
+                ->get(['fecha_inicio', 'fecha_fin']);
+        }
+        return $this->eventosBloqueantesCache;
     }
 
     private function enPeriodoVacaciones(Carbon $dia): bool
@@ -94,6 +106,9 @@ class ReservaService
             ->where('fecha_fin', '>', $diaInicio)
             ->get(['fecha_inicio', 'fecha_fin']);
 
+        $eventosOcupados = $this->eventosBloqueantesCargados()
+            ->filter(fn (Evento $e) => $e->fecha_inicio < $diaFin && $e->fecha_fin > $diaInicio);
+
         $slots = [];
         foreach ($disponibilidades as $disp) {
             $inicioStr = substr($disp->hora_inicio, 0, 5);
@@ -114,6 +129,14 @@ class ReservaService
                 if ($cita->fecha_inicio < $finSlot && $cita->fecha_fin > $inicio) {
                     $libre = false;
                     break;
+                }
+            }
+            if ($libre) {
+                foreach ($eventosOcupados as $evento) {
+                    if ($evento->fecha_inicio < $finSlot && $evento->fecha_fin > $inicio) {
+                        $libre = false;
+                        break;
+                    }
                 }
             }
 
@@ -178,6 +201,10 @@ class ReservaService
 
             if ($this->citaService->existeSolapamiento($inicio, $fin)) {
                 throw new \RuntimeException('El horario ya no está disponible. Elige otro.');
+            }
+
+            if ($this->bloqueoService->bloqueoEnRango($inicio, $fin)) {
+                throw new \RuntimeException('Ese horario no está disponible (vacaciones o evento bloqueado). Elige otro.');
             }
 
             $paciente = $this->pacienteService->findOrCreateByPhone($telefono, [

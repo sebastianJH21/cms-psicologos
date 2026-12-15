@@ -53,6 +53,13 @@ if (!function_exists('whatsapp_confirmacion_url')) {
     }
 }
 
+if (!function_exists('whatsapp_reprogramar_url')) {
+    function whatsapp_reprogramar_url(\App\Models\Cita $cita): ?string
+    {
+        return app(\App\Services\WhatsappService::class)->urlReprogramar($cita);
+    }
+}
+
 if (!function_exists('whatsapp_recordatorio_pago_url')) {
     function whatsapp_recordatorio_pago_url(\App\Models\Cita $cita): ?string
     {

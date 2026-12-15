@@ -3,6 +3,7 @@
 namespace Tests\Feature\Public;
 
 use App\Models\Disponibilidad;
+use App\Models\Evento;
 use App\Models\Setting;
 use App\Services\CitaService;
 use Carbon\Carbon;
@@ -71,6 +72,40 @@ class ReservaPublicaTest extends TestCase
         $response->assertJsonStructure(['cita', 'google_calendar']);
         $this->assertDatabaseCount('citas', 1);
         $this->assertDatabaseHas('pacientes', ['telefono' => '57600112233']);
+    }
+
+    public function test_no_se_puede_reservar_dentro_de_un_evento_bloqueante(): void
+    {
+        Evento::create([
+            'titulo' => 'Formación',
+            'fecha_inicio' => $this->fecha->copy()->setTime(9, 0),
+            'fecha_fin' => $this->fecha->copy()->setTime(11, 0),
+            'all_day' => false,
+            'bloquea_disponibilidad' => true,
+        ]);
+
+        $response = $this->postJson('/reservas/crear', $this->datosValidos());
+
+        $response->assertStatus(422);
+        $this->assertDatabaseCount('citas', 0);
+    }
+
+    public function test_si_se_reserva_fuera_del_evento_bloqueante_se_permite(): void
+    {
+        Evento::create([
+            'titulo' => 'Formación',
+            'fecha_inicio' => $this->fecha->copy()->setTime(9, 0),
+            'fecha_fin' => $this->fecha->copy()->setTime(11, 0),
+            'all_day' => false,
+            'bloquea_disponibilidad' => true,
+        ]);
+
+        $response = $this->postJson('/reservas/crear', $this->datosValidos([
+            'fecha_hora' => $this->fecha->copy()->setTime(12, 0)->toDateTimeString(),
+        ]));
+
+        $response->assertOk();
+        $this->assertDatabaseCount('citas', 1);
     }
 
     public function test_no_se_puede_reservar_un_hueco_ya_ocupado(): void

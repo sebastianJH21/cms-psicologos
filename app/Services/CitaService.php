@@ -72,6 +72,15 @@ class CitaService
     public function actualizar(Cita $cita, array $datos): Cita
     {
         return DB::transaction(function () use ($cita, $datos) {
+            $fechaCambio = (isset($datos['fecha_inicio']) && !Carbon::parse($datos['fecha_inicio'])->eq($cita->fecha_inicio))
+                || (isset($datos['fecha_fin']) && !Carbon::parse($datos['fecha_fin'])->eq($cita->fecha_fin));
+
+            if ($fechaCambio && $cita->estado === 'por_reprogramar' && (!isset($datos['estado']) || $datos['estado'] === 'por_reprogramar')) {
+                $datos['estado'] = 'pendiente';
+                $datos['bloqueo_tipo'] = null;
+                $datos['bloqueo_id'] = null;
+            }
+
             $cita->fill($datos)->save();
             return $cita;
         });

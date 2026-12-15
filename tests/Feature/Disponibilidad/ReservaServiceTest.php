@@ -4,8 +4,10 @@ namespace Tests\Feature\Disponibilidad;
 
 use App\Models\Cita;
 use App\Models\Disponibilidad;
+use App\Models\Evento;
 use App\Models\PeriodoVacaciones;
 use App\Models\Setting;
+use App\Services\CitaBloqueoService;
 use App\Services\PacienteService;
 use App\Services\CitaService;
 use App\Services\ReservaService;
@@ -41,7 +43,7 @@ class ReservaServiceTest extends TestCase
 
     private function servicio(): ReservaService
     {
-        return new ReservaService(new CitaService(), new PacienteService());
+        return new ReservaService(new CitaService(), new PacienteService(), new CitaBloqueoService());
     }
 
     public function test_huecos_libres_respetan_duracion_y_descanso(): void
@@ -88,6 +90,66 @@ class ReservaServiceTest extends TestCase
         PeriodoVacaciones::create([
             'fecha_inicio' => $fecha->copy()->subDay(),
             'fecha_fin' => $fecha->copy()->addDay(),
+        ]);
+
+        $slots = $this->servicio()->slotsDisponibles('online', $fecha->toDateString());
+
+        $this->assertSame([], $slots);
+    }
+
+    public function test_un_evento_bloqueante_quita_solo_sus_huecos(): void
+    {
+        $fecha = Carbon::now()->addDays(7)->startOfDay();
+        $this->configurarDisponibilidadOnline($fecha);
+
+        Evento::create([
+            'titulo' => 'Formación',
+            'fecha_inicio' => $fecha->copy()->setTime(10, 0),
+            'fecha_fin' => $fecha->copy()->setTime(12, 0),
+            'all_day' => false,
+            'bloquea_disponibilidad' => true,
+        ]);
+
+        $slots = $this->servicio()->slotsDisponibles('online', $fecha->toDateString());
+
+        $this->assertSame(
+            ['09:00', '12:00', '13:00'],
+            array_column($slots, 'hora')
+        );
+    }
+
+    public function test_un_evento_no_bloqueante_no_quita_huecos(): void
+    {
+        $fecha = Carbon::now()->addDays(7)->startOfDay();
+        $this->configurarDisponibilidadOnline($fecha);
+
+        Evento::create([
+            'titulo' => 'Recordatorio',
+            'fecha_inicio' => $fecha->copy()->setTime(10, 0),
+            'fecha_fin' => $fecha->copy()->setTime(12, 0),
+            'all_day' => false,
+            'bloquea_disponibilidad' => false,
+        ]);
+
+        $slots = $this->servicio()->slotsDisponibles('online', $fecha->toDateString());
+
+        $this->assertSame(
+            ['09:00', '10:00', '11:00', '12:00', '13:00'],
+            array_column($slots, 'hora')
+        );
+    }
+
+    public function test_un_evento_bloqueante_de_varios_dias_bloquea_todo_el_rango(): void
+    {
+        $fecha = Carbon::now()->addDays(7)->startOfDay();
+        $this->configurarDisponibilidadOnline($fecha);
+
+        Evento::create([
+            'titulo' => 'Congreso',
+            'fecha_inicio' => $fecha->copy()->subDay()->setTime(8, 0),
+            'fecha_fin' => $fecha->copy()->addDay()->setTime(8, 0),
+            'all_day' => false,
+            'bloquea_disponibilidad' => true,
         ]);
 
         $slots = $this->servicio()->slotsDisponibles('online', $fecha->toDateString());

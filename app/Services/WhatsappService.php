@@ -12,6 +12,8 @@ class WhatsappService
 
     public const PLANTILLA_PAGO_POR_DEFECTO = 'Hola {nombre}, soy {psicologa}. Te escribo para recordarte el pago pendiente de tu cita {modalidad} del {fecha} a las {hora}, por un valor de {monto}. ¡Gracias!';
 
+    public const PLANTILLA_REPROGRAMAR_POR_DEFECTO = 'Hola {nombre}, soy {psicologa}. Necesito reprogramar tu cita {modalidad} del {fecha} a las {hora}, no voy a poder atenderte en ese horario. ¿Qué día y hora te vendría bien?';
+
     public const VARIABLES = [
         '{nombre}' => 'Nombre del paciente (solo el primer nombre)',
         '{psicologa}' => 'Nombre completo de la psicóloga',
@@ -84,6 +86,11 @@ class WhatsappService
         return $this->renderizar($this->plantillaPago(), $this->datosCita($cita) + ['{monto}' => $monto]);
     }
 
+    public function mensajeReprogramar(Cita $cita): string
+    {
+        return $this->renderizar(self::PLANTILLA_REPROGRAMAR_POR_DEFECTO, $this->datosCita($cita));
+    }
+
     public function urlConfirmacion(Cita $cita): ?string
     {
         $telefono = preg_replace('/\D+/', '', (string) $cita->paciente_telefono);
@@ -106,6 +113,16 @@ class WhatsappService
         }
 
         return 'https://wa.me/' . $telefono . '?text=' . rawurlencode($this->mensajeRecordatorioPago($cita));
+    }
+
+    public function urlReprogramar(Cita $cita): ?string
+    {
+        $telefono = preg_replace('/\D+/', '', (string) $cita->paciente_telefono);
+        if ($telefono === '' || $telefono === null) {
+            return null;
+        }
+
+        return 'https://wa.me/' . $telefono . '?text=' . rawurlencode($this->mensajeReprogramar($cita));
     }
 
     public function datosPrevisualizacion(): array

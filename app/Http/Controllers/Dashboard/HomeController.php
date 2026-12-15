@@ -36,6 +36,7 @@ class HomeController extends Controller
                 ->whereBetween('fecha_inicio', [$mesInicio, Carbon::now()])
                 ->where('estado', '!=', 'cancelada')
                 ->count(),
+            'por_reprogramar' => Cita::query()->where('estado', 'por_reprogramar')->count(),
         ];
 
         $proximasCitas = Cita::query()

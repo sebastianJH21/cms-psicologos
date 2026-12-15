@@ -50,6 +50,11 @@
     color: var(--color-info);
 }
 
+.stat-card__icon--danger {
+    background: var(--color-danger-soft);
+    color: var(--color-danger);
+}
+
 .stat-card__body {
     display: flex;
     flex-direction: column;
