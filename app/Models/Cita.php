@@ -98,4 +98,26 @@ class Cita extends Model
     {
         return $this->paciente?->telefono ?: $this->telefono_provisional;
     }
+
+    /**
+     * Un solo botón de WhatsApp por cita, según su estado: ['texto' => ..., 'url' => ...] o null si no corresponde.
+     */
+    public function getWhatsappAccionAttribute(): ?array
+    {
+        $texto = match ($this->estado) {
+            'por_reprogramar' => 'Avisar por WhatsApp',
+            'pendiente' => 'Confirmar cita por WhatsApp',
+            default => null,
+        };
+
+        if ($texto === null) {
+            return null;
+        }
+
+        $url = $this->estado === 'por_reprogramar'
+            ? whatsapp_reprogramar_url($this)
+            : whatsapp_confirmacion_url($this);
+
+        return $url ? ['texto' => $texto, 'url' => $url] : null;
+    }
 }

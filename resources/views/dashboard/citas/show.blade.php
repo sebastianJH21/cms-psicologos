@@ -115,31 +115,12 @@
                         @endif
                     </dd>
                 </div>
-                @php
-                    $waCita = whatsapp_confirmacion_url($cita);
-                    $waPago = whatsapp_recordatorio_pago_url($cita);
-                @endphp
-                @if ($waCita)
+                @php $waAccion = $cita->whatsapp_accion; @endphp
+                @if ($waAccion)
                     <div>
                         <dt><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> WhatsApp</dt>
                         <dd>
-                            <x-boton-whatsapp :href="$waCita" texto="Confirmar cita por WhatsApp" size="sm" />
-                        </dd>
-                    </div>
-                @endif
-                @if ($cita->estado === 'por_reprogramar' && ($waReprogramar = whatsapp_reprogramar_url($cita)))
-                    <div>
-                        <dt><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Reprogramar</dt>
-                        <dd>
-                            <x-boton-whatsapp :href="$waReprogramar" texto="Avisar por WhatsApp" size="sm" />
-                        </dd>
-                    </div>
-                @endif
-                @if ($waPago && !$cita->pagado)
-                    <div>
-                        <dt><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Recordatorio</dt>
-                        <dd>
-                            <x-boton-whatsapp :href="$waPago" texto="Recordar pago por WhatsApp" size="sm" />
+                            <x-boton-whatsapp :href="$waAccion['url']" :texto="$waAccion['texto']" size="sm" />
                         </dd>
                     </div>
                 @endif

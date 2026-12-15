@@ -534,7 +534,7 @@
         if (waRow && waLink) {
             if (ev.whatsapp) {
                 waLink.href = ev.whatsapp;
-                if (waTexto) waTexto.textContent = ev.estado_key === 'por_reprogramar' ? 'Avisar por WhatsApp' : 'Confirmar cita por WhatsApp';
+                if (waTexto) waTexto.textContent = ev.whatsapp_texto || 'WhatsApp';
                 waRow.hidden = false;
             } else {
                 waRow.hidden = true;

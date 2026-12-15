@@ -192,9 +192,8 @@ class CalendarioController extends Controller
             'estado_key'  => $cita->estado,
             'modalidad'   => $cita->modalidad_label,
             'url'         => route('dashboard.citas.show', $cita),
-            'whatsapp'    => $cita->estado === 'por_reprogramar'
-                ? whatsapp_reprogramar_url($cita)
-                : whatsapp_confirmacion_url($cita),
+            'whatsapp'       => $cita->whatsapp_accion['url'] ?? null,
+            'whatsapp_texto' => $cita->whatsapp_accion['texto'] ?? null,
         ];
     }
 }

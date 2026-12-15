@@ -36,7 +36,7 @@
                             @php
                                 $telCita = $cita->paciente_telefono;
                                 $telCitaLimpio = preg_replace('/[^+0-9]/', '', (string) $telCita);
-                                $waCitaRow = whatsapp_confirmacion_url($cita);
+                                $waAccion = $cita->whatsapp_accion;
                             @endphp
                             <div class="cita-tel-cell">
                                 @if ($telCita)
@@ -46,14 +46,8 @@
                                 @else
                                     <span class="cita-badge cita-badge--muted">—</span>
                                 @endif
-                                @if ($waCitaRow)
-                                    <x-boton-whatsapp :href="$waCitaRow" texto="Mensaje confirmación" size="sm" title="Enviar mensaje de confirmación por WhatsApp" />
-                                @endif
-                                @if ($cita->estado === 'por_reprogramar' && ($waReprogramarRow = whatsapp_reprogramar_url($cita)))
-                                    <x-boton-whatsapp :href="$waReprogramarRow" texto="Avisar por WhatsApp" size="sm" title="Avisar al paciente por WhatsApp" />
-                                @endif
-                                @if ($cita->puede_marcarse_pagada && !$cita->pagado && ($waPagoRow = whatsapp_recordatorio_pago_url($cita)))
-                                    <x-boton-whatsapp :href="$waPagoRow" texto="Recordar pago" size="sm" title="Enviar recordatorio de pago por WhatsApp" />
+                                @if ($waAccion)
+                                    <x-boton-whatsapp :href="$waAccion['url']" :texto="$waAccion['texto']" size="sm" />
                                 @endif
                             </div>
                         </td>

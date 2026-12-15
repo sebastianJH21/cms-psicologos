@@ -60,7 +60,7 @@
         $datoTelefono = $cita->paciente_telefono;
         $datoEmail = $cita->paciente?->email ?: $cita->email_provisional;
         $datoTelLimpio = preg_replace('/[^+0-9]/', '', (string) $datoTelefono);
-        $waCitaEdit = whatsapp_confirmacion_url($cita);
+        $waAccion = $cita->whatsapp_accion;
     @endphp
 
     <input type="hidden" name="nombre_provisional" value="{{ $cita->nombre_provisional }}">
@@ -95,8 +95,8 @@
                 </a>
             @endif
 
-            @if ($waCitaEdit)
-                <x-boton-whatsapp :href="$waCitaEdit" texto="Confirmar cita por WhatsApp" size="sm" />
+            @if ($waAccion)
+                <x-boton-whatsapp :href="$waAccion['url']" :texto="$waAccion['texto']" size="sm" />
             @endif
         </div>
     </div>
