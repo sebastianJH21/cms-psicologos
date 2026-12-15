@@ -81,6 +81,7 @@ class CalendarioController extends Controller
                 'date'        => $e->fecha_inicio->format('Y-m-d'),
                 'color'       => $e->color ?: '#9b59b6',
                 'location'    => $e->ubicacion ?? '',
+                'bloquea_disponibilidad' => $e->bloquea_disponibilidad,
                 'readonly'    => true,
                 'estado'      => 'Evento',
                 'modalidad'   => 'Evento extra',

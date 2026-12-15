@@ -235,4 +235,72 @@ class CitaReprogramarTest extends TestCase
 
         $this->assertDatabaseCount('citas', 1);
     }
+
+    public function test_el_feed_del_calendario_expone_el_bloqueo_guardado_del_evento(): void
+    {
+        $user = User::factory()->create();
+        $inicio = Carbon::now()->addDays(5)->setTime(9, 0);
+        $evento = Evento::create([
+            'titulo' => 'Formación',
+            'fecha_inicio' => $inicio,
+            'fecha_fin' => $inicio->copy()->setTime(12, 0),
+            'all_day' => false,
+            'bloquea_disponibilidad' => true,
+        ]);
+
+        $res = $this->actingAs($user)->getJson(route('dashboard.calendario.eventos', [
+            'start' => $inicio->copy()->startOfDay()->toDateString(),
+            'end' => $inicio->copy()->endOfDay()->toDateString(),
+        ]));
+
+        $res->assertOk();
+        $item = collect($res->json())->firstWhere('guid', 'evt-' . $evento->id);
+        $this->assertNotNull($item);
+        $this->assertTrue($item['bloquea_disponibilidad']);
+    }
+
+    public function test_editar_evento_bloqueante_sin_cambiar_la_casilla_no_apaga_el_bloqueo(): void
+    {
+        $user = User::factory()->create();
+        $inicio = Carbon::now()->addDays(5)->setTime(9, 0);
+        $evento = Evento::create([
+            'titulo' => 'Formación',
+            'fecha_inicio' => $inicio,
+            'fecha_fin' => $inicio->copy()->setTime(12, 0),
+            'all_day' => false,
+            'bloquea_disponibilidad' => true,
+        ]);
+
+        // El formulario carga la casilla con el valor guardado (true) y la reenvía tal cual al guardar.
+        $this->actingAs($user)
+            ->patchJson(route('dashboard.calendario.eventos-extra.update', $evento), [
+                'titulo' => 'Formación (actualizada)',
+                'bloquea_disponibilidad' => true,
+            ])
+            ->assertOk();
+
+        $this->assertTrue($evento->fresh()->bloquea_disponibilidad);
+    }
+
+    public function test_evento_antiguo_sin_el_campo_de_bloqueo_queda_apagado_por_defecto(): void
+    {
+        $user = User::factory()->create();
+        $inicio = Carbon::now()->addDays(5)->setTime(9, 0);
+        $evento = Evento::create([
+            'titulo' => 'Formación',
+            'fecha_inicio' => $inicio,
+            'fecha_fin' => $inicio->copy()->setTime(12, 0),
+            'all_day' => false,
+        ]);
+
+        $this->assertFalse($evento->fresh()->bloquea_disponibilidad);
+
+        $res = $this->actingAs($user)->getJson(route('dashboard.calendario.eventos', [
+            'start' => $inicio->copy()->startOfDay()->toDateString(),
+            'end' => $inicio->copy()->endOfDay()->toDateString(),
+        ]));
+
+        $item = collect($res->json())->firstWhere('guid', 'evt-' . $evento->id);
+        $this->assertFalse($item['bloquea_disponibilidad']);
+    }
 }
