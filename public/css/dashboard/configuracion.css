@@ -131,6 +131,45 @@
     font-size: 1.2rem;
 }
 
+.placeholder-item--btn {
+    font: inherit;
+    text-align: left;
+    width: 100%;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+}
+
+.placeholder-item--btn:hover,
+.placeholder-item--btn:focus-visible {
+    background: var(--color-primary-soft);
+    border-color: var(--color-primary);
+}
+
+/* ── Aviso de datos clínicos (plantillas de WhatsApp) ─────────────────────── */
+.whatsapp-aviso {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+    padding: 1.2rem 1.4rem;
+    background: var(--color-warning-soft);
+    border-radius: var(--radius-sm);
+    font-size: 1.3rem;
+    color: var(--color-text);
+    line-height: 1.5;
+    margin-bottom: 1.6rem;
+}
+
+.whatsapp-aviso i {
+    color: var(--color-warning);
+    font-size: 1.4rem;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+}
+
+.form-field__actions {
+    margin-top: 0.8rem;
+}
+
 /* ── Selector de emojis (plantilla de WhatsApp) ───────────────────────────── */
 .emoji-picker__grid {
     display: grid;

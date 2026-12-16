@@ -5,10 +5,11 @@
             return;
         }
 
-        grupos.forEach((grupo, indice) => {
+        grupos.forEach((grupo) => {
             const textarea = grupo.querySelector('[data-whatsapp-plantilla]');
             const preview = grupo.querySelector('[data-whatsapp-preview]');
-            const datos = indice === 0 ? window.WhatsappPreviewDatos : window.WhatsappPreviewDatosPago;
+            const clave = grupo.dataset.whatsappGrupo;
+            const datos = window.WhatsappPreviewDatos ? window.WhatsappPreviewDatos[clave] : null;
 
             if (!textarea || !preview || !datos) {
                 return;
@@ -43,6 +44,20 @@
                 boton.addEventListener('click', (evento) => {
                     evento.preventDefault();
                     insertarEnCursor(boton.textContent.trim());
+                });
+            });
+
+            grupo.querySelectorAll('[data-variable-btn]').forEach((boton) => {
+                boton.addEventListener('click', (evento) => {
+                    evento.preventDefault();
+                    insertarEnCursor(boton.dataset.variableBtn);
+                });
+            });
+
+            grupo.querySelectorAll('[data-restore-plantilla]').forEach((boton) => {
+                boton.addEventListener('confirmado', () => {
+                    textarea.value = boton.dataset.restoreDefecto || '';
+                    renderizar();
                 });
             });
         });

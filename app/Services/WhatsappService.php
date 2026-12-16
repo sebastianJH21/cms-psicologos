@@ -12,7 +12,7 @@ class WhatsappService
 
     public const PLANTILLA_PAGO_POR_DEFECTO = 'Hola {nombre}, soy {psicologa}. Te escribo para recordarte el pago pendiente de tu cita {modalidad} del {fecha} a las {hora}, por un valor de {monto}. ¡Gracias!';
 
-    public const PLANTILLA_REPROGRAMAR_POR_DEFECTO = 'Hola {nombre}, soy {psicologa}. Tu cita {modalidad} del {fecha} a las {hora} no podrá realizarse. ¿Qué horario te viene bien para reprogramarla?';
+    public const PLANTILLA_REPROGRAMAR_POR_DEFECTO = 'Hola {paciente}, soy {psicologa}. Tu cita {modalidad} del {fecha} a las {hora} no podrá realizarse. ¿Qué horario te viene bien para reprogramarla?';
 
     public const VARIABLES = [
         '{nombre}' => 'Nombre del paciente (solo el primer nombre)',
@@ -29,6 +29,14 @@ class WhatsappService
         '{fecha}' => 'Fecha de la cita (dd/mm/aaaa)',
         '{hora}' => 'Hora de la cita (hh:mm)',
         '{monto}' => 'Importe pendiente de pago (en COP)',
+    ];
+
+    public const VARIABLES_REPROGRAMAR = [
+        '{paciente}' => 'Nombre del paciente (solo el primer nombre)',
+        '{psicologa}' => 'Nombre completo de la psicóloga',
+        '{modalidad}' => 'Online o Presencial',
+        '{fecha}' => 'Fecha de la cita (dd/mm/aaaa)',
+        '{hora}' => 'Hora de la cita (hh:mm)',
     ];
 
     public const EMOJIS_SUGERIDOS = [
@@ -54,24 +62,43 @@ class WhatsappService
         return is_string($valor) && trim($valor) !== '' ? $valor : self::PLANTILLA_PAGO_POR_DEFECTO;
     }
 
+    public function plantillaReprogramar(): string
+    {
+        $valor = Setting::get('whatsapp.plantilla_reprogramar');
+
+        return is_string($valor) && trim($valor) !== '' ? $valor : self::PLANTILLA_REPROGRAMAR_POR_DEFECTO;
+    }
+
     public function renderizar(string $plantilla, array $datos): string
     {
         return strtr($plantilla, $datos);
     }
 
-    private function datosCita(Cita $cita): array
+    private function primerNombrePaciente(Cita $cita): string
     {
-        $psicologa = User::first()?->nombre_completo ?: 'tu psicóloga';
         $nombre = trim((string) ($cita->paciente_nombre ?? ''));
-        $primerNombre = $nombre !== '' ? explode(' ', $nombre)[0] : 'hola';
 
+        return $nombre !== '' ? explode(' ', $nombre)[0] : 'hola';
+    }
+
+    private function datosComunesCita(Cita $cita): array
+    {
         return [
-            '{nombre}' => $primerNombre,
-            '{psicologa}' => $psicologa,
+            '{psicologa}' => User::first()?->nombre_completo ?: 'tu psicóloga',
             '{modalidad}' => $cita->modalidad_label,
             '{fecha}' => $cita->fecha_inicio->format('d/m/Y'),
             '{hora}' => $cita->fecha_inicio->format('H:i'),
         ];
+    }
+
+    private function datosCita(Cita $cita): array
+    {
+        return ['{nombre}' => $this->primerNombrePaciente($cita)] + $this->datosComunesCita($cita);
+    }
+
+    private function datosCitaReprogramar(Cita $cita): array
+    {
+        return ['{paciente}' => $this->primerNombrePaciente($cita)] + $this->datosComunesCita($cita);
     }
 
     public function mensajeConfirmacion(Cita $cita): string
@@ -88,7 +115,7 @@ class WhatsappService
 
     public function mensajeReprogramar(Cita $cita): string
     {
-        return $this->renderizar(self::PLANTILLA_REPROGRAMAR_POR_DEFECTO, $this->datosCita($cita));
+        return $this->renderizar($this->plantillaReprogramar(), $this->datosCitaReprogramar($cita));
     }
 
     public function urlConfirmacion(Cita $cita): ?string
@@ -125,10 +152,9 @@ class WhatsappService
         return 'https://wa.me/' . $telefono . '?text=' . rawurlencode($this->mensajeReprogramar($cita));
     }
 
-    public function datosPrevisualizacion(): array
+    private function datosPrevisualizacionComunes(): array
     {
         return [
-            '{nombre}' => 'Laura',
             '{psicologa}' => User::first()?->nombre_completo ?: 'tu psicóloga',
             '{modalidad}' => 'Presencial',
             '{fecha}' => now()->addDay()->format('d/m/Y'),
@@ -136,9 +162,19 @@ class WhatsappService
         ];
     }
 
+    public function datosPrevisualizacion(): array
+    {
+        return ['{nombre}' => 'Laura'] + $this->datosPrevisualizacionComunes();
+    }
+
     public function datosPrevisualizacionPago(): array
     {
         return $this->datosPrevisualizacion() + ['{monto}' => '$120.000'];
+    }
+
+    public function datosPrevisualizacionReprogramar(): array
+    {
+        return ['{paciente}' => 'Laura'] + $this->datosPrevisualizacionComunes();
     }
 
     public function previsualizar(string $plantilla): string
@@ -149,5 +185,10 @@ class WhatsappService
     public function previsualizarPago(string $plantilla): string
     {
         return $this->renderizar($plantilla, $this->datosPrevisualizacionPago());
+    }
+
+    public function previsualizarReprogramar(string $plantilla): string
+    {
+        return $this->renderizar($plantilla, $this->datosPrevisualizacionReprogramar());
     }
 }

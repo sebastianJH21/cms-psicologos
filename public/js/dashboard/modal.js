@@ -9,6 +9,7 @@
     const closers = modal.querySelectorAll('[data-modal-close]');
 
     let activeForm = null;
+    let activeCallback = null;
     let lastFocus = null;
 
     const open = ({ title, text, confirmLabel, confirmStyle }) => {
@@ -29,6 +30,7 @@
         modal.hidden = true;
         modal.setAttribute('aria-hidden', 'true');
         activeForm = null;
+        activeCallback = null;
         if (lastFocus && typeof lastFocus.focus === 'function') {
             lastFocus.focus();
         }
@@ -56,6 +58,8 @@
                     activeForm.dataset.confirmed = '1';
                     activeForm.submit();
                 }
+            } else if (activeCallback) {
+                activeCallback();
             }
             close();
         });
@@ -113,6 +117,20 @@
             text: form.dataset.confirm || '¿Seguro que quieres continuar?',
             confirmLabel: form.dataset.confirmLabel || 'Confirmar',
             confirmStyle: form.dataset.confirmStyle || 'danger',
+        });
+    });
+
+    document.addEventListener('click', (event) => {
+        const trigger = event.target.closest('[data-confirm-click]');
+        if (!trigger) return;
+
+        event.preventDefault();
+        activeCallback = () => trigger.dispatchEvent(new CustomEvent('confirmado'));
+        open({
+            title: trigger.dataset.confirmTitle || 'Confirmar acción',
+            text: trigger.dataset.confirm || '¿Seguro que quieres continuar?',
+            confirmLabel: trigger.dataset.confirmLabel || 'Confirmar',
+            confirmStyle: trigger.dataset.confirmStyle || 'danger',
         });
     });
 })();
