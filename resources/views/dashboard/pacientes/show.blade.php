@@ -131,7 +131,7 @@
                         <div class="paciente-dato__body">
                             <span class="paciente-dato__label">WhatsApp</span>
                             <span class="paciente-dato__value">
-                                <x-boton-whatsapp href="https://wa.me/{{ $waPaciente }}" texto="Escribir por WhatsApp" size="sm" />
+                                <x-boton-whatsapp href="https://wa.me/{{ $waPaciente }}" texto="Escribir al paciente" size="sm" />
                             </span>
                         </div>
                     </div>

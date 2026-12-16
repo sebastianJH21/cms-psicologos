@@ -26,25 +26,25 @@ class CitaWhatsappAccionTest extends TestCase
         ]);
     }
 
-    public function test_por_reprogramar_solo_ofrece_avisar_por_whatsapp(): void
+    public function test_por_reprogramar_solo_ofrece_escribir_para_reprogramar(): void
     {
         $cita = $this->crearCita('por_reprogramar');
 
         $accion = $cita->whatsapp_accion;
 
         $this->assertNotNull($accion);
-        $this->assertSame('Avisar por WhatsApp', $accion['texto']);
+        $this->assertSame('Escribir para reprogramar', $accion['texto']);
         $this->assertStringContainsString('wa.me/600111222', $accion['url']);
     }
 
-    public function test_pendiente_solo_ofrece_confirmar_cita_por_whatsapp(): void
+    public function test_pendiente_solo_ofrece_confirmar_cita(): void
     {
         $cita = $this->crearCita('pendiente');
 
         $accion = $cita->whatsapp_accion;
 
         $this->assertNotNull($accion);
-        $this->assertSame('Confirmar cita por WhatsApp', $accion['texto']);
+        $this->assertSame('Confirmar cita', $accion['texto']);
         $this->assertStringContainsString('wa.me/600111222', $accion['url']);
     }
 

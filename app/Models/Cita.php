@@ -105,8 +105,8 @@ class Cita extends Model
     public function getWhatsappAccionAttribute(): ?array
     {
         $texto = match ($this->estado) {
-            'por_reprogramar' => 'Avisar por WhatsApp',
-            'pendiente' => 'Confirmar cita por WhatsApp',
+            'por_reprogramar' => 'Escribir para reprogramar',
+            'pendiente' => 'Confirmar cita',
             default => null,
         };
 

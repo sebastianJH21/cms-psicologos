@@ -1,7 +1,15 @@
 @props(['href', 'texto' => 'WhatsApp', 'textoId' => null, 'size' => null])
 
+{{-- El texto visible no lleva "WhatsApp" (es una accion, no el canal); el canal
+     se indica sin verse, via aria-label y title, como "{texto} por WhatsApp". --}}
 <a
-    {{ $attributes->merge(['target' => '_blank', 'rel' => 'noopener', 'class' => 'btn btn--whatsapp' . ($size ? ' btn--' . $size : '')]) }}
+    {{ $attributes->merge([
+        'target' => '_blank',
+        'rel' => 'noopener',
+        'class' => 'btn btn--whatsapp' . ($size ? ' btn--' . $size : ''),
+        'aria-label' => $texto . ' por WhatsApp',
+        'title' => $texto . ' por WhatsApp',
+    ]) }}
     href="{{ $href }}"
 >
     {{-- Icono "whatsapp" de Font Awesome Free 6.1.2 (paquete local: public/vendor/fontawesome).

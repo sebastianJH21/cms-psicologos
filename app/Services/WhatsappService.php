@@ -12,7 +12,7 @@ class WhatsappService
 
     public const PLANTILLA_PAGO_POR_DEFECTO = 'Hola {nombre}, soy {psicologa}. Te escribo para recordarte el pago pendiente de tu cita {modalidad} del {fecha} a las {hora}, por un valor de {monto}. ¡Gracias!';
 
-    public const PLANTILLA_REPROGRAMAR_POR_DEFECTO = 'Hola {nombre}, soy {psicologa}. Necesito reprogramar tu cita {modalidad} del {fecha} a las {hora}, no voy a poder atenderte en ese horario. ¿Qué día y hora te vendría bien?';
+    public const PLANTILLA_REPROGRAMAR_POR_DEFECTO = 'Hola {nombre}, soy {psicologa}. Tu cita {modalidad} del {fecha} a las {hora} no podrá realizarse. ¿Qué horario te viene bien para reprogramarla?';
 
     public const VARIABLES = [
         '{nombre}' => 'Nombre del paciente (solo el primer nombre)',

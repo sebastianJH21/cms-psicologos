@@ -533,8 +533,12 @@
         const waTexto = document.getElementById('cal-d-whatsapp-texto');
         if (waRow && waLink) {
             if (ev.whatsapp) {
+                const texto = ev.whatsapp_texto || 'WhatsApp';
                 waLink.href = ev.whatsapp;
-                if (waTexto) waTexto.textContent = ev.whatsapp_texto || 'WhatsApp';
+                if (waTexto) waTexto.textContent = texto;
+                // aria-label/title no se ven, pero deben seguir diciendo "por WhatsApp" aunque el texto cambie por evento.
+                waLink.setAttribute('aria-label', texto + ' por WhatsApp');
+                waLink.setAttribute('title', texto + ' por WhatsApp');
                 waRow.hidden = false;
             } else {
                 waRow.hidden = true;
