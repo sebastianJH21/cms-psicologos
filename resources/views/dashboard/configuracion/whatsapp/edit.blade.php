@@ -29,7 +29,9 @@
 
     <div class="aviso-advertencia">
         <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
-        No incluyas datos clínicos ni información sensible en estos mensajes: se envían por WhatsApp y quedan guardados en el chat del paciente.
+        <span>
+            No incluyas datos clínicos ni información sensible en estos mensajes: se envían por WhatsApp y quedan guardados en el chat del paciente.
+        </span>
     </div>
 
     <form method="POST" action="{{ route('dashboard.configuracion.whatsapp.update') }}" id="form-whatsapp-plantilla">

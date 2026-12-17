@@ -31,7 +31,9 @@
 
         <p class="email-tutorial__intro">
             <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
-            Antes de empezar, necesitas una cuenta de <strong>Gmail personal</strong> y tener activada la <strong>verificación en dos pasos</strong>.
+            <span>
+                Antes de empezar, necesitas una cuenta de <strong>Gmail personal</strong> y tener activada la <strong>verificación en dos pasos</strong>.
+            </span>
         </p>
 
         <x-pasos-numerados>
