@@ -194,6 +194,7 @@ Route::middleware('installed')->group(function () {
 
             Route::get('email-notificaciones', [EmailNotificacionesController::class, 'edit'])->name('email-notificaciones.edit');
             Route::put('email-notificaciones', [EmailNotificacionesController::class, 'update'])->name('email-notificaciones.update');
+            Route::post('email-notificaciones/prueba', [EmailNotificacionesController::class, 'probar'])->name('email-notificaciones.probar');
 
             Route::get('whatsapp', [WhatsappController::class, 'edit'])->name('whatsapp.edit');
             Route::put('whatsapp', [WhatsappController::class, 'update'])->name('whatsapp.update');

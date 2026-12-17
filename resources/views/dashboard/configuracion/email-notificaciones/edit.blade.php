@@ -28,18 +28,47 @@
             <i class="fa-brands fa-google" aria-hidden="true"></i>
             ¿Cómo configurar Gmail para enviar emails?
         </h2>
-        <ol class="email-tutorial__steps">
-            <li>Inicia sesión en tu cuenta de Gmail en <strong>myaccount.google.com</strong>.</li>
-            <li>Ve a <strong>Seguridad</strong> → <strong>Verificación en dos pasos</strong> y actívala si no lo está.</li>
-            <li>Vuelve a <strong>Seguridad</strong> → busca <strong>Contraseñas de aplicación</strong> (solo aparece si tienes 2FA activado).</li>
-            <li>Selecciona "Correo" y "Otro (nombre personalizado)" → escribe "AgenderCMS" → clic en <strong>Generar</strong>.</li>
-            <li>Copia la contraseña de 16 caracteres generada y pégala en el campo "Contraseña de aplicación" abajo.</li>
-        </ol>
-        <p class="email-tutorial__note">
+
+        <p class="email-tutorial__intro">
             <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
-            El servidor SMTP de Gmail es <strong>smtp.gmail.com</strong>, puerto <strong>587</strong>.
-            El email de usuario y el remitente son tu dirección de Gmail.
+            Antes de empezar, necesitas una cuenta de <strong>Gmail personal</strong> y tener activada la <strong>verificación en dos pasos</strong>.
         </p>
+
+        <x-pasos-numerados>
+            <x-pasos-numerados.item>
+                Abre <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">myaccount.google.com/apppasswords</a> (se abre en una pestaña nueva).
+            </x-pasos-numerados.item>
+            <x-pasos-numerados.item>
+                Crea una contraseña de aplicación con el nombre <code>AgenderCMS</code>.
+            </x-pasos-numerados.item>
+            <x-pasos-numerados.item>
+                Copia la clave de <strong>16 caracteres</strong> que te muestra Google.
+            </x-pasos-numerados.item>
+            <x-pasos-numerados.item>
+                Pégala aquí abajo, junto con tu Gmail.
+            </x-pasos-numerados.item>
+            <x-pasos-numerados.item>
+                Pulsa <strong>"Guardar configuración"</strong>.
+            </x-pasos-numerados.item>
+            <x-pasos-numerados.item>
+                Pulsa <strong>"Enviar correo de prueba"</strong> para comprobar que todo funciona.
+            </x-pasos-numerados.item>
+        </x-pasos-numerados>
+
+        <div class="email-tutorial__note">
+            <i class="fa-solid fa-circle-question" aria-hidden="true"></i>
+            <span>
+                <strong>¿No te aparece la opción?</strong>
+                Las cuentas de trabajo o de colegio, con protección avanzada, o que solo usan una llave de seguridad, no permiten crear esta contraseña. Usa una cuenta personal de Gmail.
+            </span>
+        </div>
+
+        <div class="aviso-advertencia">
+            <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+            <span>
+                La contraseña normal de tu Gmail <strong>no sirve</strong> aquí. Si cambias la contraseña de tu cuenta de Google, tendrás que crear una contraseña de aplicación nueva.
+            </span>
+        </div>
     </div>
 
     <form method="POST" action="{{ route('dashboard.configuracion.email-notificaciones.update') }}">
@@ -48,42 +77,13 @@
 
         <section class="panel">
             <h2 class="panel__title">
-                <i class="fa-solid fa-server" aria-hidden="true"></i>
-                Configuración SMTP
+                <i class="fa-brands fa-google" aria-hidden="true"></i>
+                Configuración de Gmail
             </h2>
 
             <div class="form-grid">
                 <div class="form-field">
-                    <label class="form-label" for="smtp_host">Servidor SMTP</label>
-                    <input
-                        type="text"
-                        id="smtp_host"
-                        name="smtp_host"
-                        class="form-input"
-                        value="{{ old('smtp_host', $config['smtp_host']) }}"
-                        placeholder="smtp.gmail.com"
-                        autocomplete="off"
-                    >
-                    @error('smtp_host') <span class="form-error">{{ $message }}</span> @enderror
-                </div>
-
-                <div class="form-field">
-                    <label class="form-label" for="smtp_port">Puerto SMTP</label>
-                    <input
-                        type="number"
-                        id="smtp_port"
-                        name="smtp_port"
-                        class="form-input"
-                        value="{{ old('smtp_port', $config['smtp_port']) }}"
-                        placeholder="587"
-                        min="1"
-                        max="65535"
-                    >
-                    @error('smtp_port') <span class="form-error">{{ $message }}</span> @enderror
-                </div>
-
-                <div class="form-field">
-                    <label class="form-label" for="smtp_user">Email de Gmail</label>
+                    <label class="form-label" for="smtp_user">Tu Gmail</label>
                     <input
                         type="email"
                         id="smtp_user"
@@ -98,7 +98,7 @@
 
                 <div class="form-field">
                     <label class="form-label" for="smtp_password">
-                        Contraseña de aplicación Gmail
+                        Contraseña de aplicación
                         @if ($config['has_password'])
                             <span class="badge badge--success" style="font-size:1.1rem">Guardada</span>
                         @endif
@@ -108,25 +108,11 @@
                         id="smtp_password"
                         name="smtp_password"
                         class="form-input"
-                        placeholder="{{ $config['has_password'] ? '••••••••••••••••' : 'Contraseña de 16 caracteres de Google' }}"
+                        placeholder="{{ $config['has_password'] ? '••••••••••••••••' : 'Clave de 16 caracteres de Google' }}"
                         autocomplete="new-password"
                     >
                     <span class="form-hint">Deja en blanco para no cambiar la contraseña guardada.</span>
                     @error('smtp_password') <span class="form-error">{{ $message }}</span> @enderror
-                </div>
-
-                <div class="form-field">
-                    <label class="form-label" for="from_address">Email remitente (para mostrar)</label>
-                    <input
-                        type="email"
-                        id="from_address"
-                        name="from_address"
-                        class="form-input"
-                        value="{{ old('from_address', $config['from_address']) }}"
-                        placeholder="tuemail@gmail.com"
-                        autocomplete="off"
-                    >
-                    @error('from_address') <span class="form-error">{{ $message }}</span> @enderror
                 </div>
             </div>
 
@@ -147,11 +133,39 @@
             </div>
 
             <div class="form-actions">
+                <button
+                    type="button"
+                    class="btn btn--ghost"
+                    id="email-test-btn"
+                    data-prueba-url="{{ route('dashboard.configuracion.email-notificaciones.probar') }}"
+                >
+                    <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+                    Enviar correo de prueba
+                </button>
                 <button type="submit" class="btn btn--primary">
                     <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
                     Guardar configuración
                 </button>
             </div>
+            <p class="email-test__resultado" id="email-test-resultado" aria-live="polite"></p>
+
+            <details class="detalles-tecnicos">
+                <summary>Datos técnicos</summary>
+                <dl class="detalles-tecnicos__lista">
+                    <div>
+                        <dt>Servidor SMTP</dt>
+                        <dd>{{ $config['smtp_host'] }}</dd>
+                    </div>
+                    <div>
+                        <dt>Puerto</dt>
+                        <dd>{{ $config['smtp_port'] }}</dd>
+                    </div>
+                </dl>
+            </details>
         </section>
     </form>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('js/dashboard/email-notificaciones.js') }}" defer></script>
+@endpush

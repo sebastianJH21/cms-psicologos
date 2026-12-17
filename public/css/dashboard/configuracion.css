@@ -146,7 +146,7 @@
 }
 
 /* ── Aviso de datos clínicos (plantillas de WhatsApp) ─────────────────────── */
-.whatsapp-aviso {
+.aviso-advertencia {
     display: flex;
     align-items: flex-start;
     gap: 0.8rem;
@@ -159,7 +159,7 @@
     margin-bottom: 1.6rem;
 }
 
-.whatsapp-aviso i {
+.aviso-advertencia i {
     color: var(--color-warning);
     font-size: 1.4rem;
     flex-shrink: 0;
@@ -266,28 +266,31 @@
     gap: 0.8rem;
 }
 
-.email-tutorial__steps {
+/* ── Componente reutilizable: pasos numerados (x-pasos-numerados) ───────────
+   Cada <li> tiene exactamente 2 elementos flex: el círculo (::before) y un
+   único span de texto. Las negritas y el código del texto quedan DENTRO de
+   ese span, nunca como hijos directos del <li>: si el <li> fuera flex con
+   varios hijos de texto sueltos, cada palabra en negrita/código se convierte
+   en su propia columna (bug que tenía .email-tutorial__steps). */
+.pasos-numerados {
     list-style: none;
     display: flex;
     flex-direction: column;
     gap: 1.2rem;
-    margin-bottom: 1.6rem;
-    counter-reset: tutorial-step;
+    margin: 0 0 1.6rem;
+    counter-reset: paso-numerado;
     padding: 0;
 }
 
-.email-tutorial__steps li {
+.pasos-numerados__item {
     display: flex;
     align-items: flex-start;
     gap: 1.2rem;
-    font-size: 1.4rem;
-    line-height: 1.6;
-    color: var(--color-text);
-    counter-increment: tutorial-step;
+    counter-increment: paso-numerado;
 }
 
-.email-tutorial__steps li::before {
-    content: counter(tutorial-step);
+.pasos-numerados__item::before {
+    content: counter(paso-numerado);
     min-width: 2.8rem;
     height: 2.8rem;
     border-radius: 50%;
@@ -300,6 +303,41 @@
     justify-content: center;
     flex-shrink: 0;
     margin-top: 0.1rem;
+}
+
+.pasos-numerados__texto {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 1.4rem;
+    line-height: 1.6;
+    color: var(--color-text);
+}
+
+.pasos-numerados__texto code {
+    background: var(--color-surface);
+    padding: 0.1rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.95em;
+    color: var(--color-primary);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    word-break: break-word;
+}
+
+.email-tutorial__intro {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+    font-size: 1.4rem;
+    line-height: 1.6;
+    color: var(--color-text);
+    margin-bottom: 1.6rem;
+}
+
+.email-tutorial__intro i {
+    color: var(--color-primary);
+    font-size: 1.4rem;
+    flex-shrink: 0;
+    margin-top: 0.2rem;
 }
 
 .email-tutorial__note {
@@ -323,15 +361,17 @@
 
 /* ─── Móvil (<570px): tutorial de email legible y bien organizado ──────────── */
 @media (max-width: 570px) {
-    .email-tutorial__steps {
+    .pasos-numerados {
         gap: 1rem;
     }
-    .email-tutorial__steps li {
-        font-size: 1.3rem;
-        line-height: 1.5;
+    .pasos-numerados__item {
         gap: 0.9rem;
     }
-    .email-tutorial__steps li::before {
+    .pasos-numerados__texto {
+        font-size: 1.3rem;
+        line-height: 1.5;
+    }
+    .pasos-numerados__item::before {
         min-width: 2.4rem;
         height: 2.4rem;
         font-size: 1.1rem;
@@ -339,10 +379,68 @@
     .email-tutorial__title {
         font-size: 1.5rem;
     }
+    .email-tutorial__intro,
     .email-tutorial__note {
         font-size: 1.25rem;
         padding: 1rem 1.1rem;
     }
+    .email-tutorial__intro {
+        padding: 0;
+    }
+}
+
+/* ── Datos técnicos (plegable) ──────────────────────────────────────────── */
+.detalles-tecnicos {
+    margin-top: 1.6rem;
+    border-top: 1px solid var(--color-border);
+    padding-top: 1.4rem;
+}
+
+.detalles-tecnicos summary {
+    cursor: pointer;
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+.detalles-tecnicos__lista {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 2.4rem;
+    margin: 1.2rem 0 0;
+}
+
+.detalles-tecnicos__lista div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.detalles-tecnicos__lista dt {
+    font-size: 1.2rem;
+    color: var(--color-text-muted);
+}
+
+.detalles-tecnicos__lista dd {
+    margin: 0;
+    font-size: 1.3rem;
+    color: var(--color-text);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+/* ── Resultado del correo de prueba (AJAX) ──────────────────────────────── */
+.email-test__resultado {
+    margin: 1rem 0 0;
+    font-size: 1.3rem;
+    line-height: 1.5;
+}
+
+.email-test__resultado--ok {
+    color: var(--color-success);
+}
+
+.email-test__resultado--ko {
+    color: var(--color-danger);
 }
 
 /* ── Redes sociales form ────────────────────────────────────────────────── */
