@@ -23,6 +23,8 @@
 
     const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
     const DIAS_CABECERA = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+    // Debe coincidir con el alto de hora usado en calendario.css (.cal-dia-grid__cuerpo)
+    const HOUR_HEIGHT_REM = 6;
 
     // ─── Persistencia en localStorage ───────────────────────────────────────────
     const LS_VISTA = 'agendercms_cal_vista';
@@ -83,6 +85,11 @@
 
     // ─── Helpers fecha ───────────────────────────────────────────────────────────
     const pad = (n) => String(n).padStart(2, '0');
+
+    const toMinutos = (hhmm) => {
+        const [h, m] = hhmm.split(':').map(Number);
+        return h * 60 + m;
+    };
 
     const toDatetimeLocal = (date) => {
         const d = date instanceof Date ? date : new Date(date);
@@ -160,6 +167,13 @@
             tituloPeriodo.textContent = `${domingo.toLocaleDateString('es-ES', opts)} – ${sabado.toLocaleDateString('es-ES', opts)} ${sabado.getFullYear()}`;
         } else {
             tituloPeriodo.textContent = fechaDia.toLocaleDateString('es-ES', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+            if (vistaActual === 'day' && periodoIncluyeHoy()) {
+                tituloPeriodo.appendChild(document.createTextNode(' '));
+                const badge = document.createElement('span');
+                badge.className = 'badge cal-dia-hoy-badge';
+                badge.textContent = 'Hoy';
+                tituloPeriodo.appendChild(badge);
+            }
         }
 
         selectMes.value = vistaActual === 'month' ? mesActual : fechaDia.getMonth();
@@ -280,8 +294,125 @@
         return false;
     };
 
+    // ─── Vista DÍA (grid propio de horas) ────────────────────────────────────────
+    const calcularColumnas = (eventos) => {
+        const lista = eventos.map((ev) => {
+            const inicio = toMinutos(ev.start);
+            return { ev, inicio, fin: Math.max(toMinutos(ev.end), inicio + 1) };
+        }).sort((a, b) => a.inicio - b.inicio || a.fin - b.fin);
+
+        // Agrupa en "racimos" de eventos solapados en cadena y reparte columnas dentro
+        // de cada uno (barrido clásico para vistas tipo Día con eventos simultáneos).
+        let racimo = [];
+        let finRacimo = -1;
+        const racimos = [];
+        lista.forEach((item) => {
+            if (racimo.length && item.inicio >= finRacimo) {
+                racimos.push(racimo);
+                racimo = [];
+                finRacimo = -1;
+            }
+            racimo.push(item);
+            finRacimo = Math.max(finRacimo, item.fin);
+        });
+        if (racimo.length) racimos.push(racimo);
+
+        racimos.forEach((grupo) => {
+            const finColumnas = [];
+            grupo.forEach((item) => {
+                let col = finColumnas.findIndex((fin) => fin <= item.inicio);
+                if (col === -1) { col = finColumnas.length; finColumnas.push(item.fin); }
+                else { finColumnas[col] = item.fin; }
+                item.col = col;
+            });
+            grupo.forEach((item) => { item.numColumnas = finColumnas.length; });
+        });
+
+        return lista;
+    };
+
+    const crearEventoDia = (item) => {
+        const { ev, inicio, fin, col, numColumnas } = item;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cal-dia-evento';
+        btn.style.setProperty('--chip-color', ev.color);
+        btn.style.top = `${(inicio / 60) * HOUR_HEIGHT_REM}rem`;
+        btn.style.height = `${(Math.max(fin - inicio, 25) / 60) * HOUR_HEIGHT_REM}rem`;
+        btn.style.left = `calc(${col} * (100% / ${numColumnas}))`;
+        btn.style.width = `calc((100% / ${numColumnas}) - 0.3rem)`;
+
+        const hora = document.createElement('span');
+        hora.className = 'cal-dia-evento__hora';
+        hora.textContent = `${ev.start}–${ev.end}`;
+        const titulo = document.createElement('span');
+        titulo.className = 'cal-dia-evento__titulo';
+        titulo.textContent = ev.title;
+        btn.appendChild(hora);
+        btn.appendChild(titulo);
+
+        btn.addEventListener('click', () => abrirDetalle(eventosPorGuid[ev.guid] || ev));
+        return btn;
+    };
+
+    const renderDia = (eventos) => {
+        scheduleInst = null;
+        while (root.firstChild) root.removeChild(root.firstChild);
+        root.className = 'cal-dia-grid';
+
+        const scroll = document.createElement('div');
+        scroll.className = 'cal-dia-grid__scroll';
+
+        const cuerpo = document.createElement('div');
+        cuerpo.className = 'cal-dia-grid__cuerpo';
+        cuerpo.style.height = `${24 * HOUR_HEIGHT_REM}rem`;
+
+        for (let h = 0; h < 24; h++) {
+            const etiqueta = document.createElement('span');
+            etiqueta.className = 'cal-dia-grid__hora-label';
+            etiqueta.style.top = `${h * HOUR_HEIGHT_REM}rem`;
+            etiqueta.textContent = `${pad(h)}:00`;
+            cuerpo.appendChild(etiqueta);
+        }
+
+        const capaEventos = document.createElement('div');
+        capaEventos.className = 'cal-dia-grid__eventos';
+        calcularColumnas(eventos).forEach((item) => {
+            capaEventos.appendChild(crearEventoDia(item));
+        });
+
+        if (periodoIncluyeHoy()) {
+            const ahora = new Date();
+            const linea = document.createElement('div');
+            linea.className = 'cal-dia-grid__ahora';
+            linea.style.top = `${((ahora.getHours() * 60 + ahora.getMinutes()) / 60) * HOUR_HEIGHT_REM}rem`;
+            const punto = document.createElement('span');
+            punto.className = 'cal-dia-grid__ahora-punto';
+            linea.appendChild(punto);
+            capaEventos.appendChild(linea);
+        }
+
+        cuerpo.appendChild(capaEventos);
+        scroll.appendChild(cuerpo);
+        root.appendChild(scroll);
+    };
+
+    const scrollDiaToCurrentHour = () => {
+        requestAnimationFrame(() => {
+            const scrollEl = root.querySelector('.cal-dia-grid__scroll');
+            if (!scrollEl) return;
+            const ahora = new Date();
+            const fraccion = (ahora.getHours() * 60 + ahora.getMinutes()) / (24 * 60);
+            scrollEl.scrollTop = Math.max(0, scrollEl.scrollHeight * fraccion - scrollEl.clientHeight / 2);
+        });
+    };
+
     const scrollToCurrentHour = () => {
         if (!periodoIncluyeHoy()) return;
+        if (vistaActual === 'day') {
+            scrollDiaToCurrentHour();
+            return;
+        }
         setTimeout(() => {
             const hora = new Date().getHours();
             const horaStr = `${pad(hora)}:00`;
@@ -432,6 +563,9 @@
 
         if (vistaActual === 'month') {
             renderMes(ocurrencias);
+        } else if (vistaActual === 'day') {
+            renderDia(ocurrencias);
+            scrollToCurrentHour();
         } else {
             renderSchedule(vistaActual, ocurrencias);
         }

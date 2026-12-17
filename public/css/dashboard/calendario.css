@@ -340,6 +340,115 @@
     pointer-events: none !important;
 }
 
+/* ── Vista Día propia (grid de horas) ───────────────────────────────────────── */
+.cal-dia-grid {
+    display: flex;
+    flex-direction: column;
+}
+
+.cal-dia-grid__scroll {
+    max-height: 70rem;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.cal-dia-grid__cuerpo {
+    position: relative;
+    margin: 0 1.2rem 1.2rem 6rem;
+    border-left: 1px solid var(--color-border);
+    background-image: repeating-linear-gradient(
+        to bottom,
+        var(--color-border) 0,
+        var(--color-border) 1px,
+        transparent 1px,
+        transparent 6rem
+    );
+}
+
+.cal-dia-grid__hora-label {
+    position: absolute;
+    left: -5.6rem;
+    width: 5rem;
+    transform: translateY(-50%);
+    text-align: right;
+    font-size: 1.1rem;
+    color: var(--color-text-muted);
+}
+
+.cal-dia-grid__eventos {
+    position: absolute;
+    inset: 0;
+}
+
+.cal-dia-evento {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    padding: 0.3rem 0.6rem;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: var(--chip-color, var(--color-primary));
+    color: #fff;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    overflow: hidden;
+    transition: opacity 0.15s;
+}
+
+.cal-dia-evento:hover { opacity: 0.85; }
+
+.cal-dia-evento__hora {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.85);
+    white-space: nowrap;
+}
+
+.cal-dia-evento__titulo {
+    font-size: 1.2rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cal-dia-grid__ahora {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 0;
+    border-top: 2px solid var(--color-danger, #b03a2e);
+    z-index: 5;
+    pointer-events: none;
+}
+
+.cal-dia-grid__ahora-punto {
+    position: absolute;
+    left: -0.5rem;
+    top: -0.5rem;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    background: var(--color-danger, #b03a2e);
+}
+
+.cal-dia-hoy-badge {
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+    margin-left: 0.2rem;
+}
+
+@media (max-width: 800px) {
+    .cal-dia-grid__scroll { max-height: calc(100dvh - 26rem); }
+    .cal-dia-grid__cuerpo { margin: 0 0.4rem 0.8rem 4.2rem; }
+    .cal-dia-grid__hora-label { left: -3.8rem; width: 3.4rem; font-size: 1rem; }
+    .cal-dia-evento { padding: 0.25rem 0.4rem; }
+    .cal-dia-evento__hora { font-size: 0.95rem; }
+    .cal-dia-evento__titulo { font-size: 1.1rem; }
+}
+
 /* ── Leyenda ─────────────────────────────────────────────────────────────────── */
 .cal-leyenda {
     display: flex;
