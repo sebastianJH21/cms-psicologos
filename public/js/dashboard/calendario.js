@@ -25,6 +25,7 @@
 
     // ─── DOM refs ────────────────────────────────────────────────────────────────
     const root = document.getElementById('calendario-root');
+    const toolbarEl = document.querySelector('.cal-toolbar');
     const tituloPeriodo = document.getElementById('cal-titulo-periodo');
     const selectMes = document.getElementById('cal-select-mes');
     const btnPrev = document.getElementById('cal-prev');
@@ -149,6 +150,10 @@
 
     // ─── Actualizar título y selector de mes ─────────────────────────────────────
     const actualizarToolbar = () => {
+        // En móvil (ver calendario.css) el selector de mes ya basta para "month"; en
+        // "day"/"week" la fecha o el rango solo se ve en este título, así que no se oculta.
+        if (toolbarEl) toolbarEl.dataset.vista = vistaActual;
+
         if (vistaActual === 'month') {
             tituloPeriodo.textContent = `${MESES[mesActual]} ${añoActual}`;
         } else if (vistaActual === 'week') {

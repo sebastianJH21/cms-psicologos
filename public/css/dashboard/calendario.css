@@ -709,6 +709,7 @@
         display: grid;
         grid-template-columns: 4.4rem 1fr 4.4rem;
         grid-template-areas:
+            "titulo titulo titulo"
             "prev mes next"
             "vistas vistas vistas";
         gap: 0.6rem;
@@ -719,6 +720,14 @@
     }
 
     .cal-titulo-periodo {
+        grid-area: titulo;
+        text-align: center;
+        white-space: normal;
+        font-size: 1.3rem;
+    }
+
+    /* En vista Mes el selector ya dice el mes y año; el título solo hace falta en Día/Semana. */
+    .cal-toolbar[data-vista="month"] .cal-titulo-periodo {
         display: none;
     }
 
