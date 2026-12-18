@@ -253,19 +253,25 @@
         root.appendChild(cuerpo);
     };
 
-    // ─── Color de fondo aclarado + color de texto accesible ──────────────────────
-    // El fondo visible del chip es el color elegido aclarado con blanco (ver el
-    // color-mix() de --chip-color en calendario.css). CHIP_FRACCION_COLOR debe
-    // coincidir con el porcentaje usado ahí para que el contraste calculado aquí sea
-    // el real. Si el texto blanco no llega a 4.5:1 (WCAG AA) sobre ese fondo, se usa
-    // un tono oscuro fijo en su lugar (no depende del tema claro/oscuro del panel:
-    // el fondo del chip tampoco depende de él).
-    const CHIP_FRACCION_COLOR = 0.9;
-    const CHIP_TEXTO_OSCURO = '#1f2330';
+    // ─── Fondo del chip (aclarado u oscurecido) para texto SIEMPRE blanco ─────────
+    // El texto del chip es siempre blanco (sin tono oscuro de reserva). El fondo
+    // visible se deriva del color elegido al crear la cita/evento buscando el
+    // aclarado más suave que aun así cumpla WCAG AA (contraste >= 4.5:1) con texto
+    // blanco: primero se prueba el aclarado aprobado (10% blanco); si no alcanza se
+    // reduce el aclarado hacia el color puro, y si ni así alcanza, se oscurece por
+    // debajo del color original (nunca más de CHIP_OSCURECIDO_MAX). Las rayas se
+    // calculan sobre ese fondo YA corregido (no sobre el color original), para que
+    // sigan viéndose más oscuras que el fondo en cualquier caso. No depende del
+    // tema claro/oscuro del panel: el fondo del chip tampoco depende de él.
+    const CHIP_CONTRASTE_MIN = 4.5;
+    const CHIP_ACLARADO_APROBADO = 0.1;
+    const CHIP_OSCURECIDO_MAX = 0.65;
+    const CHIP_PASO = 0.01;
     const hexARgb = (hex) => {
         const h = hex.replace('#', '');
         return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
     };
+    const rgbAHex = (rgb) => '#' + rgb.map((c) => Math.max(0, Math.min(255, Math.round(c))).toString(16).padStart(2, '0')).join('');
     const luminanciaRelativa = ([r, g, b]) => {
         const [R, G, B] = [r, g, b].map((c) => {
             const s = c / 255;
@@ -274,14 +280,21 @@
         return 0.2126 * R + 0.7152 * G + 0.0722 * B;
     };
     const contrasteConBlanco = (rgb) => 1.05 / (luminanciaRelativa(rgb) + 0.05);
-    const colorTextoChip = (hex) => {
+    // t > 0: mezcla con blanco (fracción t). t < 0: mezcla con negro (fracción |t|).
+    const mezclarColor = (rgb, t) => (t >= 0 ? rgb.map((c) => c * (1 - t) + 255 * t) : rgb.map((c) => c * (1 + t)));
+    const fondoAccesibleChip = (hex) => {
         const rgb = hexARgb(hex);
-        const fondoAclarado = rgb.map((c) => Math.round(c * CHIP_FRACCION_COLOR + 255 * (1 - CHIP_FRACCION_COLOR)));
-        return contrasteConBlanco(fondoAclarado) >= 4.5 ? '#ffffff' : CHIP_TEXTO_OSCURO;
+        for (let t = CHIP_ACLARADO_APROBADO; t >= -CHIP_OSCURECIDO_MAX; t -= CHIP_PASO) {
+            const mezcla = mezclarColor(rgb, t);
+            if (contrasteConBlanco(mezcla) >= CHIP_CONTRASTE_MIN) return mezcla;
+        }
+        return mezclarColor(rgb, -CHIP_OSCURECIDO_MAX);
     };
     const aplicarColorChip = (el, hex) => {
-        el.style.setProperty('--chip-color', hex);
-        el.style.setProperty('--chip-text', colorTextoChip(hex));
+        const fondo = fondoAccesibleChip(hex);
+        const raya = mezclarColor(fondo, -0.4);
+        el.style.setProperty('--chip-bg', rgbAHex(fondo));
+        el.style.setProperty('--chip-stripe', rgbAHex(raya));
     };
 
     // Regla visual única compartida por Mes/Día/Semana: fondo aclarado del color

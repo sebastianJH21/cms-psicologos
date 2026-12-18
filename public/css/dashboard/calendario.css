@@ -376,23 +376,23 @@
     text-overflow: ellipsis;
 }
 
-/* Regla visual única compartida por Mes, Día y Semana: fondo aclarado del color
-   elegido al crear la cita/evento (--chip-color), con rayas diagonales "\" más
-   oscuras del mismo tono, esquinas casi rectas y un borde blanco fino que separa
-   eventos contiguos (y a la cita del bloque de día completo que pueda haber detrás,
-   ver pintarEventos() en calendario.js). El color de texto (--chip-text) lo calcula
-   calendario.js según el contraste real del fondo aclarado para cada color. */
+/* Regla visual única compartida por Mes, Día y Semana: fondo del color elegido al
+   crear la cita/evento, aclarado u oscurecido por calendario.js (--chip-bg) para
+   que el texto SIEMPRE blanco cumpla WCAG AA, con rayas diagonales "\" más oscuras
+   sobre ese mismo fondo (--chip-stripe), esquinas casi rectas y un borde blanco
+   fino que separa eventos contiguos (y a la cita del bloque de día completo que
+   pueda haber detrás, ver pintarEventos() en calendario.js). */
 .cal-mes-chip,
 .cal-dia-evento {
-    background-color: color-mix(in srgb, var(--chip-color, var(--color-primary)) 90%, white);
+    background-color: var(--chip-bg, var(--color-primary));
     background-image: repeating-linear-gradient(
         45deg,
-        color-mix(in srgb, var(--chip-color, var(--color-primary)) 70%, black) 0,
-        color-mix(in srgb, var(--chip-color, var(--color-primary)) 70%, black) 2px,
+        var(--chip-stripe, var(--color-primary)) 0,
+        var(--chip-stripe, var(--color-primary)) 2px,
         transparent 2px,
         transparent 8px
     );
-    color: var(--chip-text, #fff);
+    color: #fff;
     border: 1px solid #fff;
     border-radius: 0.2rem;
 }
