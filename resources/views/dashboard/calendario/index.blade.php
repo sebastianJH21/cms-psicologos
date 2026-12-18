@@ -197,7 +197,8 @@
         <span class="cal-leyenda__item"><span class="cal-leyenda__dot" style="background:#2f7ea1"></span>Online confirmada</span>
         <span class="cal-leyenda__item"><span class="cal-leyenda__dot" style="background:#2f8f5f"></span>Realizada</span>
         <span class="cal-leyenda__item"><span class="cal-leyenda__dot" style="background:#b03a2e"></span>No asistió</span>
-        <span class="cal-leyenda__item"><span class="cal-leyenda__dot" style="background:#6b7180"></span>Pendiente</span>
+        <span class="cal-leyenda__item"><span class="cal-leyenda__dot" style="background:#d4a855"></span>Presencial pendiente</span>
+        <span class="cal-leyenda__item"><span class="cal-leyenda__dot" style="background:#5fa8c7"></span>Online pendiente</span>
         <span class="cal-leyenda__item"><span class="cal-leyenda__dot" style="background:#c0392b"></span>Por reprogramar</span>
     </section>
 

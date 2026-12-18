@@ -253,20 +253,20 @@
         root.appendChild(cuerpo);
     };
 
-    // ─── Fondo del chip (aclarado u oscurecido) para texto SIEMPRE blanco ─────────
-    // El texto del chip es siempre blanco (sin tono oscuro de reserva). El fondo
-    // visible se deriva del color elegido al crear la cita/evento buscando el
-    // aclarado más suave que aun así cumpla WCAG AA (contraste >= 4.5:1) con texto
-    // blanco: primero se prueba el aclarado aprobado (10% blanco); si no alcanza se
-    // reduce el aclarado hacia el color puro, y si ni así alcanza, se oscurece por
-    // debajo del color original (nunca más de CHIP_OSCURECIDO_MAX). Las rayas se
-    // calculan sobre ese fondo YA corregido (no sobre el color original), para que
-    // sigan viéndose más oscuras que el fondo en cualquier caso. No depende del
-    // tema claro/oscuro del panel: el fondo del chip tampoco depende de él.
+    // ─── Fondo del chip: vivo y saturado, con el texto que mejor contraste dé ─────
+    // El fondo del chip se queda en el color elegido al crear la cita/evento tal
+    // cual (vivo, sin aclarar ni oscurecer) siempre que algún texto cumpla WCAG AA
+    // (contraste >= 4.5:1): blanco por defecto, o #1f2937 (oscuro) cuando el color
+    // es claro (ámbar/amarillo) y el blanco no llega. Solo si NINGÚN texto cumple
+    // sobre el color puro se ajusta el fondo lo mínimo posible —probando primero
+    // oscurecer y aclarar en pasos pequeños, el primero que alcance 4.5:1— para no
+    // perder el aspecto vivo. Las rayas se calculan sobre ese fondo ya resuelto, más
+    // sutiles cuando el texto es oscuro (fondo claro) para no ensuciarlo. No depende
+    // del tema claro/oscuro del panel: el fondo del chip tampoco depende de él.
     const CHIP_CONTRASTE_MIN = 4.5;
-    const CHIP_ACLARADO_APROBADO = 0.1;
-    const CHIP_OSCURECIDO_MAX = 0.65;
-    const CHIP_PASO = 0.01;
+    const CHIP_AJUSTE_PASO = 0.01;
+    const CHIP_AJUSTE_MAX = 0.4;
+    const CHIP_TEXTO_OSCURO = '#1f2937';
     const hexARgb = (hex) => {
         const h = hex.replace('#', '');
         return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
@@ -279,21 +279,39 @@
         });
         return 0.2126 * R + 0.7152 * G + 0.0722 * B;
     };
-    const contrasteConBlanco = (rgb) => 1.05 / (luminanciaRelativa(rgb) + 0.05);
+    const contraste = (rgb1, rgb2) => {
+        const l1 = luminanciaRelativa(rgb1) + 0.05;
+        const l2 = luminanciaRelativa(rgb2) + 0.05;
+        return Math.max(l1, l2) / Math.min(l1, l2);
+    };
+    const BLANCO = [255, 255, 255];
+    const OSCURO = hexARgb(CHIP_TEXTO_OSCURO);
     // t > 0: mezcla con blanco (fracción t). t < 0: mezcla con negro (fracción |t|).
     const mezclarColor = (rgb, t) => (t >= 0 ? rgb.map((c) => c * (1 - t) + 255 * t) : rgb.map((c) => c * (1 + t)));
-    const fondoAccesibleChip = (hex) => {
+    const resolverColorChip = (hex) => {
         const rgb = hexARgb(hex);
-        for (let t = CHIP_ACLARADO_APROBADO; t >= -CHIP_OSCURECIDO_MAX; t -= CHIP_PASO) {
-            const mezcla = mezclarColor(rgb, t);
-            if (contrasteConBlanco(mezcla) >= CHIP_CONTRASTE_MIN) return mezcla;
+        for (let mag = 0; mag <= CHIP_AJUSTE_MAX + 1e-9; mag += CHIP_AJUSTE_PASO) {
+            const signos = mag === 0 ? [0] : [-mag, mag];
+            for (const t of signos) {
+                const fondo = mezclarColor(rgb, t);
+                if (contraste(fondo, BLANCO) >= CHIP_CONTRASTE_MIN) return { fondo, texto: '#fff' };
+            }
+            for (const t of signos) {
+                const fondo = mezclarColor(rgb, t);
+                if (contraste(fondo, OSCURO) >= CHIP_CONTRASTE_MIN) return { fondo, texto: CHIP_TEXTO_OSCURO };
+            }
         }
-        return mezclarColor(rgb, -CHIP_OSCURECIDO_MAX);
+        const fondo = mezclarColor(rgb, -CHIP_AJUSTE_MAX);
+        return contraste(fondo, BLANCO) >= contraste(fondo, OSCURO)
+            ? { fondo, texto: '#fff' }
+            : { fondo, texto: CHIP_TEXTO_OSCURO };
     };
     const aplicarColorChip = (el, hex) => {
-        const fondo = fondoAccesibleChip(hex);
-        const raya = mezclarColor(fondo, -0.4);
+        const { fondo, texto } = resolverColorChip(hex);
+        const esOscuro = texto === CHIP_TEXTO_OSCURO;
+        const raya = mezclarColor(fondo, esOscuro ? -0.15 : -0.35);
         el.style.setProperty('--chip-bg', rgbAHex(fondo));
+        el.style.setProperty('--chip-text', texto);
         el.style.setProperty('--chip-stripe', rgbAHex(raya));
     };
 
