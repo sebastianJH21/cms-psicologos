@@ -253,15 +253,46 @@
         root.appendChild(cuerpo);
     };
 
-    // Regla visual única compartida por Mes/Día/Semana: color sólido (--chip-color,
-    // el elegido al crear la cita/evento) con texto blanco, sin rayas ni estados
-    // especiales. crearChipEvento() la aplica en Mes; crearEventoDia() (abajo) la
-    // aplica en la rejilla de horas de Día y Semana.
+    // ─── Color de fondo aclarado + color de texto accesible ──────────────────────
+    // El fondo visible del chip es el color elegido aclarado con blanco (ver el
+    // color-mix() de --chip-color en calendario.css). CHIP_FRACCION_COLOR debe
+    // coincidir con el porcentaje usado ahí para que el contraste calculado aquí sea
+    // el real. Si el texto blanco no llega a 4.5:1 (WCAG AA) sobre ese fondo, se usa
+    // un tono oscuro fijo en su lugar (no depende del tema claro/oscuro del panel:
+    // el fondo del chip tampoco depende de él).
+    const CHIP_FRACCION_COLOR = 0.9;
+    const CHIP_TEXTO_OSCURO = '#1f2330';
+    const hexARgb = (hex) => {
+        const h = hex.replace('#', '');
+        return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
+    };
+    const luminanciaRelativa = ([r, g, b]) => {
+        const [R, G, B] = [r, g, b].map((c) => {
+            const s = c / 255;
+            return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+        });
+        return 0.2126 * R + 0.7152 * G + 0.0722 * B;
+    };
+    const contrasteConBlanco = (rgb) => 1.05 / (luminanciaRelativa(rgb) + 0.05);
+    const colorTextoChip = (hex) => {
+        const rgb = hexARgb(hex);
+        const fondoAclarado = rgb.map((c) => Math.round(c * CHIP_FRACCION_COLOR + 255 * (1 - CHIP_FRACCION_COLOR)));
+        return contrasteConBlanco(fondoAclarado) >= 4.5 ? '#ffffff' : CHIP_TEXTO_OSCURO;
+    };
+    const aplicarColorChip = (el, hex) => {
+        el.style.setProperty('--chip-color', hex);
+        el.style.setProperty('--chip-text', colorTextoChip(hex));
+    };
+
+    // Regla visual única compartida por Mes/Día/Semana: fondo aclarado del color
+    // elegido al crear la cita/evento, con rayas diagonales más oscuras del mismo
+    // tono (ver calendario.css). crearChipEvento() la aplica en Mes; crearEventoDia()
+    // (abajo) la aplica en la rejilla de horas de Día y Semana.
     const crearChipEvento = (ev) => {
         const chip = document.createElement('button');
         chip.type = 'button';
         chip.className = 'cal-mes-chip';
-        chip.style.setProperty('--chip-color', ev.color);
+        aplicarColorChip(chip, ev.color);
         chip.textContent = ev.title;
         chip.addEventListener('click', (e) => {
             e.preventDefault();
@@ -333,7 +364,7 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'cal-dia-evento';
-        btn.style.setProperty('--chip-color', ev.color);
+        aplicarColorChip(btn, ev.color);
         btn.style.top = `${(inicio / 60) * HOUR_HEIGHT_REM}rem`;
         btn.style.height = `${(Math.max(fin - inicio, 25) / 60) * HOUR_HEIGHT_REM}rem`;
         const inset = sobreBloque ? 0.5 : 0;

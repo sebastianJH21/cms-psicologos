@@ -281,11 +281,8 @@
     width: 100%;
     padding: 0.3rem 0.6rem;
     font-size: 1.1rem;
+    font-weight: 700;
     font-family: inherit;
-    background: var(--chip-color, var(--color-primary));
-    color: #fff;
-    border: 0;
-    border-radius: var(--radius-sm);
     cursor: pointer;
     text-align: left;
     white-space: nowrap;
@@ -354,10 +351,6 @@
     flex-direction: column;
     gap: 0.1rem;
     padding: 0.3rem 0.6rem;
-    border: 0;
-    border-radius: var(--radius-sm);
-    background: var(--chip-color, var(--color-primary));
-    color: #fff;
     font-family: inherit;
     text-align: left;
     cursor: pointer;
@@ -370,16 +363,38 @@
 .cal-dia-evento__hora {
     font-size: 1.05rem;
     font-weight: 600;
-    color: rgba(255, 255, 255, 0.85);
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .cal-dia-evento__titulo {
     font-size: 1.2rem;
-    font-weight: 600;
+    font-weight: 700;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+}
+
+/* Regla visual única compartida por Mes, Día y Semana: fondo aclarado del color
+   elegido al crear la cita/evento (--chip-color), con rayas diagonales "\" más
+   oscuras del mismo tono, esquinas casi rectas y un borde blanco fino que separa
+   eventos contiguos (y a la cita del bloque de día completo que pueda haber detrás,
+   ver pintarEventos() en calendario.js). El color de texto (--chip-text) lo calcula
+   calendario.js según el contraste real del fondo aclarado para cada color. */
+.cal-mes-chip,
+.cal-dia-evento {
+    background-color: color-mix(in srgb, var(--chip-color, var(--color-primary)) 90%, white);
+    background-image: repeating-linear-gradient(
+        45deg,
+        color-mix(in srgb, var(--chip-color, var(--color-primary)) 70%, black) 0,
+        color-mix(in srgb, var(--chip-color, var(--color-primary)) 70%, black) 2px,
+        transparent 2px,
+        transparent 8px
+    );
+    color: var(--chip-text, #fff);
+    border: 1px solid #fff;
+    border-radius: 0.2rem;
 }
 
 .cal-dia-grid__ahora {
