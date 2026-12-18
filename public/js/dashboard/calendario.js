@@ -1,26 +1,6 @@
 (() => {
     const cfg = window.CalendarioConfig;
 
-    // Configurar diccionario español para Calendar.js
-    if (typeof calendarjs !== 'undefined' && calendarjs.setDictionary) {
-        calendarjs.setDictionary({
-            'Monday': 'Lunes',
-            'Tuesday': 'Martes',
-            'Wednesday': 'Miércoles',
-            'Thursday': 'Jueves',
-            'Friday': 'Viernes',
-            'Saturday': 'Sábado',
-            'Sunday': 'Domingo',
-            'Mon': 'Lun',
-            'Tue': 'Mar',
-            'Wed': 'Mié',
-            'Thu': 'Jue',
-            'Fri': 'Vie',
-            'Sat': 'Sáb',
-            'Sun': 'Dom',
-        });
-    }
-
     const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
     const DIAS_CABECERA = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
     // Vista Semana empieza en domingo (ver inicioSemana), así que necesita su propio orden.
@@ -41,9 +21,7 @@
     let añoActual = hoy.getFullYear();
     let mesActual = hoy.getMonth();       // 0-11
     let fechaDia = new Date(hoy);         // para vista día
-    let scheduleInst = null;
     let eventosPorGuid = {};
-    let scheduleClickAbort = null;
 
     // ─── DOM refs ────────────────────────────────────────────────────────────────
     const root = document.getElementById('calendario-root');
@@ -194,9 +172,6 @@
 
     // ─── Vista MES (grid propio) ─────────────────────────────────────────────────
     const renderMes = (eventos) => {
-        if (scheduleInst) {
-            scheduleInst = null;
-        }
         while (root.firstChild) root.removeChild(root.firstChild);
         root.className = 'cal-mes-grid';
 
@@ -381,7 +356,6 @@
     };
 
     const renderDia = (eventos) => {
-        scheduleInst = null;
         while (root.firstChild) root.removeChild(root.firstChild);
         root.className = 'cal-dia-grid';
 
@@ -457,7 +431,6 @@
     const fechaStrDe = (d) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 
     const renderSemana = (eventos) => {
-        scheduleInst = null;
         while (root.firstChild) root.removeChild(root.firstChild);
         root.className = 'cal-semana-grid';
 
@@ -543,89 +516,6 @@
         cuerpo.appendChild(columnas);
         scroll.appendChild(cuerpo);
         root.appendChild(scroll);
-    };
-
-    // ─── Traducir días al español en el DOM del Schedule ─────────────────────────
-    const traducirDiasSchedule = () => {
-        const MAP = {
-            'Monday': 'Lunes', 'Tuesday': 'Martes', 'Wednesday': 'Miércoles',
-            'Thursday': 'Jueves', 'Friday': 'Viernes', 'Saturday': 'Sábado', 'Sunday': 'Domingo',
-            'Mon': 'Lun', 'Tue': 'Mar', 'Wed': 'Mié',
-            'Thu': 'Jue', 'Fri': 'Vie', 'Sat': 'Sáb', 'Sun': 'Dom',
-        };
-        const RE_TEST = /\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b/;
-        const RE_REPLACE = /\b(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Mon|Tue|Wed|Thu|Fri|Sat|Sun)\b/g;
-
-        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-        const nodos = [];
-        let node;
-        while ((node = walker.nextNode())) {
-            nodos.push(node);
-        }
-        nodos.forEach((n) => {
-            if (RE_TEST.test(n.nodeValue)) {
-                n.nodeValue = n.nodeValue.replace(RE_REPLACE, (m) => MAP[m] || m);
-            }
-        });
-    };
-
-    // ─── Vista SEMANA / DÍA (calendarjs.Schedule) ────────────────────────────────
-    const construirSchedule = (tipo, eventos, fechaStr) => {
-        const { Schedule } = calendarjs;
-        return Schedule(root, {
-            type: tipo,
-            value: fechaStr,
-            data: eventos,
-            ondblclick: (_self, evento) => {
-                if (!evento) return;
-                const ev = eventosPorGuid[evento.guid] || evento;
-                abrirDetalle(ev);
-            },
-            onbeforecreate: () => false,
-        });
-    };
-
-    const renderSchedule = (tipo, eventos) => {
-        while (root.firstChild) root.removeChild(root.firstChild);
-        root.className = '';
-
-        const fechaStr = `${fechaDia.getFullYear()}-${pad(fechaDia.getMonth()+1)}-${pad(fechaDia.getDate())}`;
-
-        scheduleInst = construirSchedule(tipo, eventos, fechaStr);
-
-        requestAnimationFrame(() => {
-            if (scheduleInst && typeof scheduleInst.render === 'function') {
-                scheduleInst.render();
-            }
-            setTimeout(traducirDiasSchedule, 100);
-        });
-
-        // Single click sobre el evento abre el detalle también
-        if (scheduleClickAbort) scheduleClickAbort.abort();
-        scheduleClickAbort = new AbortController();
-        root.addEventListener('click', (e) => {
-            const el = e.target.closest('.lm-schedule-item');
-            if (!el) return;
-            const guid = el.id;
-            if (!guid) return;
-            const ev = eventosPorGuid[guid];
-            if (ev) abrirDetalle(ev);
-        }, { signal: scheduleClickAbort.signal });
-
-        // Bloquear creación de eventos por drag/click en celdas vacías
-        const bloquearCreacion = (e) => {
-            if (e.target.closest('.lm-schedule-item')) return;
-            const tag = (e.target.tagName || '').toLowerCase();
-            if (tag === 'td' || tag === 'tr' || tag === 'tbody') {
-                e.stopPropagation();
-                e.preventDefault();
-            }
-        };
-        root.addEventListener('mousedown', bloquearCreacion, { signal: scheduleClickAbort.signal, capture: true });
-        root.addEventListener('dragstart', bloquearCreacion, { signal: scheduleClickAbort.signal, capture: true });
-
-        scrollToCurrentHour();
-        setTimeout(traducirDiasSchedule, 300);
     };
 
     // ─── Renderizar según vista ────────────────────────────────────────────────────

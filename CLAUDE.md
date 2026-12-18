@@ -184,6 +184,8 @@ El dashboard permitirá:
     - Eventos extra en el calendario (no citas) con color, que se pueden crear, editar y borrar.
     - La vista elegida del calendario (mes/semana/día) se recuerda y hay leyenda de colores.
 
+- Corrección (2026-12-18, a petición del usuario): la librería calendarjs/lemonade.js (`public/vendor/calendarjs/`) tenía un bug de fechas sin corregir en ninguna versión publicada (getters locales sobre fechas en UTC; confirmado contra `@calendarjs/ce` y su dependencia `@lemonadejs/schedule` v5.2.0, issue abierto componade/calendarjs#1). Se retiró por completo (ya no se usa en el proyecto, ni el JS ni el CSS vendidos en `public/vendor/calendarjs/`) y se sustituyó por una vista Semana propia, JS nativo (`renderSemana()` en `public/js/dashboard/calendario.js`), con el mismo criterio que la vista Día (franja "Todo el día" para eventos de día completo, columnas para solapes, línea/insignia de "hoy", recuerdo de vista, claro/oscuro y uso táctil en móvil).
+
 # FASE 6:
 - Dentro del panel de administración:
     - Gestion del Blog. Con su crud y a cada articulo se le puede subir una imagen y se le puede vincular una categoria (que se pueden administrar, aparte de las creadas por defecto (crea las mas adecuadas))

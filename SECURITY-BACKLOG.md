@@ -1,9 +1,9 @@
 # Security Backlog
 
 - [x] app/Http/Controllers/Install/WizardController.php:306 — `unlink()` sobre ruta que Semgrep marca como potencialmente influida por entrada externa (path traversal, CWE-22; confianza LOW, impacto MEDIUM) (semgrep, 2026-11-29) (descartado: 2026-11-30 — falso positivo. La ruta es `public_path('storage')`, una constante fija del framework, no un valor de `$request` ni de ningún input externo; se usa solo para recrear el symlink de `storage:link` cuando ya existe roto o copiado de otro entorno. No hay forma de que un usuario influya en ese path.)
-- [ ] public/vendor/calendarjs/calendar.min.js:972,976 — ReDoS: RegExp construido con variable (semgrep, 2026-12-17)
-- [ ] public/vendor/calendarjs/calendar.min.js:1003 — ReDoS: RegExp construido con variable (semgrep, 2026-12-17)
-- [ ] public/vendor/calendarjs/calendar.min.js:3608 — sanitización incompleta: `.replace('%', '')` solo reemplaza la primera ocurrencia (semgrep, 2026-12-17)
+- [x] public/vendor/calendarjs/calendar.min.js:972,976 — ReDoS: RegExp construido con variable (semgrep, 2026-12-17) (resuelto: 2026-12-18 — archivo eliminado; vista Semana ya no usa calendarjs/lemonade, ver CLAUDE.md FASE 5)
+- [x] public/vendor/calendarjs/calendar.min.js:1003 — ReDoS: RegExp construido con variable (semgrep, 2026-12-17) (resuelto: 2026-12-18 — archivo eliminado; ver nota anterior)
+- [x] public/vendor/calendarjs/calendar.min.js:3608 — sanitización incompleta: `.replace('%', '')` solo reemplaza la primera ocurrencia (semgrep, 2026-12-17) (resuelto: 2026-12-18 — archivo eliminado; ver nota anterior)
 
 ## composer audit (2026-11-29, resultado real tras Paso 3)
 

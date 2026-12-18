@@ -12,7 +12,6 @@
 @endphp
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('vendor/calendarjs/calendar.min.css') }}">
     <link rel="stylesheet" href="{{ asset('css/dashboard/calendario.css') }}">
     <link rel="stylesheet" href="{{ asset('css/dashboard/citas.css') }}">
 @endpush
@@ -366,8 +365,6 @@
 @endsection
 
 @push('scripts')
-    <script src="{{ asset('vendor/calendarjs/lemonade.min.js') }}"></script>
-    <script src="{{ asset('vendor/calendarjs/calendar.min.js') }}"></script>
     <script src="{{ asset('js/components/modal-citas-afectadas.js') }}"></script>
     <script>
         window.CalendarioConfig = {
