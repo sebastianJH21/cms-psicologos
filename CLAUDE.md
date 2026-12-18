@@ -185,6 +185,7 @@ El dashboard permitirá:
     - La vista elegida del calendario (mes/semana/día) se recuerda y hay leyenda de colores.
 
 - Corrección (2026-12-18, a petición del usuario): la librería calendarjs/lemonade.js (`public/vendor/calendarjs/`) tenía un bug de fechas sin corregir en ninguna versión publicada (getters locales sobre fechas en UTC; confirmado contra `@calendarjs/ce` y su dependencia `@lemonadejs/schedule` v5.2.0, issue abierto componade/calendarjs#1). Se retiró por completo (ya no se usa en el proyecto, ni el JS ni el CSS vendidos en `public/vendor/calendarjs/`) y se sustituyó por una vista Semana propia, JS nativo (`renderSemana()` en `public/js/dashboard/calendario.js`), con el mismo criterio que la vista Día (franja "Todo el día" para eventos de día completo, columnas para solapes, línea/insignia de "hoy", recuerdo de vista, claro/oscuro y uso táctil en móvil).
+- Nota (2026-12-18): las rayas diagonales que antes se veían en la vista Semana (biblioteca calendarjs) venían de su atributo `data-readonly="true"`, que el proyecto marcaba en todas las citas y eventos por igual (no distinguía estado ni bloqueo de disponibilidad) — no era una señal de negocio real. Al quitar esa librería, Mes, Día y Semana comparten ahora una única regla visual: color sólido (el elegido al crear la cita/evento) con texto blanco, vía `.cal-mes-chip` (Mes y franjas "Todo el día") y `.cal-dia-evento` (rejilla de horas, reutilizada tal cual por Día y Semana). No hay rayas en ninguna vista.
 
 # FASE 6:
 - Dentro del panel de administración:

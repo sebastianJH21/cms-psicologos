@@ -248,6 +248,10 @@
         root.appendChild(cuerpo);
     };
 
+    // Regla visual única compartida por Mes/Día/Semana: color sólido (--chip-color,
+    // el elegido al crear la cita/evento) con texto blanco, sin rayas ni estados
+    // especiales. crearChipEvento() la aplica en Mes y en las franjas "Todo el día";
+    // crearEventoDia() (abajo) la aplica en la rejilla de horas de Día y Semana.
     const crearChipEvento = (ev) => {
         const chip = document.createElement('button');
         chip.type = 'button';
