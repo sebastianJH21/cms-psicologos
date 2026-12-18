@@ -333,27 +333,6 @@
     );
 }
 
-.cal-dia-grid__todoeldia {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-    margin: 1rem 1.2rem 0;
-    padding-bottom: 0.8rem;
-    border-bottom: 1px solid var(--color-border);
-}
-
-.cal-dia-grid__todoeldia-label {
-    font-size: 1.1rem;
-    color: var(--color-text-muted);
-    flex-shrink: 0;
-}
-
-.cal-dia-grid__todoeldia .cal-mes-chip {
-    width: auto;
-    max-width: 22rem;
-}
-
 .cal-dia-grid__hora-label {
     position: absolute;
     left: -5.6rem;
@@ -436,7 +415,6 @@
     .cal-dia-evento { padding: 0.25rem 0.4rem; }
     .cal-dia-evento__hora { font-size: 0.95rem; }
     .cal-dia-evento__titulo { font-size: 1.1rem; }
-    .cal-dia-grid__todoeldia { margin: 0.8rem 0.4rem 0; }
 }
 
 /* ── Vista Semana propia (misma rejilla que Día, una columna por día) ───────── */
@@ -474,24 +452,6 @@
     color: var(--color-text-muted);
     text-transform: uppercase;
     letter-spacing: 0.03em;
-}
-
-.cal-semana-grid__todoeldia {
-    padding-bottom: 0.6rem;
-    border-bottom: 1px solid var(--color-border);
-}
-
-.cal-semana-grid__todoeldia-col {
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-    padding: 0 0.3rem;
-    border-left: 1px solid var(--color-border);
-}
-
-.cal-semana-grid__todoeldia-col .cal-mes-chip {
-    font-size: 1rem;
-    padding: 0.2rem 0.4rem;
 }
 
 .cal-semana-grid__columnas {

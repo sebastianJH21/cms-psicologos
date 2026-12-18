@@ -250,8 +250,8 @@
 
     // Regla visual única compartida por Mes/Día/Semana: color sólido (--chip-color,
     // el elegido al crear la cita/evento) con texto blanco, sin rayas ni estados
-    // especiales. crearChipEvento() la aplica en Mes y en las franjas "Todo el día";
-    // crearEventoDia() (abajo) la aplica en la rejilla de horas de Día y Semana.
+    // especiales. crearChipEvento() la aplica en Mes; crearEventoDia() (abajo) la
+    // aplica en la rejilla de horas de Día y Semana.
     const crearChipEvento = (ev) => {
         const chip = document.createElement('button');
         chip.type = 'button';
@@ -320,7 +320,10 @@
         return lista;
     };
 
-    const crearEventoDia = (item) => {
+    // sobreBloque: la cita se dibuja encima de un evento de día completo que ocupa
+    // el mismo día (ver pintarEventos) — un poco más estrecha para que se note que
+    // hay un bloque de color detrás.
+    const crearEventoDia = (item, sobreBloque = false) => {
         const { ev, inicio, fin, col, numColumnas } = item;
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -328,8 +331,9 @@
         btn.style.setProperty('--chip-color', ev.color);
         btn.style.top = `${(inicio / 60) * HOUR_HEIGHT_REM}rem`;
         btn.style.height = `${(Math.max(fin - inicio, 25) / 60) * HOUR_HEIGHT_REM}rem`;
-        btn.style.left = `calc(${col} * (100% / ${numColumnas}))`;
-        btn.style.width = `calc((100% / ${numColumnas}) - 0.3rem)`;
+        const inset = sobreBloque ? 0.5 : 0;
+        btn.style.left = `calc(${col} * (100% / ${numColumnas}) + ${inset}rem)`;
+        btn.style.width = `calc((100% / ${numColumnas}) - 0.3rem - ${inset * 2}rem)`;
 
         const hora = document.createElement('span');
         hora.className = 'cal-dia-evento__hora';
@@ -345,8 +349,21 @@
     };
 
     // Ocurrencia que ocupa el día completo (p. ej. día intermedio de un evento de
-    // varios días): va en la franja "Todo el día", no en la rejilla de horas.
+    // varios días).
     const esTodoElDia = (ev) => ev.start === '00:00' && ev.end === '23:59';
+    // Solo un evento extra (nunca una cita) de día completo se trata como "bloque" de
+    // fondo: se dibuja a todo lo ancho, de 00:00 a 23:59, y las citas/eventos con hora
+    // de ese día se dibujan encima (crearEventoDia con sobreBloque).
+    const esBloqueDiaCompleto = (ev) => ev.tipo === 'evento' && esTodoElDia(ev);
+
+    const pintarEventos = (eventos, contenedor) => {
+        const bloques = eventos.filter(esBloqueDiaCompleto);
+        const normales = eventos.filter((ev) => !esBloqueDiaCompleto(ev));
+        const sobreBloque = bloques.length > 0;
+
+        calcularColumnas(bloques).forEach((item) => contenedor.appendChild(crearEventoDia(item)));
+        calcularColumnas(normales).forEach((item) => contenedor.appendChild(crearEventoDia(item, sobreBloque)));
+    };
 
     const crearLineaAhora = () => {
         const ahora = new Date();
@@ -362,20 +379,6 @@
     const renderDia = (eventos) => {
         while (root.firstChild) root.removeChild(root.firstChild);
         root.className = 'cal-dia-grid';
-
-        const todoDia = eventos.filter(esTodoElDia);
-        const conHora = eventos.filter((ev) => !esTodoElDia(ev));
-
-        if (todoDia.length) {
-            const franja = document.createElement('div');
-            franja.className = 'cal-dia-grid__todoeldia';
-            const label = document.createElement('span');
-            label.className = 'cal-dia-grid__todoeldia-label';
-            label.textContent = 'Todo el día';
-            franja.appendChild(label);
-            todoDia.forEach((ev) => franja.appendChild(crearChipEvento(ev)));
-            root.appendChild(franja);
-        }
 
         const scroll = document.createElement('div');
         scroll.className = 'cal-dia-grid__scroll';
@@ -394,9 +397,7 @@
 
         const capaEventos = document.createElement('div');
         capaEventos.className = 'cal-dia-grid__eventos';
-        calcularColumnas(conHora).forEach((item) => {
-            capaEventos.appendChild(crearEventoDia(item));
-        });
+        pintarEventos(eventos, capaEventos);
 
         if (periodoIncluyeHoy()) {
             capaEventos.appendChild(crearLineaAhora());
@@ -447,11 +448,9 @@
         const hoyStr = fechaStrDe(hoy);
 
         const porDia = {};
-        dias.forEach((d) => { porDia[fechaStrDe(d)] = { todoDia: [], conHora: [] }; });
+        dias.forEach((d) => { porDia[fechaStrDe(d)] = []; });
         eventos.forEach((ev) => {
-            const grupo = porDia[ev.date];
-            if (!grupo) return;
-            (esTodoElDia(ev) ? grupo.todoDia : grupo.conHora).push(ev);
+            if (porDia[ev.date]) porDia[ev.date].push(ev);
         });
 
         // Cabecera: día de la semana + número (resaltado "hoy" igual que en Mes)
@@ -474,21 +473,6 @@
         });
         root.appendChild(cabecera);
 
-        // Franja "Todo el día"
-        const hayTodoDia = dias.some((d) => porDia[fechaStrDe(d)].todoDia.length);
-        if (hayTodoDia) {
-            const fila = document.createElement('div');
-            fila.className = 'cal-semana-grid__fila cal-semana-grid__todoeldia';
-            fila.appendChild(crearHuecoGutter('Todo el día'));
-            dias.forEach((d) => {
-                const col = document.createElement('div');
-                col.className = 'cal-semana-grid__todoeldia-col';
-                porDia[fechaStrDe(d)].todoDia.forEach((ev) => col.appendChild(crearChipEvento(ev)));
-                fila.appendChild(col);
-            });
-            root.appendChild(fila);
-        }
-
         // Rejilla de horas: misma cabecera de horas que Día, una columna por día
         const scroll = document.createElement('div');
         scroll.className = 'cal-dia-grid__scroll';
@@ -510,9 +494,7 @@
         dias.forEach((d) => {
             const col = document.createElement('div');
             col.className = 'cal-semana-grid__col';
-            calcularColumnas(porDia[fechaStrDe(d)].conHora).forEach((item) => {
-                col.appendChild(crearEventoDia(item));
-            });
+            pintarEventos(porDia[fechaStrDe(d)], col);
             if (fechaStrDe(d) === hoyStr) col.appendChild(crearLineaAhora());
             columnas.appendChild(col);
         });
