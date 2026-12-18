@@ -205,6 +205,7 @@
 .cal-mes-grid {
     display: flex;
     flex-direction: column;
+    min-height: 60rem;
 }
 
 .cal-mes-grid__cabecera {
@@ -299,9 +300,10 @@
     padding: 0.2rem 0.4rem;
 }
 
-#calendario-root {
-    min-height: 60rem;
-}
+/* El alto mínimo de 60rem es solo para Mes (ver .cal-mes-grid más arriba): Día y
+   Semana ya fijan su propio alto con el max-height de .cal-dia-grid__scroll, y un
+   min-height aquí dejaba un hueco en blanco debajo de la rejilla cuando esa altura
+   quedaba por debajo de 60rem (p. ej. en móvil). */
 
 /* ── Vista Día propia (grid de horas) ───────────────────────────────────────── */
 .cal-dia-grid {
