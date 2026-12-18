@@ -23,6 +23,8 @@
 
     const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
     const DIAS_CABECERA = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+    // Vista Semana empieza en domingo (ver inicioSemana), así que necesita su propio orden.
+    const DIAS_CABECERA_DOM = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
     // Debe coincidir con el alto de hora usado en calendario.css (.cal-dia-grid__cuerpo)
     const HOUR_HEIGHT_REM = 6;
 
@@ -89,6 +91,20 @@
     const toMinutos = (hhmm) => {
         const [h, m] = hhmm.split(':').map(Number);
         return h * 60 + m;
+    };
+
+    // Semana empieza en domingo. Única fuente de este cálculo: la usan la cabecera,
+    // la petición de eventos y la vista Semana, para que nunca puedan desincronizarse.
+    const inicioSemana = (fecha) => {
+        const d = new Date(fecha);
+        d.setHours(0, 0, 0, 0);
+        d.setDate(d.getDate() - d.getDay());
+        return d;
+    };
+    const finSemana = (fecha) => {
+        const d = inicioSemana(fecha);
+        d.setDate(d.getDate() + 6);
+        return d;
     };
 
     const toDatetimeLocal = (date) => {
@@ -158,11 +174,8 @@
         if (vistaActual === 'month') {
             tituloPeriodo.textContent = `${MESES[mesActual]} ${añoActual}`;
         } else if (vistaActual === 'week') {
-            // CalendarJS dibuja la semana empezando en domingo, así que alineamos aquí.
-            const domingo = new Date(fechaDia);
-            domingo.setDate(domingo.getDate() - domingo.getDay());
-            const sabado = new Date(domingo);
-            sabado.setDate(sabado.getDate() + 6);
+            const domingo = inicioSemana(fechaDia);
+            const sabado = finSemana(fechaDia);
             const opts = { day: 'numeric', month: 'short' };
             tituloPeriodo.textContent = `${domingo.toLocaleDateString('es-ES', opts)} – ${sabado.toLocaleDateString('es-ES', opts)} ${sabado.getFullYear()}`;
         } else {
@@ -283,11 +296,8 @@
             return f.getTime() === h.getTime();
         }
         if (vistaActual === 'week') {
-            const domingo = new Date(fechaDia);
-            domingo.setDate(domingo.getDate() - domingo.getDay());
-            domingo.setHours(0, 0, 0, 0);
-            const sabado = new Date(domingo);
-            sabado.setDate(sabado.getDate() + 6);
+            const domingo = inicioSemana(fechaDia);
+            const sabado = finSemana(fechaDia);
             sabado.setHours(23, 59, 59, 999);
             return h >= domingo && h <= sabado;
         }
@@ -419,53 +429,120 @@
         root.appendChild(scroll);
     };
 
-    // Hora por defecto a la que abrir la rejilla cuando el día mostrado no incluye
-    // la hora actual (horario de trabajo habitual).
+    // Hora por defecto a la que abrir la rejilla cuando el día/semana mostrado no
+    // incluye la hora actual (horario de trabajo habitual).
     const HORA_TRABAJO_DEFECTO = 8;
 
     const scrollToCurrentHour = () => {
-        if (vistaActual === 'day') {
-            const [hora, minutos] = periodoIncluyeHoy()
-                ? [new Date().getHours(), new Date().getMinutes()]
-                : [HORA_TRABAJO_DEFECTO, 0];
-            requestAnimationFrame(() => {
-                const scrollEl = root.querySelector('.cal-dia-grid__scroll');
-                if (!scrollEl) return;
-                const fraccion = (hora * 60 + minutos) / (24 * 60);
-                scrollEl.scrollTop = Math.max(0, scrollEl.scrollHeight * fraccion - scrollEl.clientHeight / 2);
+        if (vistaActual !== 'day' && vistaActual !== 'week') return;
+        const [hora, minutos] = periodoIncluyeHoy()
+            ? [new Date().getHours(), new Date().getMinutes()]
+            : [HORA_TRABAJO_DEFECTO, 0];
+        requestAnimationFrame(() => {
+            const scrollEl = root.querySelector('.cal-dia-grid__scroll');
+            if (!scrollEl) return;
+            const fraccion = (hora * 60 + minutos) / (24 * 60);
+            scrollEl.scrollTop = Math.max(0, scrollEl.scrollHeight * fraccion - scrollEl.clientHeight / 2);
+        });
+    };
+
+    // ─── Vista SEMANA (grid propio, mismo criterio que renderDia) ────────────────
+    const crearHuecoGutter = (texto = '') => {
+        const hueco = document.createElement('span');
+        hueco.className = 'cal-semana-grid__gutter';
+        if (texto) hueco.textContent = texto;
+        return hueco;
+    };
+
+    const fechaStrDe = (d) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+
+    const renderSemana = (eventos) => {
+        scheduleInst = null;
+        while (root.firstChild) root.removeChild(root.firstChild);
+        root.className = 'cal-semana-grid';
+
+        const domingo = inicioSemana(fechaDia);
+        const dias = Array.from({ length: 7 }, (_, i) => {
+            const d = new Date(domingo);
+            d.setDate(d.getDate() + i);
+            return d;
+        });
+        const hoyStr = fechaStrDe(hoy);
+
+        const porDia = {};
+        dias.forEach((d) => { porDia[fechaStrDe(d)] = { todoDia: [], conHora: [] }; });
+        eventos.forEach((ev) => {
+            const grupo = porDia[ev.date];
+            if (!grupo) return;
+            (esTodoElDia(ev) ? grupo.todoDia : grupo.conHora).push(ev);
+        });
+
+        // Cabecera: día de la semana + número (resaltado "hoy" igual que en Mes)
+        const cabecera = document.createElement('div');
+        cabecera.className = 'cal-semana-grid__fila';
+        cabecera.appendChild(crearHuecoGutter());
+        dias.forEach((d) => {
+            const cab = document.createElement('div');
+            cab.className = 'cal-semana-grid__dia-cab';
+            const nombre = document.createElement('span');
+            nombre.className = 'cal-semana-grid__dia-nombre';
+            nombre.textContent = DIAS_CABECERA_DOM[d.getDay()];
+            const num = document.createElement('span');
+            num.className = 'cal-mes-grid__num';
+            if (fechaStrDe(d) === hoyStr) num.classList.add('cal-mes-grid__num--hoy');
+            num.textContent = d.getDate();
+            cab.appendChild(nombre);
+            cab.appendChild(num);
+            cabecera.appendChild(cab);
+        });
+        root.appendChild(cabecera);
+
+        // Franja "Todo el día"
+        const hayTodoDia = dias.some((d) => porDia[fechaStrDe(d)].todoDia.length);
+        if (hayTodoDia) {
+            const fila = document.createElement('div');
+            fila.className = 'cal-semana-grid__fila cal-semana-grid__todoeldia';
+            fila.appendChild(crearHuecoGutter('Todo el día'));
+            dias.forEach((d) => {
+                const col = document.createElement('div');
+                col.className = 'cal-semana-grid__todoeldia-col';
+                porDia[fechaStrDe(d)].todoDia.forEach((ev) => col.appendChild(crearChipEvento(ev)));
+                fila.appendChild(col);
             });
-            return;
+            root.appendChild(fila);
         }
-        if (!periodoIncluyeHoy()) return;
-        setTimeout(() => {
-            const hora = new Date().getHours();
-            const horaStr = `${pad(hora)}:00`;
 
-            const allEls = root.querySelectorAll('*');
-            for (const el of allEls) {
-                if (el.children.length === 0 && el.textContent.trim() === horaStr) {
-                    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
-                    return;
-                }
-            }
+        // Rejilla de horas: misma cabecera de horas que Día, una columna por día
+        const scroll = document.createElement('div');
+        scroll.className = 'cal-dia-grid__scroll';
 
-            const horaBase = 8;
-            const horaFin = 20;
-            const fraccion = Math.max(0, Math.min(1, (hora - horaBase) / (horaFin - horaBase)));
-            const buscarScrollable = (el) => {
-                const s = window.getComputedStyle(el);
-                if ((s.overflowY === 'scroll' || s.overflowY === 'auto') && el.scrollHeight > el.clientHeight + 20) {
-                    return el;
-                }
-                for (const child of el.children) {
-                    const found = buscarScrollable(child);
-                    if (found) return found;
-                }
-                return null;
-            };
-            const scrollable = buscarScrollable(root);
-            if (scrollable) scrollable.scrollTop = scrollable.scrollHeight * fraccion;
-        }, 200);
+        const cuerpo = document.createElement('div');
+        cuerpo.className = 'cal-dia-grid__cuerpo';
+        cuerpo.style.height = `${24 * HOUR_HEIGHT_REM}rem`;
+
+        for (let h = 0; h < 24; h++) {
+            const etiqueta = document.createElement('span');
+            etiqueta.className = 'cal-dia-grid__hora-label';
+            etiqueta.style.top = `${h * HOUR_HEIGHT_REM}rem`;
+            etiqueta.textContent = `${pad(h)}:00`;
+            cuerpo.appendChild(etiqueta);
+        }
+
+        const columnas = document.createElement('div');
+        columnas.className = 'cal-semana-grid__columnas';
+        dias.forEach((d) => {
+            const col = document.createElement('div');
+            col.className = 'cal-semana-grid__col';
+            calcularColumnas(porDia[fechaStrDe(d)].conHora).forEach((item) => {
+                col.appendChild(crearEventoDia(item));
+            });
+            if (fechaStrDe(d) === hoyStr) col.appendChild(crearLineaAhora());
+            columnas.appendChild(col);
+        });
+
+        cuerpo.appendChild(columnas);
+        scroll.appendChild(cuerpo);
+        root.appendChild(scroll);
     };
 
     // ─── Traducir días al español en el DOM del Schedule ─────────────────────────
@@ -560,11 +637,8 @@
             const ultimo = new Date(añoActual, mesActual + 1, 0).getDate();
             end = `${añoActual}-${pad(mesActual + 1)}-${pad(ultimo)}`;
         } else if (vistaActual === 'week') {
-            // CalendarJS dibuja la semana empezando en domingo, así que pedimos ese rango.
-            const domingo = new Date(fechaDia);
-            domingo.setDate(domingo.getDate() - domingo.getDay());
-            const sabado = new Date(domingo);
-            sabado.setDate(sabado.getDate() + 6);
+            const domingo = inicioSemana(fechaDia);
+            const sabado = finSemana(fechaDia);
             start = `${domingo.getFullYear()}-${pad(domingo.getMonth()+1)}-${pad(domingo.getDate())}`;
             end = `${sabado.getFullYear()}-${pad(sabado.getMonth()+1)}-${pad(sabado.getDate())}`;
         } else {
@@ -590,8 +664,9 @@
         } else if (vistaActual === 'day') {
             renderDia(ocurrencias);
             scrollToCurrentHour();
-        } else {
-            renderSchedule(vistaActual, ocurrencias);
+        } else if (vistaActual === 'week') {
+            renderSemana(ocurrencias);
+            scrollToCurrentHour();
         }
     };
 
