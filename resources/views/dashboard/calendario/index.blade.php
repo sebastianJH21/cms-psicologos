@@ -12,7 +12,7 @@
 @endphp
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('css/dashboard/calendario.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/dashboard/calendario.css') }}?v={{ filemtime(public_path('css/dashboard/calendario.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/dashboard/citas.css') }}">
 @endpush
 
@@ -382,5 +382,5 @@
         };
     </script>
     <script src="{{ asset('js/dashboard/calendario-ocurrencias.js') }}" defer></script>
-    <script src="{{ asset('js/dashboard/calendario.js') }}" defer></script>
+    <script src="{{ asset('js/dashboard/calendario.js') }}?v={{ filemtime(public_path('js/dashboard/calendario.js')) }}" defer></script>
 @endpush
