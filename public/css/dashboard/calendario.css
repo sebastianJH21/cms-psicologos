@@ -354,7 +354,9 @@
 
 .cal-dia-grid__cuerpo {
     position: relative;
-    margin: 0 1.2rem 1.2rem 6rem;
+    /* margin-top deja hueco para que la etiqueta "00:00" (centrada con translateY(-50%))
+       no quede recortada por el contenedor con scroll. */
+    margin: 1rem 1.2rem 1.2rem 6rem;
     border-left: 1px solid var(--color-border);
     background-image: repeating-linear-gradient(
         to bottom,
@@ -363,6 +365,27 @@
         transparent 1px,
         transparent 6rem
     );
+}
+
+.cal-dia-grid__todoeldia {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 1rem 1.2rem 0;
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.cal-dia-grid__todoeldia-label {
+    font-size: 1.1rem;
+    color: var(--color-text-muted);
+    flex-shrink: 0;
+}
+
+.cal-dia-grid__todoeldia .cal-mes-chip {
+    width: auto;
+    max-width: 22rem;
 }
 
 .cal-dia-grid__hora-label {
@@ -442,11 +465,12 @@
 
 @media (max-width: 800px) {
     .cal-dia-grid__scroll { max-height: calc(100dvh - 26rem); }
-    .cal-dia-grid__cuerpo { margin: 0 0.4rem 0.8rem 4.2rem; }
+    .cal-dia-grid__cuerpo { margin: 0.8rem 0.4rem 0.8rem 4.2rem; }
     .cal-dia-grid__hora-label { left: -3.8rem; width: 3.4rem; font-size: 1rem; }
     .cal-dia-evento { padding: 0.25rem 0.4rem; }
     .cal-dia-evento__hora { font-size: 0.95rem; }
     .cal-dia-evento__titulo { font-size: 1.1rem; }
+    .cal-dia-grid__todoeldia { margin: 0.8rem 0.4rem 0; }
 }
 
 /* ── Leyenda ─────────────────────────────────────────────────────────────────── */

@@ -355,10 +355,39 @@
         return btn;
     };
 
+    // Ocurrencia que ocupa el día completo (p. ej. día intermedio de un evento de
+    // varios días): va en la franja "Todo el día", no en la rejilla de horas.
+    const esTodoElDia = (ev) => ev.start === '00:00' && ev.end === '23:59';
+
+    const crearLineaAhora = () => {
+        const ahora = new Date();
+        const linea = document.createElement('div');
+        linea.className = 'cal-dia-grid__ahora';
+        linea.style.top = `${((ahora.getHours() * 60 + ahora.getMinutes()) / 60) * HOUR_HEIGHT_REM}rem`;
+        const punto = document.createElement('span');
+        punto.className = 'cal-dia-grid__ahora-punto';
+        linea.appendChild(punto);
+        return linea;
+    };
+
     const renderDia = (eventos) => {
         scheduleInst = null;
         while (root.firstChild) root.removeChild(root.firstChild);
         root.className = 'cal-dia-grid';
+
+        const todoDia = eventos.filter(esTodoElDia);
+        const conHora = eventos.filter((ev) => !esTodoElDia(ev));
+
+        if (todoDia.length) {
+            const franja = document.createElement('div');
+            franja.className = 'cal-dia-grid__todoeldia';
+            const label = document.createElement('span');
+            label.className = 'cal-dia-grid__todoeldia-label';
+            label.textContent = 'Todo el día';
+            franja.appendChild(label);
+            todoDia.forEach((ev) => franja.appendChild(crearChipEvento(ev)));
+            root.appendChild(franja);
+        }
 
         const scroll = document.createElement('div');
         scroll.className = 'cal-dia-grid__scroll';
@@ -377,19 +406,12 @@
 
         const capaEventos = document.createElement('div');
         capaEventos.className = 'cal-dia-grid__eventos';
-        calcularColumnas(eventos).forEach((item) => {
+        calcularColumnas(conHora).forEach((item) => {
             capaEventos.appendChild(crearEventoDia(item));
         });
 
         if (periodoIncluyeHoy()) {
-            const ahora = new Date();
-            const linea = document.createElement('div');
-            linea.className = 'cal-dia-grid__ahora';
-            linea.style.top = `${((ahora.getHours() * 60 + ahora.getMinutes()) / 60) * HOUR_HEIGHT_REM}rem`;
-            const punto = document.createElement('span');
-            punto.className = 'cal-dia-grid__ahora-punto';
-            linea.appendChild(punto);
-            capaEventos.appendChild(linea);
+            capaEventos.appendChild(crearLineaAhora());
         }
 
         cuerpo.appendChild(capaEventos);
@@ -397,22 +419,24 @@
         root.appendChild(scroll);
     };
 
-    const scrollDiaToCurrentHour = () => {
-        requestAnimationFrame(() => {
-            const scrollEl = root.querySelector('.cal-dia-grid__scroll');
-            if (!scrollEl) return;
-            const ahora = new Date();
-            const fraccion = (ahora.getHours() * 60 + ahora.getMinutes()) / (24 * 60);
-            scrollEl.scrollTop = Math.max(0, scrollEl.scrollHeight * fraccion - scrollEl.clientHeight / 2);
-        });
-    };
+    // Hora por defecto a la que abrir la rejilla cuando el día mostrado no incluye
+    // la hora actual (horario de trabajo habitual).
+    const HORA_TRABAJO_DEFECTO = 8;
 
     const scrollToCurrentHour = () => {
-        if (!periodoIncluyeHoy()) return;
         if (vistaActual === 'day') {
-            scrollDiaToCurrentHour();
+            const [hora, minutos] = periodoIncluyeHoy()
+                ? [new Date().getHours(), new Date().getMinutes()]
+                : [HORA_TRABAJO_DEFECTO, 0];
+            requestAnimationFrame(() => {
+                const scrollEl = root.querySelector('.cal-dia-grid__scroll');
+                if (!scrollEl) return;
+                const fraccion = (hora * 60 + minutos) / (24 * 60);
+                scrollEl.scrollTop = Math.max(0, scrollEl.scrollHeight * fraccion - scrollEl.clientHeight / 2);
+            });
             return;
         }
+        if (!periodoIncluyeHoy()) return;
         setTimeout(() => {
             const hora = new Date().getHours();
             const horaStr = `${pad(hora)}:00`;
