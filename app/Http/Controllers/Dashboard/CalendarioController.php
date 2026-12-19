@@ -160,13 +160,13 @@ class CalendarioController extends Controller
     private function citaToEvento(Cita $cita): array
     {
         $colores = [
-            'presencial_confirmada' => '#c98b1e',
-            'presencial_pendiente'  => '#d4a855',
-            'presencial_realizada'  => '#2f8f5f',
+            'presencial_confirmada' => '#ad6500',
+            'presencial_pendiente'  => '#92710c',
+            'presencial_realizada'  => '#2c8458',
             'presencial_no_asistio' => '#b03a2e',
             'online_confirmada'     => '#2f7ea1',
-            'online_pendiente'      => '#5fa8c7',
-            'online_realizada'      => '#2f8f5f',
+            'online_pendiente'      => '#1c73cc',
+            'online_realizada'      => '#2c8458',
             'online_no_asistio'     => '#b03a2e',
             'presencial_por_reprogramar' => '#c0392b',
             'online_por_reprogramar'     => '#c0392b',

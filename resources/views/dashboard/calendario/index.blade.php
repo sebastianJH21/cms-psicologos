@@ -193,12 +193,12 @@
 
     {{-- Leyenda --}}
     <section class="cal-leyenda" aria-label="Leyenda de colores">
-        <span class="cal-leyenda__item"><span class="cal-leyenda__dot" style="background:#c98b1e"></span>Presencial confirmada</span>
+        <span class="cal-leyenda__item"><span class="cal-leyenda__dot" style="background:#ad6500"></span>Presencial confirmada</span>
         <span class="cal-leyenda__item"><span class="cal-leyenda__dot" style="background:#2f7ea1"></span>Online confirmada</span>
-        <span class="cal-leyenda__item"><span class="cal-leyenda__dot" style="background:#2f8f5f"></span>Realizada</span>
+        <span class="cal-leyenda__item"><span class="cal-leyenda__dot" style="background:#2c8458"></span>Realizada</span>
         <span class="cal-leyenda__item"><span class="cal-leyenda__dot" style="background:#b03a2e"></span>No asistió</span>
-        <span class="cal-leyenda__item"><span class="cal-leyenda__dot" style="background:#d4a855"></span>Presencial pendiente</span>
-        <span class="cal-leyenda__item"><span class="cal-leyenda__dot" style="background:#5fa8c7"></span>Online pendiente</span>
+        <span class="cal-leyenda__item"><span class="cal-leyenda__dot" style="background:#92710c"></span>Presencial pendiente</span>
+        <span class="cal-leyenda__item"><span class="cal-leyenda__dot" style="background:#1c73cc"></span>Online pendiente</span>
         <span class="cal-leyenda__item"><span class="cal-leyenda__dot" style="background:#c0392b"></span>Por reprogramar</span>
     </section>
 
