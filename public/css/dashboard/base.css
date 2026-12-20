@@ -347,7 +347,7 @@ ul, ol {
 .btn--icon:hover:not(:disabled) {
     background: var(--color-primary-soft);
     color: var(--color-primary);
-    transform: scale(1.1);
+    box-shadow: inset 0 0 0 0.15rem var(--color-primary);
     text-decoration: none;
 }
 
