@@ -44,6 +44,18 @@
                 <button type="submit" class="btn btn--primary">Crear base de datos y continuar</button>
             </div>
         </form>
+
+        <details class="ayuda-datos">
+            <summary class="ayuda-datos__resumen"><i class="fa-solid fa-circle-question" aria-hidden="true"></i>¿No sabes estos datos? Así los encuentras en un hosting compartido</summary>
+            <x-pasos-numerados>
+                <x-pasos-numerados.item>Entra al panel de tu hosting (normalmente <strong>cPanel</strong> o similar) con el usuario que te dio tu proveedor.</x-pasos-numerados.item>
+                <x-pasos-numerados.item>Busca la sección <strong>"Bases de datos MySQL"</strong> y crea una nueva base de datos si todavía no tienes una para esta web.</x-pasos-numerados.item>
+                <x-pasos-numerados.item>En esa misma sección, crea un <strong>usuario de MySQL</strong> con una contraseña y asígnalo a la base de datos con todos los permisos.</x-pasos-numerados.item>
+                <x-pasos-numerados.item>El <strong>servidor (host)</strong> casi siempre es <code>localhost</code> o <code>127.0.0.1</code> cuando la base de datos está en el mismo hosting que la web.</x-pasos-numerados.item>
+                <x-pasos-numerados.item>El <strong>puerto</strong> habitual de MySQL es <code>3306</code>, salvo que tu proveedor te indique otro.</x-pasos-numerados.item>
+                <x-pasos-numerados.item>Copia el nombre de la base de datos, el usuario y la contraseña exactamente como los creaste y pégalos aquí.</x-pasos-numerados.item>
+            </x-pasos-numerados>
+        </details>
     </section>
 
     @push('scripts')
