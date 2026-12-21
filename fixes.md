@@ -249,3 +249,35 @@ flotante de referencia anclada siempre al borde izquierdo/sobre la línea.
   respaldo con 5 líneas.
 
 ---
+
+## FIX-005 — Sitio sin estilos al revisar por túnel https (ngrok) en local
+
+**Estado:** Implementado y verificado
+
+**Causa raíz** (medida con `curl`, por túnel y por `localhost`, comparando
+esquema de los `<link>`/`<script>`, status y `content-type` de cada asset):
+`AppServiceProvider::boot()` solo fuerza `https` en la generación de URLs
+cuando el entorno no es `local` (`APP_ENV=local` en desarrollo salta esa
+lógica por completo). Al revisar la app por un túnel https (ngrok) sobre
+`php artisan serve`, la conexión real al servidor local es http (el túnel
+la reenvía así); `asset()`/`url()` generaban entonces `http://` aunque el
+navegador hubiera llegado por https. El dominio de ngrok es solo-https, así
+que cada CSS/JS pedido en `http://` recibía un 307 que el navegador bloquea
+como contenido mixto: la página cargaba en HTML plano, sin CSS ni JS.
+Confirmado con una ruta de diagnóstico temporal que ngrok sí envía
+`X-Forwarded-Proto: https`, pero no hay proxies de confianza configurados
+(`trustProxies` no existe en `bootstrap/app.php`) que lo traduzcan.
+
+**Corrección aplicada** (`app/Providers/AppServiceProvider.php`): en el
+`elseif` del entorno `local`, si la petición trae `X-Forwarded-Proto:
+https`, se fuerza el esquema `https` solo para esa petición
+(`URL::forceScheme('https')`), sin tocar `forceRootUrl` ni la rama de
+producción (`!environment('local')`), que queda idéntica.
+
+**Verificación** (curl real por túnel y por `localhost`, antes y después):
+esquema de los `<link>`/`<script>` de `/acceso-psicologa`, `/panel-psicologa`,
+`/` y `/blog` — todos `https` y 200 por el túnel, `http` y 200 sin cambios
+por `localhost`. Suite completa en verde en `modulo/demo` (164) y en
+`develop` (152) tras el cherry-pick. `semgrep --config=auto` sin hallazgos.
+
+---
