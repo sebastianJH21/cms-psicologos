@@ -42,11 +42,13 @@
     };
 
     wrapper.addEventListener('click', (e) => {
-        const link = e.target.closest('.pagination-dash__link');
+        const link = e.target.closest('.paginador__btn');
         if (!link || link.tagName !== 'A') return;
         e.preventDefault();
         cargar(link.href);
     });
+
+    wrapper.addEventListener('paginador:cambio', (e) => cargar(e.detail.url));
 
     form.addEventListener('submit', (e) => {
         e.preventDefault();

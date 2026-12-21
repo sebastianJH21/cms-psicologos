@@ -11,7 +11,6 @@
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/dashboard/citas.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/dashboard/pagination.css') }}">
 @endpush
 
 @section('contenido')

@@ -11,6 +11,7 @@ use App\Models\Setting;
 use App\Services\CitaService;
 use App\Services\PacienteService;
 use App\Support\PaisesTelefono;
+use App\Support\Paginacion;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -71,7 +72,7 @@ class CitaController extends Controller
             $query->pendientesDePago();
         }
 
-        $citas = $query->paginate(15)->withQueryString();
+        $citas = $query->paginate(Paginacion::tamano($request))->withQueryString();
 
         if ($request->ajax()) {
             return response()->json([

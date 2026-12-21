@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Dashboard\Blog\CategoriaRequest;
 use App\Models\CategoriaBlog;
 use App\Services\SlugService;
+use App\Support\Paginacion;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class CategoriaBlogController extends Controller
@@ -15,13 +17,14 @@ class CategoriaBlogController extends Controller
     {
     }
 
-    public function index(): View
+    public function index(Request $request): View
     {
         $categorias = CategoriaBlog::query()
             ->withCount('articulos')
             ->orderBy('orden')
             ->orderBy('nombre')
-            ->paginate(20);
+            ->paginate(Paginacion::tamano($request))
+            ->withQueryString();
 
         return view('dashboard.blog.categorias.index', compact('categorias'));
     }

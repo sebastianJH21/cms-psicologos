@@ -22,6 +22,7 @@
     <link rel="stylesheet" href="{{ asset('css/dashboard/forms.css') }}">
     <link rel="stylesheet" href="{{ asset('css/dashboard/tables.css') }}">
     <link rel="stylesheet" href="{{ asset('css/dashboard/modals.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/dashboard/paginador.css') }}">
     <link rel="stylesheet" href="{{ asset('css/dashboard/configuracion.css') }}">
     <link rel="stylesheet" href="{{ asset('css/dashboard/responsive.css') }}">
     <link rel="stylesheet" href="{{ asset('css/dashboard/dark-theme.css') }}">
@@ -52,6 +53,7 @@
 
     <script src="{{ asset('js/dashboard/sidebar.js') }}" defer></script>
     <script src="{{ asset('js/dashboard/modal.js') }}" defer></script>
+    <script src="{{ asset('js/dashboard/paginador.js') }}" defer></script>
     <script src="{{ asset('js/dashboard/flash.js') }}" defer></script>
     <script src="{{ asset('js/dashboard/theme-toggle.js') }}" defer></script>
     <script>

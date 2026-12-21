@@ -209,7 +209,7 @@
                         </tbody>
                     </table>
                 </div>
-                @include('dashboard.facturacion.partials.paginador', ['id' => 'movimientos'])
+                <x-paginador :cliente="true" id="movimientos" />
             @endif
         </div>
     </div>
@@ -288,7 +288,7 @@
                         </tbody>
                     </table>
                 </div>
-                @include('dashboard.facturacion.partials.paginador', ['id' => 'ingresos'])
+                <x-paginador :cliente="true" id="ingresos" />
             @endif
         </div>
     </div>
@@ -360,7 +360,7 @@
                             </tbody>
                         </table>
                     </div>
-                    @include('dashboard.facturacion.partials.paginador', ['id' => 'gastos'])
+                    <x-paginador :cliente="true" id="gastos" />
                 @endif
             </div>
 

@@ -27,7 +27,7 @@
     <section class="panel">
         <h2 class="panel__title">
             <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
-            Nuevas reservas ({{ $nuevas->count() }})
+            Nuevas reservas ({{ $nuevas->total() }})
         </h2>
 
         @if ($nuevas->isEmpty())
@@ -62,6 +62,7 @@
                     </li>
                 @endforeach
             </ul>
+            <x-paginador :p="$nuevas" />
         @endif
     </section>
 
@@ -69,7 +70,7 @@
         <section class="panel">
             <h2 class="panel__title">
                 <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
-                Anteriores
+                Anteriores ({{ $vistas->total() }})
             </h2>
             <ul class="notif-list">
                 @foreach ($vistas as $cita)
@@ -95,6 +96,7 @@
                     </li>
                 @endforeach
             </ul>
+            <x-paginador :p="$vistas" />
         </section>
     @endif
 @endsection

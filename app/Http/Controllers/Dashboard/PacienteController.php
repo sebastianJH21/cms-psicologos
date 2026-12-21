@@ -8,6 +8,7 @@ use App\Models\Paciente;
 use App\Models\Setting;
 use App\Services\PacienteService;
 use App\Support\PaisesTelefono;
+use App\Support\Paginacion;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -36,7 +37,7 @@ class PacienteController extends Controller
             $query->onlyTrashed();
         }
 
-        $pacientes = $query->orderBy('nombre')->orderBy('apellidos')->paginate(15)->withQueryString();
+        $pacientes = $query->orderBy('nombre')->orderBy('apellidos')->paginate(Paginacion::tamano($request))->withQueryString();
 
         if ($request->ajax()) {
             return response()->json([
@@ -149,12 +150,13 @@ class PacienteController extends Controller
             ->with('success', 'Paciente restaurado.');
     }
 
-    public function citas(Paciente $paciente)
+    public function citas(Request $request, Paciente $paciente)
     {
         $citas = $paciente->citas()
             ->withTrashed()
             ->orderBy('fecha_inicio', 'desc')
-            ->paginate(20);
+            ->paginate(Paginacion::tamano($request))
+            ->withQueryString();
 
         return view('dashboard.pacientes.citas', [
             'paciente' => $paciente,

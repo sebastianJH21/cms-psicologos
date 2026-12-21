@@ -97,5 +97,5 @@
         </table>
     </div>
 
-    {{ $citas->links() }}
+    <x-paginador :p="$citas" :ajax="true" />
 @endif

@@ -49,6 +49,6 @@
             </table>
         </div>
 
-        {{ $historias->links() }}
+        <x-paginador :p="$historias" :ajax="true" />
     </div>
 @endif

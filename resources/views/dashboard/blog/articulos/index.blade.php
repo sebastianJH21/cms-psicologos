@@ -13,7 +13,6 @@
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/dashboard/blog.css') }}">
     <link rel="stylesheet" href="{{ asset('css/dashboard/frases.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/dashboard/pagination.css') }}">
 @endpush
 
 @section('contenido')

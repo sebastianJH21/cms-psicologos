@@ -92,5 +92,5 @@
         </table>
     </div>
 
-    {{ $pacientes->links() }}
+    <x-paginador :p="$pacientes" :ajax="true" />
 @endif

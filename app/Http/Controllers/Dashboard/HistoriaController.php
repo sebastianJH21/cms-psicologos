@@ -8,6 +8,7 @@ use App\Models\Historia;
 use App\Models\HistoriaArchivo;
 use App\Models\Paciente;
 use App\Services\ImagenOptimizer;
+use App\Support\Paginacion;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\Response;
@@ -30,7 +31,7 @@ class HistoriaController extends Controller
             });
         }
 
-        $historias = $query->paginate(15)->withQueryString();
+        $historias = $query->paginate(Paginacion::tamano($request))->withQueryString();
 
         if ($request->ajax()) {
             return response()->json([
@@ -41,12 +42,13 @@ class HistoriaController extends Controller
         return view('dashboard.historias.index', compact('historias'));
     }
 
-    public function index(Paciente $paciente)
+    public function index(Request $request, Paciente $paciente)
     {
         $historias = $paciente->historias()
             ->withCount('archivos')
             ->orderBy('fecha_sesion', 'desc')
-            ->paginate(10);
+            ->paginate(Paginacion::tamano($request))
+            ->withQueryString();
 
         return view('dashboard.pacientes.historias.index', compact('paciente', 'historias'));
     }

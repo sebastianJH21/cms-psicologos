@@ -465,3 +465,17 @@ Rama `upgrade/laravel-13` (desde `fixes`). Respaldo de BD en `C:\xampp\htdocs\ba
 **Versiones finales:** Laravel 13.44.1 · PHP suelo `^8.3` (objetivo 8.4.26, sin forzar 8.5) · `laravel/tinker` ^3.0 · symfony/* ^8.2.0 · `composer audit` con 0 avisos.
 
 **Backlog de seguridad:** el único hallazgo pendiente (`WizardController.php:306`) se triagió el 2026-11-30 y se cerró como falso positivo (ruta constante `public_path('storage')`, no influida por entrada externa) — ver `SECURITY-BACKLOG.md`.
+
+---
+
+## [x] Estandarización de la paginación del panel *(nueva, añadida y completada 2026-12-21; detalle en `specs/panel.md`, rama `modulo/panel`)*
+
+Componente único `<x-paginador>` ("Mostrando X–Y de Z" + selector 10/25/50 + paginador numérico) sustituye al antiguo paginador numérico centrado (`vendor/pagination/dashboard.blade.php`, ya sin uso) en todas las listas que pueden crecer.
+
+- [x] Componente `resources/views/components/paginador.blade.php` + `App\Support\Paginacion` (lista blanca 10/25/50, 10 por defecto) + `paginador.css`/`paginador.js` globales.
+- [x] Aplicado con filtros/orden conservados: Citas, Pacientes (listado, papelera, citas e historias por paciente), Historias (general y por paciente), Blog Artículos, Blog Categorías, Notificaciones, Buscador (una página por sección).
+- [x] Facturación migrada al mismo componente en modo cliente (`:cliente="true"`, reutiliza `crearPaginadorCliente`); se eliminaron el partial y el CSS/JS propios que tenía antes.
+- [x] Excluidas (documentado en `specs/panel.md`): FAQ, Servicios, Especialidades, Planes y precios (reordenables por arrastre); Ayuda, Perfil privado, Configuración general, Email y notificaciones, Redes sociales, WhatsApp (no son listados).
+- [x] **Bug encontrado y corregido durante la verificación en navegador real:** el selector de tamaño perdía su listener tras la primera navegación por AJAX (Citas/Pacientes/Historias/Blog Artículos), porque se enganchaba por elemento al cargar la página en vez de por delegación. Corregido en `paginador.js` (delegación en `document`); verificado en navegador antes y después del fix.
+- [x] Tests: `tests/Feature/Panel/PaginacionTest.php` (12 pruebas: página 2 con filtros, cambio de tamaño, tamaño fuera de lista blanca, una sola página sin botones, AJAX). Suite completa: **164/164 tests en verde**. `semgrep --config=auto` sobre los controladores tocados: 0 hallazgos.
+- [x] Verificado en navegador real (entorno aislado, SQLite temporal, sin tocar la BD de desarrollo ni la demo): 390px y 1280px, claro y oscuro, sin desborde horizontal (`scrollWidth == clientWidth`), `aria-current="page"` en la página activa, `<nav aria-label="Paginación">`.

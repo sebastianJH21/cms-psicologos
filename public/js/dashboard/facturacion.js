@@ -23,126 +23,6 @@
         return div;
     };
 
-    /* =========================================================
-       PAGINADOR genérico (cliente): oculta/muestra filas ya
-       renderizadas por el servidor, sin peticiones adicionales.
-       ========================================================= */
-    const crearPaginador = (id, tamanoInicial = 10) => {
-        const envoltorio = document.querySelector(`[data-tabla-wrapper="${id}"]`);
-        const pie = document.querySelector(`[data-paginar-pie="${id}"]`);
-        if (!envoltorio || !pie) return null;
-
-        const filas = Array.from(envoltorio.querySelectorAll('tbody tr'));
-        const info = pie.querySelector('[data-paginar-info]');
-        const nav = pie.querySelector('[data-paginar-nav]');
-        const selectorTamano = pie.querySelector('[data-paginar-tamano]');
-
-        let tamanoPagina = tamanoInicial;
-        let paginaActual = 1;
-        let predicado = () => true;
-
-        const crearBoton = (etiqueta, { activo, deshabilitado, icono, onClick } = {}) => {
-            const boton = document.createElement('button');
-            boton.type = 'button';
-            boton.className = 'factu-pager__btn' + (activo ? ' is-active' : '');
-            boton.disabled = Boolean(deshabilitado);
-
-            if (icono) {
-                const i = document.createElement('i');
-                i.className = icono;
-                i.setAttribute('aria-hidden', 'true');
-                boton.appendChild(i);
-                boton.setAttribute('aria-label', etiqueta);
-            } else {
-                boton.textContent = etiqueta;
-            }
-
-            if (onClick && !deshabilitado) {
-                boton.addEventListener('click', onClick);
-            }
-
-            return boton;
-        };
-
-        const render = () => {
-            const activas = filas.filter(predicado);
-            const total = activas.length;
-            const totalPaginas = Math.max(1, Math.ceil(total / tamanoPagina));
-            paginaActual = Math.min(Math.max(paginaActual, 1), totalPaginas);
-
-            filas.forEach((fila) => { fila.hidden = true; });
-
-            const inicio = (paginaActual - 1) * tamanoPagina;
-            activas.slice(inicio, inicio + tamanoPagina).forEach((fila) => { fila.hidden = false; });
-
-            if (info) {
-                info.textContent = total === 0
-                    ? 'Sin resultados'
-                    : `Mostrando ${inicio + 1}–${Math.min(inicio + tamanoPagina, total)} de ${total}`;
-            }
-
-            if (nav) {
-                nav.replaceChildren();
-
-                if (totalPaginas > 1) {
-                    nav.appendChild(crearBoton('Anterior', {
-                        icono: 'fa-solid fa-chevron-left',
-                        deshabilitado: paginaActual === 1,
-                        onClick: () => { paginaActual--; render(); },
-                    }));
-
-                    const numeros = [];
-                    for (let p = 1; p <= totalPaginas; p++) {
-                        if (p === 1 || p === totalPaginas || Math.abs(p - paginaActual) <= 1) {
-                            numeros.push(p);
-                        } else if (numeros.at(-1) !== '…') {
-                            numeros.push('…');
-                        }
-                    }
-
-                    numeros.forEach((n) => {
-                        if (n === '…') {
-                            const puntos = document.createElement('span');
-                            puntos.className = 'factu-pager__ellipsis';
-                            puntos.textContent = '…';
-                            nav.appendChild(puntos);
-                        } else {
-                            nav.appendChild(crearBoton(String(n), {
-                                activo: n === paginaActual,
-                                onClick: () => { paginaActual = n; render(); },
-                            }));
-                        }
-                    });
-
-                    nav.appendChild(crearBoton('Siguiente', {
-                        icono: 'fa-solid fa-chevron-right',
-                        deshabilitado: paginaActual === totalPaginas,
-                        onClick: () => { paginaActual++; render(); },
-                    }));
-                }
-            }
-        };
-
-        if (selectorTamano) {
-            selectorTamano.value = String(tamanoPagina);
-            selectorTamano.addEventListener('change', () => {
-                tamanoPagina = parseInt(selectorTamano.value, 10) || 10;
-                paginaActual = 1;
-                render();
-            });
-        }
-
-        render();
-
-        return {
-            setFiltro(nuevoPredicado) {
-                predicado = nuevoPredicado;
-                paginaActual = 1;
-                render();
-            },
-        };
-    };
-
     const renderStat = (contenedor, items) => {
         if (!contenedor) return;
         contenedor.replaceChildren();
@@ -584,9 +464,9 @@
         actualizarChartTendencia('6');
 
         /* ---------- Paginación de tablas ---------- */
-        const paginadorMovimientos = crearPaginador('movimientos');
-        crearPaginador('ingresos');
-        crearPaginador('gastos');
+        const paginadorMovimientos = window.crearPaginadorCliente('movimientos');
+        window.crearPaginadorCliente('ingresos');
+        window.crearPaginadorCliente('gastos');
 
         /* ---------- Filtro de "Últimos movimientos" ---------- */
         const segMovimientos = document.querySelector('[data-seg-movimientos]');

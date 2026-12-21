@@ -8,6 +8,7 @@ use App\Models\Articulo;
 use App\Models\CategoriaBlog;
 use App\Services\ImagenOptimizer;
 use App\Services\SlugService;
+use App\Support\Paginacion;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -43,7 +44,7 @@ class ArticuloController extends Controller
             });
         }
 
-        $articulos = $query->paginate(15)->withQueryString();
+        $articulos = $query->paginate(Paginacion::tamano($request))->withQueryString();
 
         if ($request->ajax()) {
             return response()->json([

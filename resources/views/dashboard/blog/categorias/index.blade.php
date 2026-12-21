@@ -84,7 +84,7 @@
             </div>
 
             <nav class="pagination" aria-label="Paginación">
-                {{ $categorias->links() }}
+                <x-paginador :p="$categorias" />
             </nav>
         @endif
     </section>

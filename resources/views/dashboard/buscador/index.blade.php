@@ -52,7 +52,7 @@
             <section class="panel">
                 <h2 class="panel__title">
                     <i class="fa-solid fa-users" aria-hidden="true"></i>
-                    Pacientes ({{ $resultados['pacientes']->count() }})
+                    Pacientes ({{ $resultados['pacientes']->total() }})
                 </h2>
                 <ul class="search-list">
                     @foreach ($resultados['pacientes'] as $paciente)
@@ -75,6 +75,7 @@
                         </li>
                     @endforeach
                 </ul>
+                <x-paginador :p="$resultados['pacientes']" />
             </section>
         @endif
 
@@ -82,7 +83,7 @@
             <section class="panel">
                 <h2 class="panel__title">
                     <i class="fa-solid fa-calendar-check" aria-hidden="true"></i>
-                    Citas ({{ $resultados['citas']->count() }})
+                    Citas ({{ $resultados['citas']->total() }})
                 </h2>
                 <ul class="search-list">
                     @foreach ($resultados['citas'] as $cita)
@@ -108,6 +109,7 @@
                         </li>
                     @endforeach
                 </ul>
+                <x-paginador :p="$resultados['citas']" />
             </section>
         @endif
 
@@ -115,7 +117,7 @@
             <section class="panel">
                 <h2 class="panel__title">
                     <i class="fa-solid fa-folder-open" aria-hidden="true"></i>
-                    Historias clínicas ({{ $resultados['historias']->count() }})
+                    Historias clínicas ({{ $resultados['historias']->total() }})
                 </h2>
                 <ul class="search-list">
                     @foreach ($resultados['historias'] as $historia)
@@ -137,6 +139,7 @@
                         </li>
                     @endforeach
                 </ul>
+                <x-paginador :p="$resultados['historias']" />
             </section>
         @endif
 
@@ -144,7 +147,7 @@
             <section class="panel">
                 <h2 class="panel__title">
                     <i class="fa-solid fa-newspaper" aria-hidden="true"></i>
-                    Artículos del blog ({{ $resultados['articulos']->count() }})
+                    Artículos del blog ({{ $resultados['articulos']->total() }})
                 </h2>
                 <ul class="search-list">
                     @foreach ($resultados['articulos'] as $articulo)
@@ -168,6 +171,7 @@
                         </li>
                     @endforeach
                 </ul>
+                <x-paginador :p="$resultados['articulos']" />
             </section>
         @endif
 
@@ -175,7 +179,7 @@
             <section class="panel">
                 <h2 class="panel__title">
                     <i class="fa-solid fa-circle-question" aria-hidden="true"></i>
-                    Preguntas frecuentes ({{ $resultados['faqs']->count() }})
+                    Preguntas frecuentes ({{ $resultados['faqs']->total() }})
                 </h2>
                 <ul class="search-list">
                     @foreach ($resultados['faqs'] as $faq)
@@ -191,6 +195,7 @@
                         </li>
                     @endforeach
                 </ul>
+                <x-paginador :p="$resultados['faqs']" />
             </section>
         @endif
     @endif

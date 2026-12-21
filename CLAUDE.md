@@ -401,6 +401,57 @@ El dashboard permitirá:
   entre la insignia y los puntos/segmentos de la línea) a 360/390/768/1280px,
   claro/oscuro, con datos en cero, 6 meses y 12 meses completos.
 
+### Paginación del panel (2026-12-21, a petición del usuario)
+
+- Toda lista del panel que pueda crecer usa el componente `<x-paginador>`
+  (`resources/views/components/paginador.blade.php`), con su CSS y JS
+  únicos en `public/css/dashboard/paginador.css` y `public/js/dashboard/paginador.js`
+  (cargados globalmente desde `layout.blade.php`). Nunca copiar su marcado
+  a una vista nueva.
+    - `<x-paginador :p="$paginator" />` — modo servidor normal: pasa un
+      `LengthAwarePaginator`. Usa `App\Support\Paginacion::tamano($request)`
+      en el controlador (lista blanca 10/25/50, 10 por defecto, parámetro
+      `por_pagina`) y `->paginate($tamano)->withQueryString()` para conservar
+      filtros/búsqueda/orden.
+    - `:ajax="true"` además, cuando la vista ya tiene su propio flujo de
+      filtros por AJAX (patrón `wrapper` + `cargar(url)`: Citas, Pacientes,
+      Historias, Blog Artículos). El componente marca el contenedor con
+      `data-paginador-ajax`; `paginador.js` entonces dispara un
+      `CustomEvent('paginador:cambio', {detail:{url}})` en vez de navegar,
+      y cada página añade `wrapper.addEventListener('paginador:cambio', (e) => cargar(e.detail.url))`
+      junto a su listener de clic existente.
+    - `:cliente="true" id="algo"` — modo cliente: para listas ya acotadas y
+      heterogéneas que el servidor renderiza completas en una sola tabla
+      (Facturación: movimientos/ingresos/gastos del mes). Usa
+      `window.crearPaginadorCliente(id)`, que pagina ocultando/mostrando
+      `<tr>` ya en el DOM, sin petición al servidor.
+  - Con una sola página (`total() > 0` y `!hasPages()`) se muestra el
+    contador y el selector de tamaño, pero no los botones de número.
+    Con `total() === 0` el componente no renderiza nada (el empty state de
+    la propia tabla ya lo comunica).
+  - `paginador.js` engancha el `change` del selector de tamaño por
+    **delegación en `document`**, no por listener directo: las listas con
+    AJAX reemplazan el nodo del paginador en cada página, así que un
+    listener atado al elemento original se perdía tras la primera
+    navegación por AJAX (bug encontrado y corregido durante esta tarea,
+    verificado en navegador real antes y después del fix). Cualquier nuevo
+    modo o atributo del componente debe seguir enganchándose por
+    delegación, no por `querySelectorAll(...).forEach(...)` al cargar la
+    página.
+  - Aplicado a: Citas, Pacientes (listado y citas/historias por paciente),
+    Historias (general y por paciente), Blog Artículos, Blog Categorías,
+    Notificaciones (nuevas/anteriores, cada una con su propio nombre de
+    página `pagina_nuevas`/`pagina_vistas`), Buscador (una página por
+    sección: `pagina_pacientes`/`pagina_citas`/`pagina_historias`/
+    `pagina_articulos`/`pagina_faqs`, con un `por_pagina` global).
+  - Excluidas: FAQ, Servicios, Especialidades (Terapias) y Planes y precios
+    (se reordenan arrastrando — paginar rompería el drag-and-drop); las
+    tablas mensuales de Facturación quedan en modo cliente por ser
+    heterogéneas (mezclan `Cita` e `IngresoManual`/`Gasto`) y acotadas a un
+    mes, no por una limitación del componente; Ayuda, Perfil privado,
+    Configuración general, Email y notificaciones, Redes sociales y
+    plantillas de WhatsApp no son listados paginables.
+
 
 ---
 

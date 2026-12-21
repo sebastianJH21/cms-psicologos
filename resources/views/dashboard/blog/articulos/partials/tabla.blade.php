@@ -81,5 +81,5 @@
         </table>
     </div>
 
-    {{ $articulos->links() }}
+    <x-paginador :p="$articulos" :ajax="true" />
 @endif

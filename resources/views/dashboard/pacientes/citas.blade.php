@@ -14,7 +14,6 @@
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/dashboard/pacientes.css') }}">
     <link rel="stylesheet" href="{{ asset('css/dashboard/citas.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/dashboard/pagination.css') }}">
 @endpush
 
 @section('contenido')
@@ -91,7 +90,7 @@
             </div>
 
             <nav class="pagination" aria-label="Paginación">
-                {{ $citas->links() }}
+                <x-paginador :p="$citas" />
             </nav>
         @endif
     </section>
