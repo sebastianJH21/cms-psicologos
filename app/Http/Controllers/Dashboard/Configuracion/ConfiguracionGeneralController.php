@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Dashboard\Configuracion;
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
 use App\Support\PaisesTelefono;
+use App\Support\ZonasHorarias;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -23,7 +24,10 @@ class ConfiguracionGeneralController extends Controller
         $prefijos = PaisesTelefono::opciones();
         $prefijoActual = Setting::get('telefono.prefijo_pais_defecto', PaisesTelefono::PREFIJO_DEFECTO);
 
-        return view('dashboard.configuracion.general.edit', compact('features', 'prefijos', 'prefijoActual'));
+        $zonasHorarias = ZonasHorarias::opciones();
+        $zonaHorariaActual = Setting::get('general.zona_horaria', ZonasHorarias::DEFECTO);
+
+        return view('dashboard.configuracion.general.edit', compact('features', 'prefijos', 'prefijoActual', 'zonasHorarias', 'zonaHorariaActual'));
     }
 
     public function guardarPrefijo(Request $request)
@@ -33,6 +37,17 @@ class ConfiguracionGeneralController extends Controller
         ]);
 
         Setting::set('telefono.prefijo_pais_defecto', $validated['prefijo'], 'telefono');
+
+        return response()->json(['ok' => true]);
+    }
+
+    public function guardarZonaHoraria(Request $request)
+    {
+        $validated = $request->validate([
+            'zona_horaria' => ['required', Rule::in(array_keys(ZonasHorarias::opciones()))],
+        ]);
+
+        Setting::set('general.zona_horaria', $validated['zona_horaria'], 'general');
 
         return response()->json(['ok' => true]);
     }

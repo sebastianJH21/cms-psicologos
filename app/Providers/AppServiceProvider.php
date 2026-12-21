@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Models\Setting;
 use App\Services\ThemeManager;
+use App\Support\ZonasHorarias;
 use App\View\Composers\HeaderComposer;
 use App\View\Composers\PublicLayoutComposer;
 use App\View\Composers\SidebarComposer;
@@ -29,6 +31,12 @@ class AppServiceProvider extends ServiceProvider
                     URL::forceScheme('https');
                 }
             }
+        }
+
+        $zonaHoraria = Setting::get('general.zona_horaria', ZonasHorarias::DEFECTO);
+        if (ZonasHorarias::esValida($zonaHoraria)) {
+            config(['app.timezone' => $zonaHoraria]);
+            date_default_timezone_set($zonaHoraria);
         }
 
         View::composer('dashboard.partials.sidebar', SidebarComposer::class);
