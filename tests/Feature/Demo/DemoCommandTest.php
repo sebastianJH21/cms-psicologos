@@ -6,6 +6,7 @@ use App\Models\Cita;
 use App\Models\Paciente;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class DemoCommandTest extends TestCase
@@ -13,6 +14,12 @@ class DemoCommandTest extends TestCase
     use RefreshDatabase;
 
     private const PASSWORD = 'DemoClave2026';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Storage::fake('public');
+    }
 
     public function test_se_niega_sin_app_demo_true(): void
     {

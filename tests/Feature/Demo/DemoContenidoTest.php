@@ -6,6 +6,7 @@ use App\Models\Cita;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class DemoContenidoTest extends TestCase
@@ -15,6 +16,7 @@ class DemoContenidoTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        Storage::fake('public');
         config(['app.demo' => true]);
         Artisan::call('demo:cargar', ['--password' => 'DemoClave2026']);
     }
