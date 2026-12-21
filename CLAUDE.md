@@ -413,6 +413,8 @@ El dashboard permitirá:
 - Base de datos MySQL / MariaDB
 - Aplicación web monolitica con la arquitectura de Laravel
 
+**PHP para desarrollar y correr la suite (2026-12-21):** objetivo de producción y de Composer (`config.platform.php` en `composer.json`) es **PHP 8.4.26**. En esta máquina de desarrollo hay dos instalaciones de PHP: la de Laragon (`C:\laragon\bin\php\php-8.4.26-...\php.exe`, la que está en el `PATH` y la que usa `php artisan test`/`php artisan serve`) y la de XAMPP (`C:\xampp\php\php.exe`, PHP 8.5, con `mbstring` compilado sin `mbregex` — hace fallar la suite antes de ejecutar ningún test, con o sin cambios de código). Usa siempre el PHP del `PATH` (Laragon); no invoques el `php.exe` de XAMPP para nada de este proyecto. `composer.json` declara `ext-mbstring` en `require` para que esto falle rápido y explícito en cualquier entorno que no lo tenga.
+
 ---
 
 ## Preferencias generales:
