@@ -98,4 +98,34 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
     }
+
+    const zonaWrap = document.getElementById('zona-horaria-defecto');
+    const zonaSelect = document.getElementById('zona_horaria');
+    const zonaStatus = document.getElementById('zona-horaria-defecto-status');
+    if (zonaWrap && zonaSelect) {
+        zonaSelect.addEventListener('change', () => {
+            setStatus(zonaStatus, 'loading', '');
+            fetch(zonaWrap.dataset.url, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                    'Accept': 'application/json',
+                },
+                body: JSON.stringify({ zona_horaria: zonaSelect.value }),
+            })
+            .then(res => {
+                if (!res.ok) throw new Error('Error del servidor');
+                return res.json();
+            })
+            .then(() => {
+                setStatus(zonaStatus, 'ok', 'Guardado');
+                clearAfter(zonaStatus, 2000);
+            })
+            .catch(() => {
+                setStatus(zonaStatus, 'error', 'No se pudo guardar');
+                clearAfter(zonaStatus, 3000);
+            });
+        });
+    }
 });

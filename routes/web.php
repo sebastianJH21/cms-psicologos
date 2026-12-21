@@ -188,6 +188,7 @@ Route::middleware('installed')->group(function () {
             Route::put('general', [ConfiguracionGeneralController::class, 'update'])->name('general.update');
             Route::patch('general/feature', [ConfiguracionGeneralController::class, 'toggleFeature'])->name('general.feature.toggle');
             Route::patch('general/prefijo', [ConfiguracionGeneralController::class, 'guardarPrefijo'])->name('general.prefijo');
+            Route::patch('general/zona-horaria', [ConfiguracionGeneralController::class, 'guardarZonaHoraria'])->name('general.zona-horaria');
 
             Route::get('redes-sociales', [RedesSocialesController::class, 'edit'])->name('redes-sociales.edit');
             Route::put('redes-sociales', [RedesSocialesController::class, 'update'])->name('redes-sociales.update');

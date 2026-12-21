@@ -365,6 +365,8 @@ El dashboard permitirá:
     - README propio del proyecto (instalación, despliegue y cómo crear un tema).
     - Limitar la previsualización de temas (`?preview_theme`) a la psicóloga con sesión iniciada.
 
+**Corrección (2026-12-21):** la zona horaria ya no es la `Europe/Madrid` fija que pedía el punto de arriba — FIX-002 la cambió a `America/Bogota` para esta instalación, y ahora es **configurable por instalación** (Configuración → General → Zona horaria, `Setting` `general.zona_horaria`, aplicada en `AppServiceProvider::boot()`), con `America/Bogota` como valor por defecto si no se ha elegido ninguna.
+
 ### Módulo de Facturación (no estaba en las fases originales; añadido al panel)
 
 - Corrección (2026-12-20/21, a petición del usuario): en móvil, `.factu-tabs`

@@ -90,4 +90,22 @@
             <span class="feature-item__status" id="prefijo-pais-defecto-status" aria-live="polite"></span>
         </div>
     </section>
+
+    <section class="panel">
+        <h2 class="panel__title">
+            <i class="fa-solid fa-clock" aria-hidden="true"></i>
+            Zona horaria
+        </h2>
+        <p class="panel__desc">Zona horaria usada para citas, disponibilidad y facturación.</p>
+
+        <div class="form-field" id="zona-horaria-defecto" data-url="{{ route('dashboard.configuracion.general.zona-horaria') }}">
+            <label for="zona_horaria">Zona horaria</label>
+            <select id="zona_horaria" name="zona_horaria">
+                @foreach ($zonasHorarias as $valor => $etiqueta)
+                    <option value="{{ $valor }}" {{ $zonaHorariaActual === $valor ? 'selected' : '' }}>{{ $etiqueta }}</option>
+                @endforeach
+            </select>
+            <span class="feature-item__status" id="zona-horaria-defecto-status" aria-live="polite"></span>
+        </div>
+    </section>
 @endsection
