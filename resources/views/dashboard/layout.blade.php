@@ -3,6 +3,7 @@
     $authUser = auth()->user();
     $themeMode = $authUser->theme_preference ?? 'light';
     $primaryColor = $authUser->primary_color ?? '#2c4a7e';
+    $hoverIcono = \App\Support\ColorContraste::hoverBtnIcon($primaryColor, $themeMode === 'dark');
 @endphp
 <html lang="es" data-theme="{{ $themeMode }}" data-primary-color="{{ $primaryColor }}">
 <head>
@@ -25,7 +26,7 @@
     <link rel="stylesheet" href="{{ asset('css/dashboard/responsive.css') }}">
     <link rel="stylesheet" href="{{ asset('css/dashboard/dark-theme.css') }}">
     <link rel="stylesheet" href="{{ asset('css/wysiwyg.css') }}">
-    <style>:root { --color-primary: {{ $primaryColor }}; --color-primary-dark: {{ $primaryColor }}; --color-primary-soft: {{ $primaryColor }}1a; --color-accent: {{ $primaryColor }}; }</style>
+    <style>:root { --color-primary: {{ $primaryColor }}; --color-primary-dark: {{ $primaryColor }}; --color-primary-soft: {{ $primaryColor }}1a; --color-accent: {{ $primaryColor }}; --btn-icon-hover-bg: {{ $hoverIcono['bg'] }}; --btn-icon-hover-fg: {{ $hoverIcono['fg'] }}; --btn-icon-hover-ring: {{ $hoverIcono['ring'] }}; }</style>
     @stack('styles')
 </head>
 <body class="dashboard">
