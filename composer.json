@@ -1,9 +1,9 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "agendercms/agendercms",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
-    "keywords": ["laravel", "framework"],
+    "description": "CMS para psicólogas independientes: web pública administrable, reservas de citas, pacientes e historias clínicas.",
+    "keywords": ["laravel", "cms", "psicologia", "citas"],
     "license": "MIT",
     "require": {
         "php": "^8.3",

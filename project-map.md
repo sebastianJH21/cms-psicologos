@@ -1,6 +1,6 @@
 # Mapa del proyecto — AgenderCMS
 
-Estado de todas las fases y tareas. Las tareas generales vienen de [CLAUDE.md](CLAUDE.md) y su detalle (IDs `F{fase}.{tarea}.{subtarea}`) de [plan-implementacion.md](plan-implementacion.md).
+Estado de todas las fases y tareas. Las tareas generales vienen de [CLAUDE.md](CLAUDE.md) y su detalle (IDs `F{fase}.{tarea}.{subtarea}`) de [plan-implementacion.md](plan-implementacion.md). Ramas por módulo en [MODULOS.md](MODULOS.md).
 
 **Leyenda**
 
@@ -58,11 +58,12 @@ _Última actualización: 2026-10-08 (IMP-002: panel de Facturación con pestaña
 
 ### Tareas abiertas
 
-| ID | Tarea | Acción que se propone |
+| ID | Tarea | Estado |
 |---|---|---|
-| F1.9 | El asistente no recoge horarios ni disponibilidad | Añadir un paso o quitar el requisito de CLAUDE.md |
-| — | `database/seeders/DatabaseSeeder.php` sigue siendo la plantilla de Laravel: crea un `User` con los campos `name`/`email` (no existen en nuestra tabla `users`, que usa `nombre`/`apellidos`/`telefono`) y no llama a `CategoriasBlogSeeder` ni a `DemoDataSeeder`. `php artisan db:seed` (sin `--class`) fallaría. Encontrado al arreglar `UserFactory` para los tests de F19.3; no se ha tocado por estar fuera del alcance de la Fase 19 | Reescribir `DatabaseSeeder::run()` en una fase futura para que use los campos reales y encadene `CategoriasBlogSeeder` (y opcionalmente `DemoDataSeeder` solo en local) |
-| — | `composer.json` conserva `"name": "laravel/laravel"` y la descripción/keywords por defecto | Actualizar a los datos reales del proyecto cuando se toque de nuevo `composer.json` |
+| — | `database/seeders/DatabaseSeeder.php` usaba campos inexistentes (`name`/`email`); ahora llama a `CategoriasBlogSeeder` (no se encadena `DemoDataSeeder`: trunca tablas reales, no es seguro para un `db:seed` normal) | [x] Resuelto 2026-12-21 |
+| — | `composer.json` conservaba `"name": "laravel/laravel"` y la descripción/keywords por defecto | [x] Resuelto 2026-12-21 |
+
+**F1.9 (resuelta 2026-12-21):** el asistente no recoge horarios/disponibilidad — se decidió no añadir ese paso (ver CLAUDE.md, Fase 1). No requiere código.
 
 ---
 
@@ -229,6 +230,8 @@ _CLAUDE.md: inicio con resumen y estadísticas; disponibilidad online/presencial
 
 **Ajuste (2026-10-08, mismo día): scroll de "Gastos por categoría" solo en pantallas ≤1180px.** La regla `max-height: 21rem; overflow-y: auto;` (scroll a partir de la 7ª categoría) se movió dentro del `@media (max-width: 1180px)` ya existente; en pantallas más anchas la lista se ve completa, sin límite de altura. Cambio puramente de CSS. **66 tests en verde.**
 
+**Correcciones posteriores (2026-12-20/21, rama `modulo/facturacion`, fusionada en `develop`):** FIX-003 (desbordamiento horizontal en móvil: pestañas, grid de paneles y última etiqueta del eje X) y FIX-004 (legibilidad de las gráficas en móvil: colisión de etiquetas por ancho real, insignia de referencia reubicada, eje Y sin duplicados en cero) — ver `fixes.md` y `CLAUDE.md`. Se quitó también una miga de pan duplicada ("Módulos / Facturación") exclusiva de esta pantalla.
+
 ---
 
 ## [x] FASE 5 — Calendario del panel
@@ -241,6 +244,8 @@ _CLAUDE.md: calendario con las citas y creación manual, al estilo de Google Cal
 - [x] F5.4 Modal de detalle con cambio de estado
 - [x] F5.5 Eventos extra (no citas): crear, editar y borrar **[EXTRA]**
 - [x] F5.6 Leyenda de colores **[EXTRA]**
+
+**Correcciones posteriores (2026-12-18/20, rama `modulo/calendario`, fusionadas en `develop`):** sustitución de calendarjs/lemonade por una vista Semana propia, rediseño de los colores de los chips (texto siempre blanco, fondo vivo y saturado) y del hover de los botones-icono. Detalle completo en `CLAUDE.md` (Fase 5) y `fixes.md`.
 
 ---
 

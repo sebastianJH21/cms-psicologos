@@ -103,6 +103,8 @@ El dashboard permitirá:
     - Marca de instalación (`storage/app/installed.lock`) y middlewares que bloquean el asistente una vez instalado.
     - Creación robusta de `storage:link` y login automático al terminar.
 
+- Decisión por falta de especificación (2026-12-21, F1.9): el asistente no recoge "horarios y disponibilidad" como paso propio. La pantalla de Disponibilidad (`/panel-psicologa/disponibilidad`, FASE 4) ya cubre esto con más detalle del que cabría en el asistente (duración por modalidad, franjas de mañana/tarde, descanso entre sesiones, modo vacaciones, periodos de vacaciones) y la lista de "primeros pasos" del inicio la señala como pendiente hasta que se configure. Añadir un paso duplicado en el asistente no aporta nada y complica el flujo de instalación; se mantiene como está.
+
 ### FASE 2:
 - Panel de aministración privado:
     - Login seguro, con Email y contraseña.
