@@ -330,3 +330,5 @@ tarjetas de Gastos/Ingresos a una columna). 66 tests en verde (cambio puramente 
 
 
 ## IMP-003 - IA para subir historias clinicas actuales en un paciente especifico.
+
+**Estado:** Diferido (2026-12-21, decisión del usuario) — después del lanzamiento. Procesa datos clínicos sensibles con un proveedor externo de IA; antes de implementar hay que definir consentimiento del paciente, tratamiento de privacidad y qué proveedor usar. No desarrollar hasta que el usuario resuelva esos tres puntos.

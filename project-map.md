@@ -65,6 +65,8 @@ _Última actualización: 2026-10-08 (IMP-002: panel de Facturación con pestaña
 
 **F1.9 (resuelta 2026-12-21):** el asistente no recoge horarios/disponibilidad — se decidió no añadir ese paso (ver CLAUDE.md, Fase 1). No requiere código.
 
+**IMP-003 (diferido 2026-12-21, decisión del usuario):** IA para subir historias clínicas existentes de un paciente. Diferido a después del lanzamiento — procesa datos clínicos sensibles con un proveedor externo de IA y requiere definir antes consentimiento, privacidad y proveedor (ver `improvements.md`). No desarrollar.
+
 ---
 
 ## [x] FASE 0 — Preparación del proyecto y base de datos
