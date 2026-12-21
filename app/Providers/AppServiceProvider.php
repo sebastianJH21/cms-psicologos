@@ -31,6 +31,11 @@ class AppServiceProvider extends ServiceProvider
                     URL::forceScheme('https');
                 }
             }
+        } elseif (request()->header('X-Forwarded-Proto') === 'https') {
+            // Tunel https local (ngrok) sobre "php artisan serve": Laravel ve la
+            // conexion entrante como http porque el tunel la reenvia asi, sin
+            // proxies de confianza configurados que traduzcan esta cabecera.
+            URL::forceScheme('https');
         }
 
         $zonaHoraria = Setting::get('general.zona_horaria', ZonasHorarias::DEFECTO);
