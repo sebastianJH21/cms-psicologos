@@ -188,7 +188,8 @@
             const alto = o.height;
             contenedor.style.height = alto + 'px';
 
-            const margen = { arriba: 16, derecha: 16, abajo: 28, izquierda: 52 };
+            const hayRef = o.ref !== null && o.ref !== undefined;
+            const margen = { arriba: hayRef ? 28 : 16, derecha: 16, abajo: 28, izquierda: 52 };
             const valores = o.values;
             const n = valores.length;
             const validos = valores
@@ -197,36 +198,101 @@
 
             if (!validos.length) return;
 
-            const max = niceMax(Math.max(...validos.map(([, valor]) => valor), o.ref || 0) * 1.08);
+            const maxReal = Math.max(...validos.map(([, valor]) => valor), o.ref || 0);
+            const max = niceMax(maxReal * 1.08);
             const x = (i) => margen.izquierda + (n === 1 ? 0 : (i * (ancho - margen.izquierda - margen.derecha)) / (n - 1));
             const y = (valor) => margen.arriba + (alto - margen.arriba - margen.abajo) * (1 - valor / max);
             const yBase = y(0);
 
-            for (let k = 0; k <= 4; k++) {
-                const valorLinea = (max * k) / 4;
-                const yy = y(valorLinea);
-
-                const linea = crearDiv('factu-lc-grid' + (k ? ' factu-lc-grid--dashed' : ''));
+            if (maxReal <= 0) {
+                const yy = y(0);
+                const linea = crearDiv('factu-lc-grid');
                 linea.style.top = yy + 'px';
                 contenedor.appendChild(linea);
 
                 const etiquetaEje = crearDiv('factu-lc-axis-label');
                 etiquetaEje.style.top = yy + 'px';
                 etiquetaEje.style.width = (margen.izquierda - 10) + 'px';
-                etiquetaEje.textContent = formatCorto(valorLinea);
+                etiquetaEje.textContent = formatCorto(0);
                 contenedor.appendChild(etiquetaEje);
+            } else {
+                let etiquetaYAnterior = null;
+                for (let k = 0; k <= 4; k++) {
+                    const valorLinea = (max * k) / 4;
+                    const yy = y(valorLinea);
+                    const textoEtiqueta = formatCorto(valorLinea);
+
+                    const linea = crearDiv('factu-lc-grid' + (k ? ' factu-lc-grid--dashed' : ''));
+                    linea.style.top = yy + 'px';
+                    contenedor.appendChild(linea);
+
+                    if (textoEtiqueta !== etiquetaYAnterior) {
+                        const etiquetaEje = crearDiv('factu-lc-axis-label');
+                        etiquetaEje.style.top = yy + 'px';
+                        etiquetaEje.style.width = (margen.izquierda - 10) + 'px';
+                        etiquetaEje.textContent = textoEtiqueta;
+                        contenedor.appendChild(etiquetaEje);
+                        etiquetaYAnterior = textoEtiqueta;
+                    }
+                }
             }
 
-            const paso = Math.max(1, Math.ceil(n / (ancho < 480 ? 6 : 10)));
-            o.labels.forEach((etiqueta, indice) => {
-                if (indice % paso === 0 || indice === n - 1) {
-                    const textoEje = crearDiv('factu-lc-xlabel');
-                    textoEje.style.left = x(indice) + 'px';
-                    if (indice === 0) textoEje.style.transform = 'translateX(0)';
-                    if (indice === n - 1) textoEje.style.transform = 'translateX(-100%)';
-                    textoEje.textContent = etiqueta;
-                    contenedor.appendChild(textoEje);
+            /* Etiquetas del eje X: se mide el ancho real de cada una y se
+               aplica un filtro de colisión de izquierda a derecha, conservando
+               siempre la primera y la última (en vez de una muestra fija por
+               cantidad de puntos, que no sabe si el texto realmente cabe). */
+            const medirAnchoTexto = (texto) => {
+                const medidor = crearDiv('factu-lc-xlabel');
+                medidor.style.visibility = 'hidden';
+                medidor.style.left = '-9999px';
+                medidor.textContent = texto;
+                contenedor.appendChild(medidor);
+                const anchoTexto = medidor.getBoundingClientRect().width;
+                medidor.remove();
+                return anchoTexto;
+            };
+
+            const gapEtiquetas = 8;
+            const extents = o.labels.map((etiqueta, indice) => {
+                const cx = x(indice);
+                const anchoTexto = medirAnchoTexto(etiqueta);
+                if (indice === 0) return [cx, cx + anchoTexto];
+                if (indice === n - 1) return [cx - anchoTexto, cx];
+                return [cx - anchoTexto / 2, cx + anchoTexto / 2];
+            });
+
+            const mostrar = new Array(n).fill(false);
+            mostrar[0] = true;
+            let derechaUltimaVisible = extents[0][1];
+            for (let i = 1; i < n - 1; i++) {
+                if (extents[i][0] >= derechaUltimaVisible + gapEtiquetas) {
+                    mostrar[i] = true;
+                    derechaUltimaVisible = extents[i][1];
                 }
+            }
+            if (n > 1) {
+                mostrar[n - 1] = true;
+                for (let i = n - 2; i >= 1; i--) {
+                    if (!mostrar[i]) continue;
+                    if (extents[i][1] + gapEtiquetas > extents[n - 1][0]) {
+                        mostrar[i] = false;
+                    } else {
+                        break;
+                    }
+                }
+                if (extents[0][1] + gapEtiquetas > extents[n - 1][0]) {
+                    mostrar[0] = false;
+                }
+            }
+
+            o.labels.forEach((etiqueta, indice) => {
+                if (!mostrar[indice]) return;
+                const textoEje = crearDiv('factu-lc-xlabel');
+                textoEje.style.left = x(indice) + 'px';
+                if (indice === 0) textoEje.style.transform = 'translateX(0)';
+                if (indice === n - 1) textoEje.style.transform = 'translateX(-100%)';
+                textoEje.textContent = etiqueta;
+                contenedor.appendChild(textoEje);
             });
 
             const puntosPoligono = validos.map(([indice, valor]) => `${x(indice).toFixed(1)}px ${y(valor).toFixed(1)}px`);
@@ -264,9 +330,11 @@
                 lineaRef.style.top = yReferencia + 'px';
                 contenedor.appendChild(lineaRef);
 
+                /* La insignia va en la franja superior reservada (margen.arriba
+                   se amplió para esto), nunca sobre la línea o los puntos. */
                 const badge = crearDiv('factu-lc-ref-badge');
-                badge.style.left = (margen.izquierda + 6) + 'px';
-                badge.style.top = (yReferencia - 9) + 'px';
+                badge.style.right = margen.derecha + 'px';
+                badge.style.top = '2px';
                 badge.textContent = o.refLabel;
                 contenedor.appendChild(badge);
             }

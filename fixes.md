@@ -186,3 +186,66 @@ llegar al borde derecho real de la pantalla.
 - No tocar el doble breadcrumb de la página (reportado aparte como sugerencia).
 
 ---
+
+## FIX-004 — Legibilidad de las gráficas de Facturación (móvil)
+
+**Estado:** Implementado y verificado
+
+**Corrección aplicada** (todas en `LineChart`, componente compartido por
+"Ingresos del mes" y "Tendencia de ingresos"):
+- Etiquetas del eje X: se mide el ancho real de cada una (span oculto con
+  la misma clase/fuente) y se aplica un filtro de colisión de izquierda a
+  derecha con 8px de margen, conservando siempre la primera y la última;
+  reemplaza la muestra fija por cantidad de puntos.
+- Insignia de referencia ("Mes anterior: $X" / "Promedio: $X"): se movió a
+  una franja superior reservada (`margen.arriba` 28px en vez de 16px
+  cuando hay referencia) anclada al borde derecho, en vez de ir pegada al
+  borde izquierdo sobre la línea de datos.
+- Eje Y: cuando el máximo real de los datos es 0, se muestra solo "$0" en
+  vez de una escala de respaldo de 5 líneas que redondeaba a valores
+  duplicados.
+
+**Verificación** (navegador real, `getBoundingClientRect`, entorno de
+prueba aislado borrado al terminar): 0 solapes entre etiquetas del eje X
+entre sí y entre la insignia de referencia y los puntos/segmentos de la
+línea, a 360/390/768/1280px, claro/oscuro, con tres datasets (todo en
+cero, 6 meses con datos, 12 meses completos) — 24 combinaciones medidas,
+todas en 0. Suite completa 152/152; semgrep sin hallazgos.
+
+### Problema
+
+Las gráficas de línea del componente compartido (`LineChart` en
+`facturacion.js`, usado por "Ingresos del mes" y "Tendencia de ingresos")
+usan una heurística de muestreo por cantidad de puntos para las etiquetas
+del eje X, en vez de medir el ancho real del texto, y una insignia
+flotante de referencia anclada siempre al borde izquierdo/sobre la línea.
+
+### Comportamiento actual
+
+- Etiquetas del eje X se superponen en móvil ("Jul. 2026"/"Ago. 2026",
+  "17/12"/"20/12").
+- La insignia "Mes anterior: $0" / "Promedio: $2,1M" se solapa con los
+  puntos y la línea de datos.
+- Con datos en cero, el eje Y repite "$0, $0" (y a veces "$1") por el
+  redondeo de una escala de respaldo arbitraria.
+
+### Comportamiento esperado
+
+- 0 solapes medidos (getBoundingClientRect) entre etiquetas del eje X entre
+  sí, y entre la insignia de referencia y los puntos/segmentos de la línea,
+  a 360/390/768/1280px, claro/oscuro, con datos en cero, pocos meses y 12
+  meses completos.
+- Sin duplicados ni valores espurios en el eje Y cuando el rango es 0.
+- Aplicado a todas las gráficas que usan el componente `LineChart`.
+
+### Condiciones / reglas
+
+- Técnica elegida: medir el ancho real de cada etiqueta del eje X con el
+  propio DOM/fuente del gráfico y aplicar un filtro de colisión de
+  izquierda a derecha (conservando siempre la primera y la última);
+  mover la insignia de referencia a una franja superior reservada (fuera
+  del área de datos) en vez de sobre la línea; en el eje Y, al no haber
+  datos reales (máximo ≤ 0) renderizar solo "$0" en vez de una escala de
+  respaldo con 5 líneas.
+
+---

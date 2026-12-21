@@ -363,6 +363,40 @@ El dashboard permitirá:
     - README propio del proyecto (instalación, despliegue y cómo crear un tema).
     - Limitar la previsualización de temas (`?preview_theme`) a la psicóloga con sesión iniciada.
 
+### Módulo de Facturación (no estaba en las fases originales; añadido al panel)
+
+- Corrección (2026-12-20/21, a petición del usuario): en móvil, `.factu-tabs`
+  (pestañas Resumen/Ingresos/Gastos/Pagos en línea) no tenía `overflow-x`
+  propio ni se envolvía, así que su contenido desbordaba fuera de su caja y
+  agrandaba el ancho desplazable de toda la página (header y tarjetas
+  quedaban sin llegar al borde derecho real). Se añadió `overflow-x: auto`,
+  igual que ya tenían `.dispo-tabs`/`.availability-tabs` — ese es el patrón
+  a seguir para cualquier fila de pestañas nueva del panel. Al medir
+  aparecieron dos causas más de la misma familia: `.factu-grid-2 > .panel`
+  y `.factu-charts-grid > .panel` sin `min-width: 0` (el grid de 1 columna
+  en móvil agrandaba la pista al min-content de la tarjeta — mismo patrón
+  que ya corrige `.dashboard__content` en `base.css`); y la última etiqueta
+  del eje X del gráfico de líneas, centrada con `translateX(-50%)`,
+  sobresalía del borde derecho (se ancló con `translateX(0)`/`translateX(-100%)`
+  en los extremos). Verificado en navegador real: `scrollWidth == clientWidth`
+  en documento y pestañas a 390/360px, claro/oscuro, en las 4 pestañas.
+- Decisión de diseño (2026-12-21, a petición del usuario): el componente
+  compartido `LineChart` (`facturacion.js`, usado por los gráficos
+  "Ingresos del mes" y "Tendencia de ingresos") decide qué etiquetas del eje
+  X mostrar **midiendo el ancho real de cada una** (no por una cantidad fija
+  de puntos) y aplicando un filtro de colisión de izquierda a derecha,
+  conservando siempre la primera y la última — cualquier gráfico nuevo que
+  reutilice este componente hereda la regla automáticamente. La insignia
+  flotante de valor de referencia (línea punteada de promedio/mes anterior)
+  vive en una franja superior reservada (`margen.arriba` se amplía a 28px
+  cuando hay referencia) en vez de ir pegada a la línea de datos, para no
+  taparla nunca. En el eje Y, si el máximo real de los datos es 0 (todo en
+  cero) se muestra solo "$0" en vez de una escala de respaldo de 5 líneas
+  que redondeaba a valores duplicados ("$0, $0, $1"). Verificado con
+  `getBoundingClientRect` en navegador real (0 solapes entre etiquetas y
+  entre la insignia y los puntos/segmentos de la línea) a 360/390/768/1280px,
+  claro/oscuro, con datos en cero, 6 meses y 12 meses completos.
+
 
 ---
 
