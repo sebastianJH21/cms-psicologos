@@ -74,3 +74,21 @@ Si necesitas una captura de pantalla limpia para una presentación, pero sigues 
 ```
 APP_DEMO_OCULTAR_FRANJA=true
 ```
+
+## Entorno local de demo con su propia base de datos (desarrollo en esta máquina)
+
+Para revisar la demo por el túnel (ngrok) sin mezclar tus datos de desarrollo: crea una base de datos separada (p. ej. `cms_app_demo`) y un archivo `.env.demo` (nunca versionado, está en `.gitignore`) igual que tu `.env` pero con `DB_DATABASE` distinto, `APP_DEMO=true`, su propia `DEMO_PASSWORD` y `LARAVEL_STORAGE_PATH` apuntando a una carpeta propia (p. ej. `storage-demo/`) para que las imágenes de la demo tampoco se mezclen con las tuyas.
+
+**Importante:** para arrancar el servidor con ese archivo, usa **PowerShell**, no Git Bash — `source .env.demo` en Git Bash reescribe valores como `SESSION_PATH=/` a una ruta de Windows (`C:/Program Files/Git/`) antes de pasarlos a `php.exe`, lo que rompe la sesión con un error 500 (visto y corregido en esta misma tarea).
+
+**Para arrancar la demo** (PowerShell, en la carpeta del proyecto):
+```powershell
+Get-Content .env.demo | % { if ($_ -match '^[^#=]+=') { $n,$v = $_ -split '=',2; [Environment]::SetEnvironmentVariable($n, $v.Trim('"'), "Process") } }; php artisan serve --port=8000
+```
+
+**Para volver a tu desarrollo**: cierra esa ventana/proceso y, en una terminal nueva (sin las variables anteriores exportadas), ejecuta:
+```
+php artisan serve --port=8000
+```
+
+El sitio público de la demo siempre muestra la franja "Sitio de demostración", así que con solo abrir el navegador sabes en qué entorno estás.
