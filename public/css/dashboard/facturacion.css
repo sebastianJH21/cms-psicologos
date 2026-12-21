@@ -58,6 +58,7 @@
     gap: 0.4rem;
     border-bottom: 1px solid var(--color-border);
     margin-bottom: 2rem;
+    overflow-x: auto;
 }
 
 .factu-tab {
@@ -222,6 +223,11 @@
     display: grid;
     grid-template-columns: 1.6fr 1fr;
     gap: 1.6rem;
+}
+
+.factu-charts-grid > .panel,
+.factu-grid-2 > .panel {
+    min-width: 0;
 }
 
 .factu-chart-card .panel__header {

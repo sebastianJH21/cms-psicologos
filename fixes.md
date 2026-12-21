@@ -123,3 +123,66 @@ El valor de moneda esta en Euros, y el horario por defecto esta en madrid españ
 ---
 
 
+
+## FIX-003 — Desbordamiento horizontal en Facturación (móvil)
+
+**Estado:** Implementado y verificado
+
+**Corrección aplicada:**
+- `.factu-tabs` (nav de pestañas): se añadió `overflow-x: auto` — igual que
+  `.dispo-tabs`/`.availability-tabs`, que ya lo tenían. Ahora el desborde se
+  queda dentro de la propia fila (scroll horizontal), no en la página.
+- Segunda causa encontrada al medir la pestaña Gastos: `.factu-grid-2 > .panel`
+  y `.factu-charts-grid > .panel` (tarjetas de "Gastos por categoría" y de
+  gráficos) no tenían `min-width: 0`; al colapsar a una columna en móvil, el
+  grid agrandaba la pista al min-content de la tarjeta (hasta 409px en una
+  pantalla de 390px). Se añadió `min-width: 0` a ambos, mismo patrón que
+  `.dashboard__content` ya usa en `base.css`.
+- Tercera causa, solo visible a 360px en la pestaña Resumen: la última
+  etiqueta del eje X del gráfico de líneas (`.factu-lc-xlabel`, posicionada
+  por JS en `facturacion.js`) se centra con `translateX(-50%)` sobre el borde
+  derecho del gráfico, sobresaliendo ~6px. Se ancló la primera etiqueta a la
+  izquierda (`translateX(0)`) y la última a la derecha (`translateX(-100%)`).
+
+**Verificación** (navegador real, sesión autenticada, entorno de prueba
+aislado borrado al terminar): a 390px y 360px, claro y oscuro, en las 4
+pestañas: `document.documentElement.scrollWidth == clientWidth` y los bordes
+derechos de header y tarjetas dentro del ancho de pantalla. Se revisaron
+también `.dispo-tabs`, `.availability-tabs` y `.citas-tabs` (páginas
+Disponibilidad, Inicio y Citas) — ninguno reproduce el problema. Suite
+completa 152/152; semgrep sin hallazgos en los archivos tocados.
+
+**Pendiente (no es lo pedido, no se tocó):** la página de Facturación muestra
+dos migas de pan seguidas ("Inicio / Facturación" y "Módulos / Facturación").
+
+### Problema
+
+En móvil (390px), la fila de pestañas de Facturación (`.factu-tabs`) no tiene
+overflow propio ni se envuelve, así que su contenido desborda visualmente
+fuera de su caja. Al no estar contenido, ese desborde agranda el ancho
+desplazable del documento completo, dejando el header y el contenido sin
+llegar al borde derecho real de la pantalla.
+
+### Comportamiento actual
+
+- A 390px, medido con el navegador real: `document.documentElement.scrollWidth`
+  (421px) > `clientWidth` (390px); `.factu-tabs` tiene `scrollWidth` 404px vs
+  `clientWidth` 358px (overflow visible, sin scroll propio).
+- Las demás páginas del panel no tienen este problema.
+
+### Comportamiento esperado
+
+- `scrollWidth == clientWidth` en el documento y en `.factu-tabs`, a 390px y
+  360px, claro y oscuro.
+- El header, las tarjetas y las pestañas quedan dentro del ancho de pantalla
+  sin desbordar.
+- Las pestañas hacen scroll horizontal dentro de su propio contenedor cuando
+  no caben, sin ensanchar la página.
+
+### Condiciones / reglas
+
+- Revisar los demás componentes de pestañas del panel (`.dispo-tabs`,
+  `.availability-tabs`, `.citas-tabs`) por el mismo motivo.
+- No tocar el doble breadcrumb de la página (reportado aparte como sugerencia).
+
+---

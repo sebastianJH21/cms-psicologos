@@ -222,6 +222,8 @@
                 if (indice % paso === 0 || indice === n - 1) {
                     const textoEje = crearDiv('factu-lc-xlabel');
                     textoEje.style.left = x(indice) + 'px';
+                    if (indice === 0) textoEje.style.transform = 'translateX(0)';
+                    if (indice === n - 1) textoEje.style.transform = 'translateX(-100%)';
                     textoEje.textContent = etiqueta;
                     contenedor.appendChild(textoEje);
                 }
