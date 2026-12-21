@@ -18,6 +18,7 @@
     @include('_shared.canonical')
 
     @include('_shared.favicon')
+    @include('_shared.demo-meta')
 
     <link rel="stylesheet" href="{{ theme_asset('assets/css/fonts.css', 'tema-base') }}">
     <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/all.min.css') }}">
@@ -45,6 +46,7 @@
 </head>
 
 <body class="{{ ($themeMode ?? 'landing') === 'multipage' ? 'mode-multipage' : 'mode-landing' }}">
+    @include('_shared.demo-banner')
     <div class="layout">
         <div class="layout__background"></div>
 

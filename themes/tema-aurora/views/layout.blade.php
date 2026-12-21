@@ -18,6 +18,7 @@
     @include('_shared.canonical')
 
     @include('_shared.favicon')
+    @include('_shared.demo-meta')
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -39,6 +40,7 @@
     </script>
 </head>
 <body class="t-aurora">
+    @include('_shared.demo-banner')
     <div class="t-aurora__aurora" aria-hidden="true">
         <span class="t-aurora__blob t-aurora__blob--1"></span>
         <span class="t-aurora__blob t-aurora__blob--2"></span>
