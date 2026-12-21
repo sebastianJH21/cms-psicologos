@@ -175,3 +175,4 @@ Los tests usan SQLite en memoria (configurado en `phpunit.xml`) y no tocan la ba
 - [plan-implementacion.md](plan-implementacion.md) — arquitectura real y desglose por fases (cómo está construido).
 - [project-map.md](project-map.md) — estado actual de cada fase y tarea.
 - [prompts.md](prompts.md) — historial de peticiones del proyecto.
+- [DEPLOY.md](DEPLOY.md) — cómo cargar y borrar la instalación de demostración (datos ficticios para presentaciones).

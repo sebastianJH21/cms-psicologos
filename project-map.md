@@ -65,6 +65,8 @@ _Última actualización: 2026-10-08 (IMP-002: panel de Facturación con pestaña
 
 **F1.9 (resuelta 2026-12-21):** el asistente no recoge horarios/disponibilidad — se decidió no añadir ese paso (ver CLAUDE.md, Fase 1). No requiere código.
 
+**Instalación de demostración (2026-12-21, rama `modulo/demo`, pendiente de confirmación del usuario para fusionar en `develop`):** comandos `demo:cargar`/`demo:borrar` (`App\Console\Commands\Demo*Command`, `App\Services\Demo\*`), columna aditiva `es_demo` en 13 tablas de contenido, franja visible + `noindex` bajo `APP_DEMO`/`APP_DEMO_OCULTAR_FRANJA`. Desglose completo, decisiones por falta de especificación y verificación en `specs/demo.md`. 164 tests en verde (12 nuevos). No fusionar hasta que el usuario confirme que la probó.
+
 **IMP-003 (diferido 2026-12-21, decisión del usuario):** IA para subir historias clínicas existentes de un paciente. Diferido a después del lanzamiento — procesa datos clínicos sensibles con un proveedor externo de IA y requiere definir antes consentimiento, privacidad y proveedor (ver `improvements.md`). No desarrollar.
 
 ---
