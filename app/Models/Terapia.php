@@ -8,9 +8,10 @@ class Terapia extends Model
 {
     protected $table = 'terapias';
 
-    protected $fillable = ['titulo', 'icono', 'descripcion', 'orden', 'activo'];
+    protected $fillable = ['titulo', 'icono', 'descripcion', 'orden', 'activo', 'es_demo'];
 
     protected $casts = [
         'activo' => 'boolean',
+        'es_demo' => 'boolean',
     ];
 }

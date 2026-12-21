@@ -123,4 +123,19 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Instalación de demostración
+    |--------------------------------------------------------------------------
+    |
+    | Solo es `true` si APP_DEMO vale, literalmente, "true". Con cualquier
+    | otro valor (incluida la ausencia de la variable) los comandos
+    | demo:cargar/demo:borrar se niegan a ejecutarse.
+    |
+    */
+
+    'demo' => env('APP_DEMO') === true,
+
+    'demo_ocultar_franja' => (bool) env('APP_DEMO_OCULTAR_FRANJA', false),
+
 ];

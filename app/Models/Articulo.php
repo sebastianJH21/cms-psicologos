@@ -24,10 +24,12 @@ class Articulo extends Model
         'published_at',
         'meta_title',
         'meta_description',
+        'es_demo',
     ];
 
     protected $casts = [
         'published_at' => 'datetime',
+        'es_demo' => 'boolean',
     ];
 
     public const ESTADOS = [

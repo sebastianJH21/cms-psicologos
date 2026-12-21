@@ -14,6 +14,11 @@ class CategoriaBlog extends Model
         'slug',
         'descripcion',
         'orden',
+        'es_demo',
+    ];
+
+    protected $casts = [
+        'es_demo' => 'boolean',
     ];
 
     public function articulos(): HasMany
