@@ -27,7 +27,15 @@
         [
             'icon' => 'fa-clock',
             'title' => 'Disponibilidad',
-            'desc' => 'En "Configuración → Disponibilidad" defines tus horarios <strong>online y presenciales</strong> por separado. Marca con un clic los huecos disponibles de cada día. También tienes el interruptor de <strong>modo vacaciones</strong> que pausa las reservas públicas sin que pierdas la configuración.',
+            'desc' => 'Define tus horarios <strong>online y presenciales</strong> por separado para que tus pacientes solo puedan reservar cuando de verdad puedes atender.',
+            'pasos' => [
+                'Entra a <strong>"Configuración → Disponibilidad"</strong>.',
+                'Indica la <strong>duración de la sesión</strong> (en minutos) para online y para presencial, por separado.',
+                'Si quieres descanso entre citas, actívalo e indica los minutos; se suman al hueco de cada reserva.',
+                'Marca con un clic los <strong>huecos disponibles</strong> de cada día, en las franjas de mañana y tarde.',
+                'Pulsa <strong>Guardar</strong>. Si vuelves a cambiar la duración o el descanso, tendrás que repetir este paso.',
+                'Si vas a parar las reservas una temporada, usa el interruptor de <strong>modo vacaciones</strong> en vez de borrar tu disponibilidad.',
+            ],
         ],
         [
             'icon' => 'fa-users',
@@ -57,12 +65,24 @@
         [
             'icon' => 'fa-envelope',
             'title' => 'Email y notificaciones',
-            'desc' => 'Configura un correo de Gmail (con contraseña de aplicación) en "Configuración → Email y notificaciones" y empezarás a recibir un email cada vez que un paciente reserve cita en tu web.',
+            'desc' => 'Recibe un email cada vez que un paciente reserve cita, usando tu propio correo de Gmail.',
+            'pasos' => [
+                'Entra a <strong>"Configuración → Email y notificaciones"</strong>.',
+                'Pulsa el enlace de la guía para crear una <strong>contraseña de aplicación</strong> de Gmail (necesitas la verificación en dos pasos activada).',
+                'Pega tu dirección de Gmail y la contraseña de aplicación (no la contraseña normal de tu cuenta) en el formulario.',
+                'Guarda los cambios. A partir de ahí, cada nueva reserva te llegará a ese correo.',
+            ],
         ],
         [
             'icon' => 'fa-message',
             'title' => 'Mensaje de WhatsApp',
-            'desc' => 'En "Configuración → Mensaje de WhatsApp" escribes tu propio mensaje de confirmación, con variables como <code>{{nombre}}</code> o <code>{{fecha}}</code> y los emojis que quieras. Se usa en el botón "Confirmar por WhatsApp" de las citas y del calendario.',
+            'desc' => 'Escribe tu propio mensaje de confirmación para que tus pacientes lo reciban por WhatsApp con un clic.',
+            'pasos' => [
+                'Entra a <strong>"Configuración → Mensaje de WhatsApp"</strong>.',
+                'Escribe el texto que quieras, usando variables como <code>{{nombre}}</code>, <code>{{fecha}}</code> o <code>{{hora}}</code> donde quieras que se rellenen solas.',
+                'Añade los emojis que quieras desde el selector de la misma pantalla.',
+                'Guarda. El mensaje se usará en el botón "Confirmar por WhatsApp" de las citas y del calendario.',
+            ],
         ],
         [
             'icon' => 'fa-share-nodes',
@@ -133,6 +153,13 @@
                     </div>
                     <h3 class="ayuda-card__title">{{ $seccion['title'] }}</h3>
                     <p class="ayuda-card__text">{!! $seccion['desc'] !!}</p>
+                    @if (!empty($seccion['pasos']))
+                        <x-pasos-numerados>
+                            @foreach ($seccion['pasos'] as $paso)
+                                <x-pasos-numerados.item>{!! $paso !!}</x-pasos-numerados.item>
+                            @endforeach
+                        </x-pasos-numerados>
+                    @endif
                 </article>
             @endforeach
         </div>

@@ -266,6 +266,89 @@ body {
     color: var(--color-muted);
 }
 
+/* ── Guía desplegable "¿No sabes tus datos?" (paso 1) ───────────────────── */
+.ayuda-datos {
+    margin-top: 1.6rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    padding: 1.2rem 1.6rem;
+    background: var(--color-bg);
+}
+
+.ayuda-datos__resumen {
+    cursor: pointer;
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--color-primary);
+    list-style: none;
+}
+
+.ayuda-datos__resumen::-webkit-details-marker {
+    display: none;
+}
+
+.ayuda-datos__resumen i {
+    margin-right: 0.6rem;
+}
+
+.ayuda-datos[open] .ayuda-datos__resumen {
+    margin-bottom: 1.2rem;
+}
+
+/* ── Componente reutilizable: pasos numerados (x-pasos-numerados) ───────────
+   Copiado de public/css/dashboard/configuracion.css: el asistente carga su
+   propia hoja de estilos, no la del panel. */
+.pasos-numerados {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    margin: 0;
+    counter-reset: paso-numerado;
+    padding: 0;
+}
+
+.pasos-numerados__item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.2rem;
+    counter-increment: paso-numerado;
+}
+
+.pasos-numerados__item::before {
+    content: counter(paso-numerado);
+    min-width: 2.8rem;
+    height: 2.8rem;
+    border-radius: 50%;
+    background: var(--color-primary);
+    color: #fff;
+    font-size: 1.2rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+}
+
+.pasos-numerados__texto {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 1.4rem;
+    line-height: 1.6;
+    color: var(--color-text);
+}
+
+.pasos-numerados__texto code {
+    background: var(--color-surface);
+    padding: 0.1rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.95em;
+    color: var(--color-primary);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    word-break: break-word;
+}
+
 .actions {
     display: flex;
     align-items: center;
