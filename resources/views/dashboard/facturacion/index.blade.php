@@ -30,7 +30,6 @@
 @section('contenido')
     <header class="factu-topbar">
         <div>
-            <p class="factu-crumb">Módulos / Facturación</p>
             <h1 class="page-header__title"><i class="fa-solid fa-sack-dollar" aria-hidden="true"></i> Facturación</h1>
         </div>
         <div class="factu-topbar__actions">
