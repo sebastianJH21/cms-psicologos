@@ -172,7 +172,23 @@
             }
         }
 
-        selectMes.value = vistaActual === 'month' ? mesActual : fechaDia.getMonth();
+        const [añoSelect, mesSelect] = vistaActual === 'month'
+            ? [añoActual, mesActual]
+            : [fechaDia.getFullYear(), fechaDia.getMonth()];
+        asegurarOpcionMes(añoSelect, mesSelect);
+        selectMes.value = `${añoSelect}-${mesSelect}`;
+    };
+
+    // Las opciones del select cubren año actual ±1; si se navega más lejos con las
+    // flechas, se añade al vuelo la opción que falte para que el selector no quede
+    // desincronizado con lo que se está viendo.
+    const asegurarOpcionMes = (año, mes) => {
+        const valor = `${año}-${mes}`;
+        if (selectMes.querySelector(`option[value="${valor}"]`)) return;
+        const opt = document.createElement('option');
+        opt.value = valor;
+        opt.textContent = `${MESES[mes]} ${año}`;
+        selectMes.appendChild(opt);
     };
 
     // ─── Vista MES (grid propio) ─────────────────────────────────────────────────
@@ -1098,9 +1114,10 @@
     btnNext.addEventListener('click', (e) => { e.preventDefault(); navegar(1); });
 
     selectMes.addEventListener('change', () => {
-        const nuevoMes = parseInt(selectMes.value, 10);
+        const [nuevoAño, nuevoMes] = selectMes.value.split('-').map((v) => parseInt(v, 10));
+        añoActual = nuevoAño;
         mesActual = nuevoMes;
-        fechaDia = new Date(añoActual, nuevoMes, 1);
+        fechaDia = new Date(nuevoAño, nuevoMes, 1);
         if (vistaActual !== 'month') {
             vistaActual = 'month';
             document.querySelectorAll('.cal-vista-btn').forEach((btn) => {

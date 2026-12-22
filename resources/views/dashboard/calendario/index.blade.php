@@ -9,6 +9,13 @@
     ];
     $meses = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
     $mesActual = (int) date('n') - 1;
+    $anioActual = (int) date('Y');
+    $opcionesMes = [];
+    foreach ([$anioActual - 1, $anioActual, $anioActual + 1] as $anio) {
+        foreach ($meses as $idx => $nombre) {
+            $opcionesMes[] = ['valor' => "{$anio}-{$idx}", 'texto' => "{$nombre} {$anio}", 'anio' => $anio, 'idx' => $idx];
+        }
+    }
 @endphp
 
 @push('styles')
@@ -172,9 +179,9 @@
             </div>
 
             <div class="cal-toolbar__mes">
-                <select class="cal-select-mes" id="cal-select-mes" aria-label="Seleccionar mes">
-                    @foreach($meses as $idx => $nombre)
-                        <option value="{{ $idx }}" {{ $idx === $mesActual ? 'selected' : '' }}>{{ $nombre }}</option>
+                <select class="cal-select-mes" id="cal-select-mes" aria-label="Seleccionar mes y año">
+                    @foreach($opcionesMes as $opcion)
+                        <option value="{{ $opcion['valor'] }}" {{ $opcion['idx'] === $mesActual && $opcion['anio'] === $anioActual ? 'selected' : '' }}>{{ $opcion['texto'] }}</option>
                     @endforeach
                 </select>
             </div>
