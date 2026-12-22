@@ -423,5 +423,28 @@
         festivosPanel.querySelectorAll('.dispo-festivo-switch').forEach((checkbox) => {
             checkbox.addEventListener('change', () => guardarFestivo(checkbox, false));
         });
+
+        // Muestra como máximo 10 festivos; el resto queda accesible con scroll
+        // dentro del propio contenedor (altura exacta, no una estimación fija,
+        // porque la fila cambia de tamaño en móvil: ver dispo-festivos-item--empty).
+        const MAX_FESTIVOS_VISIBLES = 10;
+        const scrollCont = document.querySelector('.dispo-festivos-scroll');
+        const ajustarAltoScroll = () => {
+            if (!scrollCont) return;
+            const items = scrollCont.querySelectorAll('.dispo-festivos-item');
+            if (items.length <= MAX_FESTIVOS_VISIBLES) {
+                scrollCont.style.maxHeight = '';
+                return;
+            }
+            const contTop = scrollCont.getBoundingClientRect().top;
+            const limite = items[MAX_FESTIVOS_VISIBLES - 1].getBoundingClientRect().bottom;
+            scrollCont.style.maxHeight = `${Math.ceil(limite - contTop)}px`;
+        };
+        ajustarAltoScroll();
+        let resizeTimeout;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(ajustarAltoScroll, 150);
+        });
     }
 })();

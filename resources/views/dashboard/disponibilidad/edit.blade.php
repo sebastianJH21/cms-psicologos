@@ -306,6 +306,9 @@
             @endif
 
             @forelse ($festivosPorMes as $mes => $items)
+                @if ($loop->first)
+                    <div class="dispo-festivos-scroll">
+                @endif
                 <div class="dispo-festivos-mes">
                     <h3 class="dispo-festivos-mes__titulo">{{ $mes }}</h3>
                     <ul class="dispo-festivos-lista">
@@ -324,6 +327,9 @@
                         @endforeach
                     </ul>
                 </div>
+                @if ($loop->last)
+                    </div>
+                @endif
             @empty
                 <p class="dispo-vac-item dispo-vac-item--empty">
                     <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
