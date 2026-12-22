@@ -5,7 +5,8 @@ Mapa de ramas permanentes por módulo funcional (sección 8 del flujo de trabajo
 | Rama | Alcance (directorios/controladores principales) |
 |---|---|
 | `modulo/panel` | Layout y navegación del panel (`dashboard/layout.blade.php`, sidebar, header, buscador, ayuda, notificaciones, perfil privado) — todo lo transversal al dashboard que no es de otro módulo |
-| `modulo/citas` | Citas y disponibilidad (`CitaController`, `DisponibilidadController`, `CitaService`, reservas públicas) |
+| `modulo/citas` | Citas (`CitaController`, `CitaService`, reservas públicas) |
+| `modulo/disponibilidad` | Disponibilidad y festivos (`DisponibilidadController`, `FestivoController`, `FestivoService`, `App\Support\Festivos`, `CitaBloqueoService`) — separada de `modulo/citas` a petición del usuario (2026-12-22) |
 | `modulo/calendario` | Calendario del panel (`CalendarioController`, `EventoController`, vistas Mes/Semana/Día) |
 | `modulo/facturacion` | Facturación (`app/Http/Controllers/Dashboard/Facturacion/*`, `FacturacionService`, gráficos) |
 | `modulo/configuracion` | Pantallas de Configuración (general, email, WhatsApp, perfil, planes, servicios, terapias, redes sociales, protección de datos) |

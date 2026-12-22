@@ -481,3 +481,19 @@ Componente único `<x-paginador>` ("Mostrando X–Y de Z" + selector 10/25/50 + 
 - [x] **Bug encontrado y corregido durante la verificación en navegador real:** el selector de tamaño perdía su listener tras la primera navegación por AJAX (Citas/Pacientes/Historias/Blog Artículos), porque se enganchaba por elemento al cargar la página en vez de por delegación. Corregido en `paginador.js` (delegación en `document`); verificado en navegador antes y después del fix.
 - [x] Tests: `tests/Feature/Panel/PaginacionTest.php` (12 pruebas: página 2 con filtros, cambio de tamaño, tamaño fuera de lista blanca, una sola página sin botones, AJAX). Suite completa: **164/164 tests en verde**. `semgrep --config=auto` sobre los controladores tocados: 0 hallazgos.
 - [x] Verificado en navegador real (entorno aislado, SQLite temporal, sin tocar la BD de desarrollo ni la demo): 390px y 1280px, claro y oscuro, sin desborde horizontal (`scrollWidth == clientWidth`), `aria-current="page"` en la página activa, `<nav aria-label="Paginación">`.
+
+---
+
+## [x] Festivos de Colombia bloqueados por defecto *(nueva, añadida y completada 2026-12-22; detalle en `specs/disponibilidad.md`, rama `modulo/disponibilidad`)*
+
+Tabla de reglas en `config/festivos.php` (Ley 51 de 1983 y Ley 2578 de 2026) + `App\Support\Festivos` (cálculo, incluida Pascua sin dependencia del hosting) + tabla `festivos` (comando `festivos:generar`, idempotente, ventana hoy..+1 año, programado a diario y en instalación/demo) + interruptor "Atiendo este día" (apagado por defecto).
+
+- [x] Bloqueo en las 3 vías (`CitaBloqueoService::bloqueoEnRango()`, choke-point único ya usado por vacaciones/eventos): formulario público, selector de huecos y formulario de cita del panel, y modal de edición del calendario.
+- [x] Pantalla de gestión dentro de Disponibilidad: lista agrupada por mes, interruptor con guardado AJAX instantáneo y confirmación visual, modal de citas afectadas (reutiliza `<x-modal-citas-afectadas>`) al apagar un festivo habilitado con citas futuras.
+- [x] Calendario (Mes/Semana/Día): festivos decorados sobre el número del día y en el badge de la barra del día (no entran en el feed de citas/eventos, decisión documentada en `specs/disponibilidad.md` — evita el riesgo de borrado accidental por choque de id con un evento).
+- [x] Banner de "conservados pese a ley obsoleta" + insignia en el ítem "Disponibilidad" del menú lateral.
+- [x] Demo: `DemoDataService::cargar()` llama a `festivos:generar`.
+- [x] **Bug encontrado y corregido durante la verificación:** `Festivo::$casts['fecha']` era `'date'` simple; el `set` de Eloquent usa siempre el formato global de fecha (no el del cast), así que la tabla guardaba `Y-m-d H:i:s` y la segunda ejecución del comando no encontraba las filas ya creadas (`UniqueConstraintViolationException`, rompía la idempotencia). Corregido a `'date:Y-m-d'`.
+- [x] Tests: `tests/Unit/Support/FestivosTest.php` (listas 2026/2027 exactas), `tests/Unit/Services/CitaBloqueoServiceTest.php`, `tests/Feature/Disponibilidad/ReservaServiceTest.php` (+2), `tests/Feature/Festivos/FestivosGenerarCommandTest.php` (idempotencia, interruptor, huérfanos), `tests/Feature/Festivos/FestivoToggleTest.php` (confirmación y reprogramación). Suite completa: **193/193 en verde**.
+- [x] Verificado en navegador real (entorno aislado MySQL `cms_app_festivostest` + `.env.testing`, borrados al terminar; sin tocar `cms_app`): 390px y 1280px, claro y oscuro, sin desborde horizontal en Disponibilidad y en las 3 vistas del calendario; interruptor AJAX, modal de confirmación y reprogramación de cita probados de extremo a extremo con datos sintéticos.
+- [ ] **Pendiente de autorización del usuario:** no se fusiona `modulo/disponibilidad` en `develop` hasta que confirme (instrucción explícita, mensaje 361).

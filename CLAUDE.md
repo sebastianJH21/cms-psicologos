@@ -401,6 +401,17 @@ El dashboard permitirá:
   entre la insignia y los puntos/segmentos de la línea) a 360/390/768/1280px,
   claro/oscuro, con datos en cero, 6 meses y 12 meses completos.
 
+### Festivos de Colombia bloqueados por defecto (2026-12-22, a petición del usuario; rama `modulo/disponibilidad`)
+
+Los festivos no se consultan a ninguna API externa: se calculan en el código a partir de la tabla de reglas en `config/festivos.php`, respaldada en dos normas:
+
+- **Ley 51 de 1983 ("Ley Emiliani"):** fija los festivos nacionales y traslada al lunes siguiente los que no caen en lunes (salvo Jueves y Viernes Santo, que siempre caen en esos días de la Semana Santa).
+- **Ley 2578 de 2026:** añade el 9 de julio ("Nuestra Señora del Rosario de Chiquinquirá") como festivo nacional trasladable, en vigor desde el 2 de junio de 2026. Tiene una demanda de inconstitucionalidad pendiente; por eso su entrada en `config/festivos.php` lleva `'desde' => 2026` y es la única pensada para quitarse sin tocar el resto si la demanda prospera.
+
+**Para actualizar la tabla cuando cambie la ley:** editar `config/festivos.php` (añadir, quitar o ajustar una entrada: `nombre`, `tipo` `fijo`/`pasa_lunes`/`pascua`, `mes`/`dia` u `offset`, `norma`, `desde` opcional). No hace falta migración ni comando manual: `festivos:generar` (diario a las 03:00 de la zona horaria de la instalación, y también al instalar y al cargar la demo) recalcula la ventana hoy..+1 año, sin pisar el interruptor "Atiendo este día" que ya haya marcado la psicóloga, y solo borra un festivo que desaparezca de la tabla si no tiene ese interruptor activado ni citas; si los tiene, lo conserva y lo avisa (banner en Disponibilidad + insignia en el menú).
+
+El bloqueo usa el mismo choke-point que vacaciones y eventos (`CitaBloqueoService::bloqueoEnRango()`), así que cubre a la vez el formulario público, el selector de huecos/formulario de cita del panel y el calendario, sin lógica duplicada.
+
 ### Paginación del panel (2026-12-21, a petición del usuario)
 
 - Toda lista del panel que pueda crecer usa el componente `<x-paginador>`
