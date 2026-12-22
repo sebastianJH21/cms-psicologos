@@ -32,7 +32,7 @@ class DemoContenidoPublico
         $usuario->fill([
             'nombre' => 'Sebastian',
             'apellidos' => 'Jimenez',
-            'email' => 'sebastian.jimenez@example.com',
+            'email' => 'scjh091098@hotmail.com',
             'telefono' => '573000000000',
         ]);
         $usuario->theme_preference = $usuario->theme_preference ?: 'light';
