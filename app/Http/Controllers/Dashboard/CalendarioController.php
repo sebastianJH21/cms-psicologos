@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Dashboard;
 use App\Http\Controllers\Controller;
 use App\Models\Cita;
 use App\Models\Evento;
+use App\Models\Festivo;
 use App\Rules\NoBloqueoAgenda;
 use App\Rules\NoOverlap;
 use App\Services\CitaService;
@@ -30,6 +31,31 @@ class CalendarioController extends Controller
             'duracionPresencial' => $this->citaService->duracionPresencial(),
             'duracionOnline' => $this->citaService->duracionOnline(),
         ]);
+    }
+
+    public function festivos(Request $request): JsonResponse
+    {
+        $query = Festivo::query();
+
+        if ($desde = $request->input('start')) {
+            try {
+                $query->where('fecha', '>=', Carbon::parse($desde)->toDateString());
+            } catch (\Throwable) {
+            }
+        }
+
+        if ($hasta = $request->input('end')) {
+            try {
+                $query->where('fecha', '<=', Carbon::parse($hasta)->toDateString());
+            } catch (\Throwable) {
+            }
+        }
+
+        return response()->json($query->get()->map(fn (Festivo $f) => [
+            'fecha' => $f->fecha->toDateString(),
+            'nombre' => $f->nombre,
+            'habilitado' => $f->habilitado,
+        ]));
     }
 
     public function eventos(Request $request): JsonResponse

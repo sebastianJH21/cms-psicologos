@@ -370,6 +370,7 @@
     <script>
         window.CalendarioConfig = {
             eventosUrl: '{{ route('dashboard.calendario.eventos') }}',
+            festivosUrl: '{{ route('dashboard.calendario.festivos') }}',
             crearUrl: '{{ route('dashboard.calendario.crear') }}',
             actualizarBase: '{{ url('panel-psicologa/calendario/citas') }}',
             eventoExtraUrl: '{{ route('dashboard.calendario.eventos-extra.store') }}',

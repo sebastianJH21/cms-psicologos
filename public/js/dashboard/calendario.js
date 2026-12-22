@@ -145,6 +145,24 @@
         return data;
     };
 
+    // ─── Festivos (bloqueados por defecto, independientes de citas/eventos) ──────
+    let festivosPorFecha = {};
+    const cargarFestivos = async (start, end) => {
+        const url = new URL(cfg.festivosUrl);
+        url.searchParams.set('start', start);
+        url.searchParams.set('end', end);
+        const { ok, data } = await fetchJSON(url.toString(), { method: 'GET' });
+        festivosPorFecha = {};
+        if (ok) data.forEach((f) => { festivosPorFecha[f.fecha] = f; });
+    };
+
+    const pintarFestivoEnDia = (numEl, fechaStr) => {
+        const f = festivosPorFecha[fechaStr];
+        if (!f) return;
+        numEl.classList.add(f.habilitado ? 'cal-mes-grid__num--festivo-abierto' : 'cal-mes-grid__num--festivo');
+        numEl.title = f.habilitado ? `${f.nombre} (atiendes este día)` : `${f.nombre} (bloqueado)`;
+    };
+
     // expandirOcurrencias() viene de calendario-ocurrencias.js (cargado antes que este fichero).
     const expandirOcurrencias = window.expandirOcurrencias;
 
@@ -169,6 +187,16 @@
                 badge.className = 'badge cal-dia-hoy-badge';
                 badge.textContent = 'Hoy';
                 tituloPeriodo.appendChild(badge);
+            }
+            if (vistaActual === 'day') {
+                const f = festivosPorFecha[fechaStrDe(fechaDia)];
+                if (f) {
+                    tituloPeriodo.appendChild(document.createTextNode(' '));
+                    const badge = document.createElement('span');
+                    badge.className = `badge cal-dia-festivo-badge cal-dia-festivo-badge--${f.habilitado ? 'abierto' : 'bloqueado'}`;
+                    badge.textContent = f.habilitado ? `${f.nombre} (atiendes)` : `${f.nombre} (bloqueado)`;
+                    tituloPeriodo.appendChild(badge);
+                }
             }
         }
 
@@ -225,6 +253,7 @@
 
                 const esHoy = hoy.getFullYear() === añoActual && hoy.getMonth() === mesActual && hoy.getDate() === dayNum;
                 if (esHoy) numEl.classList.add('cal-mes-grid__num--hoy');
+                pintarFestivoEnDia(numEl, fechaStr);
                 cel.appendChild(numEl);
 
                 const evs = eventosPorFecha[fechaStr] || [];
@@ -535,6 +564,7 @@
             num.className = 'cal-mes-grid__num';
             if (fechaStrDe(d) === hoyStr) num.classList.add('cal-mes-grid__num--hoy');
             num.textContent = d.getDate();
+            pintarFestivoEnDia(num, fechaStrDe(d));
             cab.appendChild(nombre);
             cab.appendChild(num);
             cabecera.appendChild(cab);
@@ -592,6 +622,8 @@
 
         actualizarToolbar();
         const eventos = await cargarEventos(start, end);
+        await cargarFestivos(start, end);
+        actualizarToolbar(); // repinta el badge de festivo del día con los datos ya cargados
         // Se recorta a las ocurrencias del rango visible: un evento de varios días puede
         // empezar antes (o acabar después) de lo pedido, y la vista solo pinta ese rango.
         const ocurrencias = expandirOcurrencias(eventos).filter((o) => o.date >= start && o.date <= end);

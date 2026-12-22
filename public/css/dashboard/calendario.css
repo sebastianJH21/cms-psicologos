@@ -277,6 +277,32 @@
     color: #fff;
 }
 
+.cal-mes-grid__num--festivo {
+    background-color: var(--color-danger, #b03a2e);
+    background-image: repeating-linear-gradient(
+        45deg,
+        color-mix(in srgb, var(--color-danger, #b03a2e) 65%, black) 0,
+        color-mix(in srgb, var(--color-danger, #b03a2e) 65%, black) 2px,
+        transparent 2px,
+        transparent 8px
+    );
+    color: #fff;
+}
+
+.cal-mes-grid__num--festivo-abierto {
+    box-shadow: inset 0 0 0 0.2rem var(--color-success, #2c8458);
+}
+
+.cal-dia-festivo-badge--bloqueado {
+    background: var(--color-danger, #b03a2e);
+    color: #fff;
+}
+
+.cal-dia-festivo-badge--abierto {
+    background: var(--color-success, #2c8458);
+    color: #fff;
+}
+
 .cal-mes-chip {
     display: block;
     width: 100%;
