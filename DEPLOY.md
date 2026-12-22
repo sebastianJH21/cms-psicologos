@@ -83,8 +83,11 @@ Para revisar la demo por el túnel (ngrok) sin mezclar tus datos de desarrollo: 
 
 **Para arrancar la demo** (PowerShell, en la carpeta del proyecto):
 ```powershell
-Get-Content .env.demo | % { if ($_ -match '^[^#=]+=') { $n,$v = $_ -split '=',2; [Environment]::SetEnvironmentVariable($n, $v.Trim('"'), "Process") } }; php artisan serve --port=8000
+Get-Content .env.demo | % { if ($_ -match '^[^#=]+=') { $n,$v = $_ -split '=',2; [Environment]::SetEnvironmentVariable($n, $v.Trim('"'), "Process") } }
+php -S 127.0.0.1:8000 vendor\laravel\framework\src\Illuminate\Foundation\resources\server.php
 ```
+
+**No uses `php artisan serve` para esto en esta máquina.** `artisan serve` lanza el servidor real como un proceso hijo cuyo entorno construye Laravel leyendo el superglobal `$_ENV` (`ServeCommand::start()`); el `php.ini` de Laragon tiene `variables_order=GPCS` (sin la `E`), así que `$_ENV` nunca se rellena con las variables puestas con `SetEnvironmentVariable` y el hijo termina sirviendo siempre `.env` (la base de datos real), aunque `php artisan tinker`/`migrate` en esa misma sesión sí vean la demo correctamente (usan `getenv()`, no `$_ENV`). Arrancando el servidor embebido de PHP directamente (como arriba, sin pasar por `artisan serve`) el proceso recibe el entorno real del sistema operativo y sirve la base de datos correcta. Comprobado tras fusionar `modulo/panel`/`modulo/demo` en `develop` (2026-12-22): con `artisan serve` la demo seguía mostrando los 4 pacientes reales de `cms_app`; con el servidor embebido directo, los 20 de `cms_app_demo`.
 
 **Para volver a tu desarrollo**: cierra esa ventana/proceso y, en una terminal nueva (sin las variables anteriores exportadas), ejecuta:
 ```
