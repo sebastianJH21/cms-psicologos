@@ -156,11 +156,27 @@
         if (ok) data.forEach((f) => { festivosPorFecha[f.fecha] = f; });
     };
 
+    // Festivo habilitado: aro verde discreto en el número (se deja igual que antes).
+    // Festivo bloqueado: sin marca visible en el número; la casilla que lo contiene
+    // (celda de Mes, franja de Semana/Día) se pinta aparte, en el mismo gris que las
+    // casillas deshabilitadas (ver aplicarFestivoCasilla).
     const pintarFestivoEnDia = (numEl, fechaStr) => {
         const f = festivosPorFecha[fechaStr];
         if (!f) return;
-        numEl.classList.add(f.habilitado ? 'cal-mes-grid__num--festivo-abierto' : 'cal-mes-grid__num--festivo');
-        numEl.title = f.habilitado ? `${f.nombre} (atiendes este día)` : `${f.nombre} (bloqueado)`;
+        if (f.habilitado) {
+            numEl.classList.add('cal-mes-grid__num--festivo-abierto');
+            numEl.title = `${f.nombre} (atiendes este día)`;
+            numEl.setAttribute('aria-label', numEl.title);
+        }
+    };
+
+    const aplicarFestivoCasilla = (el, fechaStr, claseBloqueo) => {
+        const f = festivosPorFecha[fechaStr];
+        if (!f || f.habilitado) return;
+        el.classList.add(claseBloqueo);
+        const etiqueta = `${f.nombre} (bloqueado)`;
+        el.title = el.title ? `${el.title} — ${etiqueta}` : etiqueta;
+        el.setAttribute('aria-label', el.title);
     };
 
     // expandirOcurrencias() viene de calendario-ocurrencias.js (cargado antes que este fichero).
@@ -190,11 +206,11 @@
             }
             if (vistaActual === 'day') {
                 const f = festivosPorFecha[fechaStrDe(fechaDia)];
-                if (f) {
+                if (f && f.habilitado) {
                     tituloPeriodo.appendChild(document.createTextNode(' '));
                     const badge = document.createElement('span');
-                    badge.className = `badge cal-dia-festivo-badge cal-dia-festivo-badge--${f.habilitado ? 'abierto' : 'bloqueado'}`;
-                    badge.textContent = f.habilitado ? `${f.nombre} (atiendes)` : `${f.nombre} (bloqueado)`;
+                    badge.className = 'badge cal-dia-festivo-badge cal-dia-festivo-badge--abierto';
+                    badge.textContent = `${f.nombre} (atiendes)`;
                     tituloPeriodo.appendChild(badge);
                 }
             }
@@ -254,6 +270,7 @@
                 const esHoy = hoy.getFullYear() === añoActual && hoy.getMonth() === mesActual && hoy.getDate() === dayNum;
                 if (esHoy) numEl.classList.add('cal-mes-grid__num--hoy');
                 pintarFestivoEnDia(numEl, fechaStr);
+                aplicarFestivoCasilla(cel, fechaStr, 'cal-mes-grid__celda--festivo');
                 cel.appendChild(numEl);
 
                 const evs = eventosPorFecha[fechaStr] || [];
@@ -483,6 +500,7 @@
         const cuerpo = document.createElement('div');
         cuerpo.className = 'cal-dia-grid__cuerpo';
         cuerpo.style.height = `${24 * HOUR_HEIGHT_REM}rem`;
+        aplicarFestivoCasilla(cuerpo, fechaStrDe(fechaDia), 'cal-dia-grid__cuerpo--festivo');
 
         for (let h = 0; h < 24; h++) {
             const etiqueta = document.createElement('span');
@@ -592,8 +610,10 @@
         dias.forEach((d) => {
             const col = document.createElement('div');
             col.className = 'cal-semana-grid__col';
-            pintarEventos(porDia[fechaStrDe(d)], col);
-            if (fechaStrDe(d) === hoyStr) col.appendChild(crearLineaAhora());
+            const fechaStrCol = fechaStrDe(d);
+            aplicarFestivoCasilla(col, fechaStrCol, 'cal-semana-grid__col--festivo');
+            pintarEventos(porDia[fechaStrCol], col);
+            if (fechaStrCol === hoyStr) col.appendChild(crearLineaAhora());
             columnas.appendChild(col);
         });
 
