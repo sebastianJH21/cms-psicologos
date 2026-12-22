@@ -67,6 +67,8 @@ _Última actualización: 2026-10-08 (IMP-002: panel de Facturación con pestaña
 
 **FIX-005 (2026-12-21, cherry-pick a `develop` y `modulo/demo`):** `AppServiceProvider` no forzaba `https` en local al revisar por túnel ngrok (asset()/url() generaban http://, bloqueado como contenido mixto). Ver `fixes.md`.
 
+**Instalación de demostración (2026-12-21, rama `modulo/demo`, fusionada en `develop` a petición del usuario para probar todo en conjunto):** comandos `demo:cargar`/`demo:borrar` (`App\Console\Commands\Demo*Command`, `App\Services\Demo\*`), columna aditiva `es_demo` en 13 tablas de contenido, franja visible + `noindex` bajo `APP_DEMO`/`APP_DEMO_OCULTAR_FRANJA`. Desglose completo, decisiones por falta de especificación y verificación en `specs/demo.md`.
+
 **IMP-003 (diferido 2026-12-21, decisión del usuario):** IA para subir historias clínicas existentes de un paciente. Diferido a después del lanzamiento — procesa datos clínicos sensibles con un proveedor externo de IA y requiere definir antes consentimiento, privacidad y proveedor (ver `improvements.md`). No desarrollar.
 
 ---

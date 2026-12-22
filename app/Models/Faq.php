@@ -8,11 +8,12 @@ class Faq extends Model
 {
     protected $table = 'faqs';
 
-    protected $fillable = ['pregunta', 'respuesta', 'orden', 'activa'];
+    protected $fillable = ['pregunta', 'respuesta', 'orden', 'activa', 'es_demo'];
 
     protected $casts = [
         'activa' => 'boolean',
         'orden'  => 'integer',
+        'es_demo' => 'boolean',
     ];
 
     public function setRespuestaAttribute(?string $value): void

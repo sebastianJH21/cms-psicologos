@@ -11,10 +11,12 @@ class Gasto extends Model
         'monto',
         'fecha',
         'categoria',
+        'es_demo',
     ];
 
     protected $casts = [
         'fecha' => 'date',
         'monto' => 'decimal:2',
+        'es_demo' => 'boolean',
     ];
 }

@@ -26,10 +26,12 @@ class Paciente extends Model
         'motivo_inicial',
         'notas',
         'origen',
+        'es_demo',
     ];
 
     protected $casts = [
         'fecha_nacimiento' => 'date',
+        'es_demo' => 'boolean',
     ];
 
     public const GENEROS = [

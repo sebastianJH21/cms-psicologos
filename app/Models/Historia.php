@@ -11,10 +11,11 @@ class Historia extends Model
 {
     use SoftDeletes;
 
-    protected $fillable = ['paciente_id', 'fecha_sesion', 'titulo', 'contenido'];
+    protected $fillable = ['paciente_id', 'fecha_sesion', 'titulo', 'contenido', 'es_demo'];
 
     protected $casts = [
         'fecha_sesion' => 'date',
+        'es_demo' => 'boolean',
     ];
 
     public function paciente(): BelongsTo

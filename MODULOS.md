@@ -12,5 +12,6 @@ Mapa de ramas permanentes por módulo funcional (sección 8 del flujo de trabajo
 | `modulo/temas` | Temas visuales y apariencia (`ThemeManager`, `TemaController`, `themes/`) |
 | `modulo/whatsapp` | Plantillas y envío de WhatsApp (`WhatsappService`, `WhatsappController`) |
 | `modulo/telefono-prefijo` | Normalización de teléfono y prefijos de país (`PhoneHelper`, `PaisesTelefono`) |
+| `modulo/demo` | Instalación de demostración (`demo:cargar`/`demo:borrar`, `App\Services\Demo\*`, franja/noindex de `APP_DEMO`) |
 
 Pacientes, historias clínicas, blog, FAQ, protección de datos (fuera de Configuración) y la parte pública no tienen rama propia todavía: la primera tarea que las toque crea `modulo/<dominio>` desde `develop` siguiendo este mismo patrón y se añade a esta tabla.

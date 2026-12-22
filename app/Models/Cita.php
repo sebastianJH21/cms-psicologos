@@ -28,6 +28,7 @@ class Cita extends Model
         'pagado_at',
         'notas_internas',
         'origen',
+        'es_demo',
     ];
 
     protected $casts = [
@@ -36,6 +37,7 @@ class Cita extends Model
         'pagado' => 'boolean',
         'monto' => 'decimal:2',
         'pagado_at' => 'datetime',
+        'es_demo' => 'boolean',
     ];
 
     public const ESTADOS_PAGABLES = ['confirmada', 'realizada'];

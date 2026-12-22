@@ -10,6 +10,7 @@
     @include('_shared.canonical')
 
     @include('_shared.favicon')
+    @include('_shared.demo-meta')
 
     <link rel="stylesheet" href="{{ theme_asset('assets/css/fonts.css', 'tema-base') }}">
     <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/all.min.css') }}">
@@ -17,6 +18,7 @@
     <link rel="stylesheet" href="{{ asset('css/wysiwyg.css') }}">
 </head>
 <body class="t-warm">
+    @include('_shared.demo-banner')
     @include('theme::partials.nav')
 
     <main class="t-warm__main">
