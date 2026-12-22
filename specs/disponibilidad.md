@@ -150,6 +150,70 @@ de inconstitucionalidad pendiente), y el procedimiento para actualizar `config/f
 cuando cambie la ley (añadir/editar una entrada, correr `festivos:generar`, los festivos ya
 guardados con `habilitado = true` o con citas no se tocan).
 
+## 9. Ajuste visual: festivo bloqueado sin círculo rojo (mensaje 371, 2026-12-22)
+
+Petición del usuario por Telegram tras probar el calendario del panel: el círculo rojo
+relleno con rayas en el número del día (Mes/Semana) y la etiqueta visible "(bloqueado)"
+en Día llaman demasiado la atención; deben verse como una casilla deshabilitada más
+(mismo gris que las casillas fuera de mes), sin acento de color ni texto visible.
+
+**Intención de negocio:** un festivo bloqueado no debe destacar como un evento o aviso;
+debe leerse igual que cualquier otro día no disponible.
+
+**Alcance real (coherencia ya comprobada antes de tocar código):**
+- El selector de huecos del formulario de cita del panel (`cita-form.js`, modal
+  `cita-slots-modal`) y el calendario público de las 2 temas con calendario propio
+  (`tema-base`, reutilizado por los otros 9 vía `theme_asset()`, y `tema-aurora`) YA
+  pintan un festivo igual que cualquier día sin huecos (tono atenuado, sin marca): no
+  necesitan cambio (cumplen el punto 2 de los criterios, "si no coinciden ya").
+- El campo de fecha del formulario de cita del panel es un `<input type="datetime-local">`
+  nativo (sin rejilla propia): no hay nada que ajustar ahí.
+- Alcance real de la tarea: solo `public/js/dashboard/calendario.js` y
+  `public/css/dashboard/calendario.css` (vistas Mes, Semana y Día del calendario del
+  panel).
+
+**Criterios de aceptación (uno por punto del usuario) y cómo se verifican:**
+1. Reutiliza la variable `--color-surface-soft` (la misma que ya usa
+   `.cal-mes-grid__celda--fuera`); no se define ningún gris nuevo → inspección del CSS.
+2. Mes: la casilla completa del festivo bloqueado queda en ese gris (clase nueva
+   `.cal-mes-grid__celda--festivo`, el número vuelve a su color atenuado por defecto,
+   sin círculo). Semana: la franja de horas de ese día (`.cal-semana-grid__col--festivo`)
+   en el mismo gris. Día: la rejilla de horas completa
+   (`.cal-dia-grid__cuerpo--festivo`) en el mismo gris. Festivo habilitado: sin cambios
+   (casilla normal, conserva su aro verde y su etiqueta de "(atiendes)" en Día) →
+   medido con `getComputedStyle` en navegador real.
+3. El nombre y que está bloqueado quedan en `title` y `aria-label` de la casilla (Mes:
+   el número; Semana/Día: la franja de horas de ese día), sin texto visible nuevo; se
+   quita la etiqueta de texto visible "(bloqueado)" que había en el toolbar de Día →
+   inspección del DOM.
+4. Festivo habilitado sin tocar → mismo código, sin cambios.
+5. Las citas de un día festivo bloqueado siguen pintándose (la clase de fondo va en el
+   contenedor, los chips de cita son hijos con su propio fondo encima) → cita sintética
+   en un festivo bloqueado, comprobar que el chip sigue en el DOM.
+6. Claro/oscuro y 390px → `getComputedStyle` en ambos temas y anchos; se borra el CSS
+   de `.cal-mes-grid__num--festivo` y `.cal-dia-festivo-badge--bloqueado` (ya sin uso).
+
+### Evidencia (2026-12-22, tarde)
+
+Verificado en la demo real (`cms_app_demo`, festivo "Navidad" 2026-12-25, sin
+modificar datos salvo el tema claro/oscuro del usuario de demo, restaurado a `light`
+al terminar), con `getComputedStyle` en el navegador, en Mes/Semana/Día, claro/oscuro
+y 390px/1280px:
+- Fondo de la casilla/franja festiva bloqueada = fondo de `.cal-mes-grid__celda--fuera`
+  en los 2 temas (`rgb(249,250,252)` claro, `rgb(37,50,70)` oscuro) — bit a bit igual.
+- Color del número = color del número de un día normal, en ambos temas (sin círculo,
+  sin `background-image`, sin `box-shadow`).
+- `title`/`aria-label` = `"Ver día 25 — Navidad (bloqueado)"` (Mes) / `"Navidad
+  (bloqueado)"` (Semana/Día); sin badge de texto visible en el toolbar de Día.
+- `docOverflow` (scrollWidth − clientWidth) = 0 en los 3 anchos/vistas probados.
+- Punto 5 (citas en un festivo bloqueado): no hay ninguna cita de ejemplo en un
+  festivo en la demo; verificado por inspección de código, no en vivo — la clase
+  nueva solo añade `background`/`background-color` al contenedor (sin
+  `overflow:hidden`, `opacity` ni `z-index`) y la lógica de pintar los chips de cita
+  no se tocó, así que no puede ocultarlos. Esta parte queda como no verificado en
+  vivo, verificado por código.
+- Suite completa: 193/193 en verde (sin cambios de backend en este punto).
+
 ## Verificación global pedida por el usuario (mensaje 361)
 
 Todo en texto, sin capturas: tabla de reglas contra 2026/2027, idempotencia y respeto de
