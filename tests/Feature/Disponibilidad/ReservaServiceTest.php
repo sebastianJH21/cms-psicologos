@@ -5,6 +5,7 @@ namespace Tests\Feature\Disponibilidad;
 use App\Models\Cita;
 use App\Models\Disponibilidad;
 use App\Models\Evento;
+use App\Models\Festivo;
 use App\Models\PeriodoVacaciones;
 use App\Models\Setting;
 use App\Services\CitaBloqueoService;
@@ -95,6 +96,33 @@ class ReservaServiceTest extends TestCase
         $slots = $this->servicio()->slotsDisponibles('online', $fecha->toDateString());
 
         $this->assertSame([], $slots);
+    }
+
+    public function test_un_festivo_bloqueado_bloquea_el_dia_completo(): void
+    {
+        $fecha = Carbon::now()->addDays(7)->startOfDay();
+        $this->configurarDisponibilidadOnline($fecha);
+
+        Festivo::create(['fecha' => $fecha, 'nombre' => 'Festivo de prueba', 'habilitado' => false]);
+
+        $slots = $this->servicio()->slotsDisponibles('online', $fecha->toDateString());
+
+        $this->assertSame([], $slots);
+    }
+
+    public function test_un_festivo_habilitado_no_bloquea_el_dia(): void
+    {
+        $fecha = Carbon::now()->addDays(7)->startOfDay();
+        $this->configurarDisponibilidadOnline($fecha);
+
+        Festivo::create(['fecha' => $fecha, 'nombre' => 'Festivo de prueba', 'habilitado' => true]);
+
+        $slots = $this->servicio()->slotsDisponibles('online', $fecha->toDateString());
+
+        $this->assertSame(
+            ['09:00', '10:00', '11:00', '12:00', '13:00'],
+            array_column($slots, 'hora')
+        );
     }
 
     public function test_un_evento_bloqueante_quita_solo_sus_huecos(): void

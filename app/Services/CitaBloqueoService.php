@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Cita;
 use App\Models\Evento;
+use App\Models\Festivo;
 use App\Models\PeriodoVacaciones;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
@@ -73,6 +74,14 @@ class CitaBloqueoService
         );
         if ($evento) {
             return ['tipo' => 'evento', 'id' => $evento->id];
+        }
+
+        $festivo = Festivo::where('habilitado', false)->get()->first(
+            fn (Festivo $f) => $inicio->lt($f->fecha->copy()->endOfDay())
+                && $fin->gt($f->fecha->copy()->startOfDay())
+        );
+        if ($festivo) {
+            return ['tipo' => 'festivo', 'id' => $festivo->id];
         }
 
         return null;

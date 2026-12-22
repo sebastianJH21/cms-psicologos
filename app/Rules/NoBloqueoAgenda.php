@@ -47,8 +47,10 @@ class NoBloqueoAgenda implements ValidationRule, DataAwareRule
             return;
         }
 
-        $fail($bloqueo['tipo'] === 'vacaciones'
-            ? 'Ese horario cae dentro de un periodo de vacaciones. Elige otro.'
-            : 'Ese horario está bloqueado por un evento de la agenda. Elige otro.');
+        $fail(match ($bloqueo['tipo']) {
+            'vacaciones' => 'Ese horario cae dentro de un periodo de vacaciones. Elige otro.',
+            'festivo' => 'Ese día es festivo y no está habilitado para atender. Elige otro.',
+            default => 'Ese horario está bloqueado por un evento de la agenda. Elige otro.',
+        });
     }
 }

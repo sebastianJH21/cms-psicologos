@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Cita;
 use App\Models\Disponibilidad;
 use App\Models\Evento;
+use App\Models\Festivo;
 use App\Models\Paciente;
 use App\Models\PeriodoVacaciones;
 use App\Models\Setting;
@@ -16,6 +17,7 @@ class ReservaService
 {
     private ?\Illuminate\Database\Eloquent\Collection $periodosCache = null;
     private ?\Illuminate\Database\Eloquent\Collection $eventosBloqueantesCache = null;
+    private ?\Illuminate\Database\Eloquent\Collection $festivosBloqueadosCache = null;
 
     public function __construct(
         private CitaService $citaService,
@@ -58,6 +60,25 @@ class ReservaService
         return false;
     }
 
+    private function festivosBloqueadosCargados(): \Illuminate\Database\Eloquent\Collection
+    {
+        if ($this->festivosBloqueadosCache === null) {
+            $this->festivosBloqueadosCache = Festivo::where('habilitado', false)->get(['fecha']);
+        }
+        return $this->festivosBloqueadosCache;
+    }
+
+    private function enFestivoBloqueado(Carbon $dia): bool
+    {
+        $fecha = $dia->toDateString();
+        foreach ($this->festivosBloqueadosCargados() as $festivo) {
+            if ($festivo->fecha->toDateString() === $fecha) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public function slotsDisponibles(string $modalidad, string $fecha): array
     {
         if ($this->modoVacaciones()) {
@@ -74,7 +95,7 @@ class ReservaService
             return [];
         }
 
-        if ($this->enPeriodoVacaciones($dia)) {
+        if ($this->enPeriodoVacaciones($dia) || $this->enFestivoBloqueado($dia)) {
             return [];
         }
 
@@ -176,7 +197,7 @@ class ReservaService
             if (!in_array((int) $dia->dayOfWeek, $diasSemana, true)) {
                 continue;
             }
-            if ($this->enPeriodoVacaciones($dia)) {
+            if ($this->enPeriodoVacaciones($dia) || $this->enFestivoBloqueado($dia)) {
                 continue;
             }
             $resultado[] = $dia->toDateString();
