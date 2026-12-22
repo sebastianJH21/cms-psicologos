@@ -362,4 +362,66 @@
             } catch (_) {}
         });
     }
+
+    // ── Festivos: interruptor "Atiendo este día" con confirmación ──────────────
+    const festivosPanel = document.getElementById('festivos-panel');
+    if (festivosPanel) {
+        const festivosCsrf = document.querySelector('input[name="_token"]')?.value ?? '';
+        const toggleBase = festivosPanel.dataset.toggleBase;
+        const modalFestivoReprogramar = typeof crearModalCitasAfectadas === 'function'
+            ? crearModalCitasAfectadas('festivo-reprogramar-modal')
+            : null;
+
+        const mostrarEstadoFestivo = (item, texto, esError = false) => {
+            let status = item.querySelector('.dispo-festivos-item__status');
+            if (!status) {
+                status = document.createElement('span');
+                status.className = 'dispo-festivos-item__status';
+                item.appendChild(status);
+            }
+            status.textContent = texto;
+            status.classList.toggle('dispo-festivos-item__status--error', esError);
+            setTimeout(() => { status.textContent = ''; }, esError ? 4000 : 2000);
+        };
+
+        const guardarFestivo = async (checkbox, confirmar = false) => {
+            const item = checkbox.closest('.dispo-festivos-item');
+            try {
+                const res = await fetch(`${toggleBase}/${checkbox.dataset.id}`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': festivosCsrf,
+                        'Accept': 'application/json',
+                    },
+                    body: JSON.stringify({ habilitado: checkbox.checked, confirmar }),
+                });
+                const data = await res.json();
+
+                if (!data.ok) {
+                    checkbox.checked = !checkbox.checked;
+                    if (item) mostrarEstadoFestivo(item, 'No se pudo guardar.', true);
+                    return;
+                }
+
+                if (data.requiere_confirmacion) {
+                    checkbox.checked = true;
+                    modalFestivoReprogramar?.mostrar(data, () => {
+                        checkbox.checked = false;
+                        guardarFestivo(checkbox, true);
+                    });
+                    return;
+                }
+
+                if (item) mostrarEstadoFestivo(item, checkbox.checked ? 'Guardado: atiendes este día' : 'Guardado: bloqueado');
+            } catch (_) {
+                checkbox.checked = !checkbox.checked;
+                if (item) mostrarEstadoFestivo(item, 'Error de conexión.', true);
+            }
+        };
+
+        festivosPanel.querySelectorAll('.dispo-festivo-switch').forEach((checkbox) => {
+            checkbox.addEventListener('change', () => guardarFestivo(checkbox, false));
+        });
+    }
 })();

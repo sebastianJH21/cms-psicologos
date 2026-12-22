@@ -283,6 +283,58 @@
         {{-- Modal: citas afectadas por un periodo de vacaciones nuevo (componente compartido) --}}
         <x-modal-citas-afectadas id="vac-reprogramar-modal" />
 
+        {{-- ── Festivos de Colombia ────────────────────────────────────────────── --}}
+        <section class="panel" id="festivos-panel" data-toggle-base="{{ url('panel-psicologa/disponibilidad/festivos') }}">
+            <header class="panel__header">
+                <h2 class="panel__title">
+                    <i class="fa-solid fa-flag" aria-hidden="true"></i>
+                    Festivos de Colombia
+                </h2>
+                <p class="panel__subtitle">Vienen bloqueados por defecto. Actívalos si quieres atender ese día.</p>
+            </header>
+
+            @if ($festivosConservados->isNotEmpty())
+                <p class="dispo-form__hint dispo-festivos-aviso">
+                    <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                    @if ($festivosConservados->count() === 1)
+                        Hay 1 festivo que ya no está en la ley vigente pero se conservó porque tiene citas o el interruptor encendido:
+                    @else
+                        Hay {{ $festivosConservados->count() }} festivos que ya no están en la ley vigente pero se conservaron porque tienen citas o el interruptor encendido:
+                    @endif
+                    {{ $festivosConservados->map(fn ($f) => $f->nombre . ' (' . $f->fecha->format('d/m/Y') . ')')->implode(', ') }}.
+                </p>
+            @endif
+
+            @forelse ($festivosPorMes as $mes => $items)
+                <div class="dispo-festivos-mes">
+                    <h3 class="dispo-festivos-mes__titulo">{{ $mes }}</h3>
+                    <ul class="dispo-festivos-lista">
+                        @foreach ($items as $festivo)
+                            <li class="dispo-festivos-item" data-id="{{ $festivo->id }}">
+                                <span class="dispo-festivos-item__fecha">
+                                    {{ ucfirst($festivo->fecha->translatedFormat('l')) }}, {{ $festivo->fecha->format('d/m/Y') }}
+                                </span>
+                                <span class="dispo-festivos-item__nombre">{{ $festivo->nombre }}</span>
+                                <label class="switch" title="Atiendo este día">
+                                    <input type="checkbox" class="dispo-festivo-switch" data-id="{{ $festivo->id }}"
+                                           value="1" aria-label="Atiendo este día" {{ $festivo->habilitado ? 'checked' : '' }}>
+                                    <span class="switch__slider"></span>
+                                </label>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            @empty
+                <p class="dispo-vac-item dispo-vac-item--empty">
+                    <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                    No hay festivos en el próximo año.
+                </p>
+            @endforelse
+        </section>
+
+        <x-modal-citas-afectadas id="festivo-reprogramar-modal"
+            mensaje='Este festivo tiene las siguientes citas. Si continúas, quedarán marcadas como "Por reprogramar".' />
+
         {{-- Modal: informativo al activar el modo vacaciones general --}}
         <div class="modal" id="modo-vac-info-modal" hidden aria-hidden="true" role="dialog" aria-modal="true">
             <div class="modal__backdrop" id="modo-vac-info-backdrop"></div>

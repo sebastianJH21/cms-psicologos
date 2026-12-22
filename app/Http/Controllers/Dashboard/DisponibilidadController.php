@@ -6,22 +6,31 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Dashboard\DisponibilidadRequest;
 use App\Models\Cita;
 use App\Models\Disponibilidad;
+use App\Models\Festivo;
 use App\Models\PeriodoVacaciones;
 use App\Models\Setting;
 use App\Services\CitaService;
+use App\Services\FestivoService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 
 class DisponibilidadController extends Controller
 {
-    public function __construct(private CitaService $citaService)
+    public function __construct(private CitaService $citaService, private FestivoService $festivoService)
     {
     }
 
     public function edit()
     {
         $datos = $this->citaService->disponibilidadesAgrupadas();
+
+        $festivos = Festivo::query()
+            ->whereBetween('fecha', [$this->festivoService->ventanaDesde()->toDateString(), $this->festivoService->ventanaHasta()->toDateString()])
+            ->orderBy('fecha')
+            ->get();
+
+        $festivosPorMes = $festivos->groupBy(fn (Festivo $f) => ucfirst($f->fecha->translatedFormat('F Y')));
 
         return view('dashboard.disponibilidad.edit', [
             'duracionPresencial'         => $datos['duracion_presencial'],
@@ -45,6 +54,8 @@ class DisponibilidadController extends Controller
             'descansoMinOnline'          => $this->citaService->descansoMin('online'),
             'diasAdelante'               => (int) Setting::get('disponibilidad.dias_adelante', 60),
             'periodos'                   => PeriodoVacaciones::orderBy('fecha_inicio')->get(),
+            'festivosPorMes'             => $festivosPorMes,
+            'festivosConservados'        => $this->festivoService->conservadosPeseALeyObsoleta(),
         ]);
     }
 

@@ -16,6 +16,7 @@ use App\Http\Controllers\Dashboard\Configuracion\ServicioController;
 use App\Http\Controllers\Dashboard\Configuracion\TerapiaController;
 use App\Http\Controllers\Dashboard\Configuracion\WhatsappController;
 use App\Http\Controllers\Dashboard\DisponibilidadController;
+use App\Http\Controllers\Dashboard\FestivoController;
 use App\Http\Controllers\Dashboard\PeriodoVacacionesController;
 use App\Http\Controllers\Dashboard\EventoController;
 use App\Http\Controllers\Dashboard\Facturacion\FacturacionController;
@@ -122,6 +123,7 @@ Route::middleware('installed')->group(function () {
         Route::get('disponibilidad/citas-futuras', [DisponibilidadController::class, 'citasFuturas'])->name('disponibilidad.citas-futuras');
         Route::post('disponibilidad/periodos-vacaciones', [PeriodoVacacionesController::class, 'store'])->name('periodos-vacaciones.store');
         Route::delete('disponibilidad/periodos-vacaciones/{periodo}', [PeriodoVacacionesController::class, 'destroy'])->name('periodos-vacaciones.destroy');
+        Route::patch('disponibilidad/festivos/{festivo}', [FestivoController::class, 'toggle'])->name('festivos.toggle');
 
         Route::patch('citas/{cita}/estado', [CitaController::class, 'cambiarEstado'])->name('citas.estado');
         Route::patch('citas/{cita}/pago', [CitaController::class, 'marcarPago'])->name('citas.pago');
@@ -129,6 +131,7 @@ Route::middleware('installed')->group(function () {
 
         Route::get('calendario', [CalendarioController::class, 'index'])->name('calendario.index');
         Route::get('calendario/eventos', [CalendarioController::class, 'eventos'])->name('calendario.eventos');
+        Route::get('calendario/festivos', [CalendarioController::class, 'festivos'])->name('calendario.festivos');
         Route::post('calendario/citas', [CalendarioController::class, 'crear'])->name('calendario.crear');
         Route::patch('calendario/citas/{cita}', [CalendarioController::class, 'actualizar'])->name('calendario.actualizar');
         Route::post('calendario/eventos-extra', [EventoController::class, 'store'])->name('calendario.eventos-extra.store');

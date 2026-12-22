@@ -186,6 +186,75 @@
     overflow-x: auto;
 }
 
+/* ── Festivos de Colombia ──────────────────────────────────────────────── */
+.dispo-festivos-aviso {
+    background: color-mix(in srgb, var(--color-warning, #b8860b) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-warning, #b8860b) 35%, transparent);
+    border-radius: var(--radius-sm);
+    padding: 1rem 1.2rem;
+    margin-top: 0;
+    margin-bottom: 1.6rem;
+}
+
+.dispo-festivos-mes + .dispo-festivos-mes {
+    margin-top: 1.8rem;
+}
+
+.dispo-festivos-mes__titulo {
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--color-text);
+    margin: 0 0 0.8rem;
+}
+
+.dispo-festivos-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.dispo-festivos-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.8rem 1.2rem;
+    background: var(--color-surface-soft);
+    border-radius: var(--radius-sm);
+    font-size: 1.4rem;
+    flex-wrap: wrap;
+}
+
+.dispo-festivos-item__fecha {
+    color: var(--color-text-muted);
+    min-width: 15rem;
+}
+
+.dispo-festivos-item__nombre {
+    flex: 1 1 auto;
+    font-weight: 500;
+}
+
+.dispo-festivos-item__status {
+    font-size: 1.2rem;
+    color: var(--color-success, #2c8458);
+    white-space: nowrap;
+}
+
+.dispo-festivos-item__status--error {
+    color: var(--color-danger);
+}
+
+@media (max-width: 640px) {
+    .dispo-festivos-item {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
 .dispo-tabs__btn {
     background: none;
     border: 0;
