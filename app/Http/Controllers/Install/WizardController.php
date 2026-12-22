@@ -328,6 +328,12 @@ class WizardController extends Controller
             // No crítico si falla en algún entorno
         }
 
+        try {
+            Artisan::call('festivos:generar');
+        } catch (\Throwable) {
+            // No crítico: el scheduler diario los generará igualmente
+        }
+
         $userId = session(self::SESSION_KEY . '.user_id');
         if ($userId) {
             $user = User::find($userId);

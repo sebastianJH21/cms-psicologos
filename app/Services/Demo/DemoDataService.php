@@ -16,6 +16,7 @@ use App\Models\PlanPrecio;
 use App\Models\Servicio;
 use App\Models\Terapia;
 use App\Services\InstallerService;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -52,6 +53,7 @@ class DemoDataService
 
             $this->contenidoPublico->sembrarUsuarioYPerfil($password);
             $this->contenidoPublico->sembrarAjustes();
+            Artisan::call('festivos:generar');
 
             $contenidoOmitido = !$reset && $this->yaExisteContenido();
 
