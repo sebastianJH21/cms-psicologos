@@ -70,6 +70,9 @@
                                         @if (!$child['route']) aria-disabled="true" title="Disponible en una próxima fase" @endif
                                     >
                                         {{ $child['label'] }}
+                                        @if (!empty($child['badge']))
+                                            <span class="sidebar__badge" aria-label="{{ $child['badge'] }} festivos por revisar">{{ $child['badge'] }}</span>
+                                        @endif
                                     </a>
                                 </li>
                             @endforeach

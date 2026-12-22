@@ -2,10 +2,15 @@
 
 namespace App\View\Composers;
 
+use App\Services\FestivoService;
 use Illuminate\View\View;
 
 class SidebarComposer
 {
+    public function __construct(private FestivoService $festivoService)
+    {
+    }
+
     public function compose(View $view): void
     {
         $view->with('sidebarMenu', $this->buildMenu());
@@ -13,6 +18,8 @@ class SidebarComposer
 
     private function buildMenu(): array
     {
+        $festivosConservados = $this->festivoService->conservadosPeseALeyObsoleta()->count();
+
         return [
             ['type' => 'item', 'icon' => 'fa-house', 'label' => 'Inicio', 'route' => 'dashboard.home', 'match' => ['dashboard.home']],
             ['type' => 'item', 'icon' => 'fa-calendar-check', 'label' => 'Citas', 'route' => 'dashboard.citas.index', 'match' => ['dashboard.citas.*']],
@@ -50,7 +57,7 @@ class SidebarComposer
                 'icon' => 'fa-gear',
                 'label' => 'Configuración',
                 'children' => [
-                    ['label' => 'Disponibilidad', 'route' => 'dashboard.disponibilidad.edit', 'match' => ['dashboard.disponibilidad.*']],
+                    ['label' => 'Disponibilidad', 'route' => 'dashboard.disponibilidad.edit', 'match' => ['dashboard.disponibilidad.*'], 'badge' => $festivosConservados > 0 ? $festivosConservados : null],
                     ['label' => 'Protección de datos', 'route' => 'dashboard.configuracion.proteccion-datos.edit', 'match' => ['dashboard.configuracion.proteccion-datos.*']],
                     ['label' => 'Email y notificaciones', 'route' => 'dashboard.configuracion.email-notificaciones.edit', 'match' => ['dashboard.configuracion.email-notificaciones.*']],
                     ['label' => 'Mensaje de WhatsApp', 'route' => 'dashboard.configuracion.whatsapp.edit', 'match' => ['dashboard.configuracion.whatsapp.*']],
