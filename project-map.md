@@ -481,3 +481,13 @@ Componente único `<x-paginador>` ("Mostrando X–Y de Z" + selector 10/25/50 + 
 - [x] **Bug encontrado y corregido durante la verificación en navegador real:** el selector de tamaño perdía su listener tras la primera navegación por AJAX (Citas/Pacientes/Historias/Blog Artículos), porque se enganchaba por elemento al cargar la página en vez de por delegación. Corregido en `paginador.js` (delegación en `document`); verificado en navegador antes y después del fix.
 - [x] Tests: `tests/Feature/Panel/PaginacionTest.php` (12 pruebas: página 2 con filtros, cambio de tamaño, tamaño fuera de lista blanca, una sola página sin botones, AJAX). Suite completa: **164/164 tests en verde**. `semgrep --config=auto` sobre los controladores tocados: 0 hallazgos.
 - [x] Verificado en navegador real (entorno aislado, SQLite temporal, sin tocar la BD de desarrollo ni la demo): 390px y 1280px, claro y oscuro, sin desborde horizontal (`scrollWidth == clientWidth`), `aria-current="page"` en la página activa, `<nav aria-label="Paginación">`.
+
+---
+
+## [x] Calendario: el selector de mes muestra el año *(nueva, añadida y completada 2026-12-22; detalle en `specs/calendario.md`, rama `modulo/calendario`)*
+
+- [x] `<select id="cal-select-mes">` pasa de listar solo nombres de mes a "Mes Año" (año actual ±1, 36 opciones), value `"{año}-{mesIndice}"`. Sincronizado en Mes/Semana/Día; al cambiarlo o cruzar de año con las flechas, `añoActual` se actualiza junto con `mesActual`.
+- [x] Si se navega con las flechas fuera del rango ±1 año, `asegurarOpcionMes()` añade al vuelo la opción que falte para que el selector no quede desincronizado.
+- [x] El título (`#cal-titulo-periodo`) ya mostraba el año en las 3 vistas; no se tocó.
+- [x] Verificado en la demo real (sin tocar datos salvo el tema del usuario, restaurado): cruce de año con flechas en Mes y Día, selección directa de un mes pasado, navegación 40 meses atrás (fuera de rango) sin desincronizarse, 390px/1280px y claro/oscuro sin desborde. Suite completa: **176/176 en verde**.
+- [ ] **Pendiente de autorización del usuario:** no se fusiona `modulo/calendario` en `develop` hasta que confirme (instrucción explícita, mensaje 374).
